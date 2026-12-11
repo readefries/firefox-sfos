@@ -90,7 +90,7 @@ After changing only front-end files (CSS, JS), `./mach build faster` is enough. 
 ### Continuous integration
 
 - `rebase-check` runs daily and checks that the patches still apply to the latest upstream Firefox.
-- `nightly-build` builds the RPM inside the `coderus/sailfishos-platform-sdk` container (sysroot cached) and publishes it as a `nightly-YYYYMMDD` prerelease. The last 7 nightlies are kept. A full Firefox build is heavy; set the repository variable
+- `nightly-build` builds the RPM inside the `coderus/sailfishos-platform-sdk` container (the prepared SDK image is cached in ghcr.io as `sfos-fx:<hash>`; toolchains and ccache use the Actions cache) and publishes it as a `nightly-YYYYMMDD` prerelease. The last 7 nightlies are kept. A full Firefox build is heavy; set the repository variable
   `SFOS_RUNNER` to a larger runner label if `ubuntu-latest` is too small.
 
 ## License

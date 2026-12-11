@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 600
     permissions:
       contents: write
+      packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
@@ -27,20 +28,41 @@ jobs:
         run: |
           [ -d ../firefox ] || git clone --depth 1 https://github.com/mozilla-firefox/firefox.git ../firefox
           git -C ../firefox reset --hard && git -C ../firefox fetch --depth 1 origin main && git -C ../firefox checkout -f FETCH_HEAD
-      - name: SDK container and sysroot
-        id: sysroot
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: sysroot
-          key: sysroot-${{ hashFiles('build-gtk3-sysroot.sh', 'patches/*.patch', 'ci-sysroot.sh') }}
-      - name: Start the SDK container
+      - name: SDK image with the extra -devel packages and GTK3 (cached as a registry image)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ steps.sysroot.outputs.cache-hit }}" = true ]; then
-            docker rm -f sfos-fx >/dev/null 2>&1 || true
-            docker run -d --privileged --name sfos-fx coderus/sailfishos-platform-sdk:5.2.0.15 sleep infinity
+          owner=${GITHUB_REPOSITORY_OWNER,,}
+          tag=$(cat build-gtk3-sysroot.sh patches/*.patch ci-sysroot.sh | sha256sum | cut -c1-16)
+          image=ghcr.io/$owner/sfos-fx:$tag
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if docker pull "$image"; then
+            SDK_IMAGE=$image SKIP_SETUP=1 ./ci-sysroot.sh
           else
             ./ci-sysroot.sh
+            docker commit sfos-fx "$image" && docker push "$image" || echo "::warning::could not publish $image"
           fi
+      - name: Week number for toolchain cache keys
+        id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore toolchains
+        id: toolchains
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.mozbuild
+            ~/.rustup
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: toolchains-${{ steps.week.outputs.week }}
+          restore-keys: toolchains-
+      - name: Restore ccache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
       - name: Bootstrap the Firefox toolchain
         run: cd ../firefox && ./mach --no-interactive bootstrap --application-choice=browser
       - name: Install the aarch64 Rust standard library
@@ -53,10 +75,38 @@ jobs:
           test -d "$HOME/.mozbuild/clang/bin" && "$HOME/.mozbuild/clang/bin/clang" --version | head -1
           ls "$HOME/.mozbuild"
           ls "$GITHUB_WORKSPACE"/sysroot/cross/lib/gcc/aarch64-meego-linux-gnu/13.4.0/crtbegin.o
+      - name: Save toolchains
+        if: steps.toolchains.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.mozbuild
+            ~/.rustup
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: toolchains-${{ steps.week.outputs.week }}
       - run: ./apply-patches.sh ../firefox
       - name: Record the upstream commit being built
         run: git -C ../firefox rev-parse HEAD > patches/firefox/BASE
-      - run: cd ../firefox && SFOS_JOBS=$(nproc) MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
+      - name: Build Firefox
+        env:
+          SFOS_CCACHE: 1
+          CCACHE_MAXSIZE: 4G
+          CCACHE_COMPRESS: 1
+          CCACHE_BASEDIR: ${{ github.workspace }}/..
+        run: |
+          export CCACHE_DIR="$HOME/.ccache"
+          sudo apt-get install -y --no-install-recommends ccache
+          ccache -z
+          cd ../firefox && SFOS_JOBS=$(nproc) MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
+          ccache -s
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.ccache
+          key: ccache-${{ github.run_id }}
       - run: ./deploy.sh --no-device && PE=docker ./build-rpm.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: firefox-sfos-rpm, path: out/*.rpm}

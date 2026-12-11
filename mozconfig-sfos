@@ -14,6 +14,9 @@ export PKG_CONFIG_SYSROOT_DIR=$SYSROOT
 export PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib64/pkgconfig:$SYSROOT/usr/share/pkgconfig
 unset PKG_CONFIG_PATH
 
+if [ -n "$SFOS_CCACHE" ]; then
+  ac_add_options --with-ccache
+fi
 ac_add_options --enable-application=browser
 ac_add_options --target=aarch64-unknown-linux-gnu
 ac_add_options --with-toolchain-prefix=
