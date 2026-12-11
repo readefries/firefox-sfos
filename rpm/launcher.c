@@ -2,6 +2,8 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #define D "/opt/firefox-sfos"
@@ -41,11 +43,37 @@ int main(int argc, char** argv) {
     }
   }
 
-  char* args[argc + 3];
+  /* The startup cache is keyed by the libxul build id, which an update that only changes omni.ja keeps:
+   * purge it once whenever the installed omni.ja files change. */
+  int purge = 0;
+  struct stat st1, st2;
+  if (!stat(D "/omni.ja", &st1) && !stat(D "/browser/omni.ja", &st2)) {
+    char want[160], have[160] = "";
+    snprintf(want, sizeof want, "%ld.%ld.%ld.%ld", (long)st1.st_mtime, (long)st1.st_size,
+             (long)st2.st_mtime, (long)st2.st_size);
+    char stamp[512];
+    snprintf(stamp, sizeof stamp, "%s/%s", cache ? cache : home ? home : "/tmp", cache ? "omni-stamp" : ".cache/omni-stamp");
+    FILE* f = fopen(stamp, "r");
+    if (f) {
+      if (!fgets(have, sizeof have, f)) have[0] = 0;
+      fclose(f);
+    }
+    if (strcmp(have, want)) {
+      purge = 1;
+      f = fopen(stamp, "w");
+      if (f) {
+        fputs(want, f);
+        fclose(f);
+      }
+    }
+  }
+
+  char* args[argc + 4];
   int n = 0;
   args[n++] = D "/firefox";
   args[n++] = "--name";
   args[n++] = "firefox-sfos";
+  if (purge) args[n++] = "-purgecaches";
   for (int i = 1; i < argc; i++) {
     args[n++] = argv[i];
   }
