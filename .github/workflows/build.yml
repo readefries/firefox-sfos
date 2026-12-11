@@ -43,6 +43,16 @@ jobs:
           fi
       - name: Bootstrap the Firefox toolchain
         run: cd ../firefox && ./mach --no-interactive bootstrap --application-choice=browser
+      - name: Install the aarch64 Rust standard library
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup toolchain install stable --profile minimal --target aarch64-unknown-linux-gnu
+          rustup default stable
+          rustup target add aarch64-unknown-linux-gnu
+          rustc --version && rustc --print target-libdir --target aarch64-unknown-linux-gnu
+          test -d "$HOME/.mozbuild/clang/bin" && "$HOME/.mozbuild/clang/bin/clang" --version | head -1
+          ls "$HOME/.mozbuild"
+          ls "$GITHUB_WORKSPACE"/sysroot/cross/lib/gcc/aarch64-meego-linux-gnu/13.4.0/crtbegin.o
       - run: ./apply-patches.sh ../firefox
       - name: Record the upstream commit being built
         run: git -C ../firefox rev-parse HEAD > patches/firefox/BASE
