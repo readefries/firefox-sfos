@@ -1,0 +1,35 @@
+Name:       firefox-sfos
+Version:    164.0a1
+Release:    1
+Summary:    Firefox for Sailfish OS (GTK3 / Wayland)
+License:    MPLv2.0
+URL:        https://github.com/mozilla-firefox/firefox
+Source0:    firefox-sfos-payload.tar
+AutoReqProv: no
+%global debug_package %{nil}
+%define __strip /bin/true
+%define __os_install_post %{nil}
+
+%description
+Firefox built for Sailfish OS aarch64 with the GTK3 Wayland toolkit. Bundles
+the GTK3 stack that Sailfish OS does not ship.
+
+%prep
+%setup -q -c -T
+tar -xf %{SOURCE0}
+
+%install
+mkdir -p %{buildroot}%{_sysconfdir}/sailjail/permissions %{buildroot}/opt/%{name} %{buildroot}%{_bindir} %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/icons/hicolor/128x128/apps
+cp -a firefox/. %{buildroot}/opt/%{name}/
+install -m 755 launcher %{buildroot}%{_bindir}/%{name}
+install -m 644 FirefoxSfos.permission %{buildroot}%{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
+install -m 644 %{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
+install -m 644 %{name}.png %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/%{name}.png
+
+%files
+%defattr(-,root,root,-)
+/opt/%{name}
+%{_bindir}/%{name}
+%{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
+%{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/128x128/apps/%{name}.png

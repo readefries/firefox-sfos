@@ -1,0 +1,89 @@
+diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
+index 1990af109226..685015a391c8 100644
+--- a/widget/gtk/nsWindow.cpp
++++ b/widget/gtk/nsWindow.cpp
+@@ -3118,7 +3118,13 @@ void nsWindow::OnContainerFocusOutEvent(GdkEventFocus* aEvent) {
+       return !sourceNode;
+     }();
+ 
+-    if (shouldRollupMenus) {
++    // Sailfish OS's compositor moves keyboard focus to a popup as soon as it is
++    // tapped, which would close the menu before the tap reaches it.
++    const bool popupHasFocus = GdkIsWaylandDisplay() &&
++                               GetActiveRollupListener() &&
++                               GetActiveRollupListener()->GetRollupWidget();
++
++    if (shouldRollupMenus && !popupHasFocus) {
+       RollupAllMenus();
+     }
+ 
+@@ -3908,6 +3914,12 @@ gboolean nsWindow::OnTouchEvent(GdkEventTouch* aEvent) {
+     return FALSE;
+   }
+ 
++  if (IsPopup()) {
++    // Popups have no APZ to turn taps into clicks, so let GTK replay the
++    // touch as pointer events.
++    return FALSE;
++  }
++
+   EventMessage msg;
+   switch (aEvent->type) {
+     case GDK_TOUCH_BEGIN:
+@@ -5255,10 +5267,44 @@ nsresult nsWindow::MakeFullScreen(bool aFullScreen) {
+     }
+   }
+ 
++  // Some Wayland compositors (e.g. Sailfish OS lipstick) ignore
++  // xdg_toplevel.set_fullscreen and never report the state back, which leaves
++  // Gecko waiting for a fullscreen transition that never completes.
++  if (GdkIsWaylandDisplay()) {
++    NS_DelayedDispatchToCurrentThread(
++        NS_NewRunnableFunction("nsWindow::EmulateFullscreenState",
++                               [self = RefPtr{this}, aFullScreen]() {
++                                 self->EmulateFullscreenState(aFullScreen);
++                               }),
++        300);
++  }
++
+   MOZ_ASSERT(mLastSizeModeBeforeFullscreen != nsSizeMode_Fullscreen);
+   return NS_OK;
+ }
+ 
++void nsWindow::EmulateFullscreenState(bool aFullScreen) {
++  GdkWindow* window = GetToplevelGdkWindow();
++  if (!window || mIsDestroyed) {
++    return;
++  }
++  const GdkWindowState state = gdk_window_get_state(window);
++  const bool gdkFullscreen = state & GDK_WINDOW_STATE_FULLSCREEN;
++  const bool geckoFullscreen = mSizeMode == nsSizeMode_Fullscreen;
++  if (gdkFullscreen || geckoFullscreen == aFullScreen) {
++    return;
++  }
++  LOG("nsWindow::EmulateFullscreenState aFullScreen %d\n", aFullScreen);
++  GdkEventWindowState event = {};
++  event.type = GDK_WINDOW_STATE;
++  event.window = window;
++  event.changed_mask = GDK_WINDOW_STATE_FULLSCREEN;
++  event.new_window_state = aFullScreen
++                               ? GdkWindowState(state | GDK_WINDOW_STATE_FULLSCREEN)
++                               : state;
++  OnWindowStateEvent(GTK_WIDGET(mShell), &event);
++}
++
+ void nsWindow::SetWindowDecoration(BorderStyle aStyle) {
+   LOG("nsWindow::SetWindowDecoration() Border style %x\n", int(aStyle));
+ 
+diff --git a/widget/gtk/nsWindow.h b/widget/gtk/nsWindow.h
+index fa74d62e9071..50fc7506c227 100644
+--- a/widget/gtk/nsWindow.h
++++ b/widget/gtk/nsWindow.h
+@@ -330,6 +330,7 @@ class nsWindow : public nsIWidget {
+ 
+   void OnVisibilityNotifyEvent(GdkVisibilityState aState);
+   void OnWindowStateEvent(GtkWidget* aWidget, GdkEventWindowState* aEvent);
++  void EmulateFullscreenState(bool aFullScreen);
+   gboolean OnPropertyNotifyEvent(GtkWidget* aWidget, GdkEventProperty* aEvent);
+   gboolean OnTouchEvent(GdkEventTouch* aEvent);
+   gboolean OnTouchpadPinchEvent(GdkEventTouchpadPinch* aEvent);

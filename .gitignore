@@ -1,0 +1,15 @@
+sysroot/
+obj-sfos/
+stage/
+out/
+rpmwork/
+logs/
+*.o
+rpm/launcher
+*.so
+__pycache__/
+gpu-test/dlthread
+gpu-test/egltest
+maliit-im/out/
+maliit-im/*.o
+notes/**/*.ja

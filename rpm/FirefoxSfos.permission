@@ -1,0 +1,11 @@
+# Firejail rules for Firefox (bundled in /opt/firefox-sfos, own profile under ~/.config/mozilla)
+whitelist /opt/firefox-sfos
+noblacklist /opt/firefox-sfos
+mkdir ${HOME}/.config/mozilla
+whitelist ${HOME}/.config/mozilla
+mkdir ${HOME}/.cache/mozilla
+whitelist ${HOME}/.cache/mozilla
+whitelist ${HOME}/.cache/firefox-sfos.log
+whitelist ${HOME}/Downloads
+ignore seccomp
+seccomp !chroot

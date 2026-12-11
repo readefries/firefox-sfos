@@ -1,0 +1,24 @@
+name: build
+# Full cross-build needs the SDK container, the GTK3 sysroot (build-gtk3-sysroot.sh) and many hours of CPU,
+# so it runs on a self-hosted runner that has them.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [rebase-check]
+    types: [completed]
+jobs:
+  rpm:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: [self-hosted, sfos-build]
+    timeout-minutes: 600
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout Firefox
+        run: |
+          [ -d ../firefox ] || git clone https://github.com/mozilla-firefox/firefox.git ../firefox
+          git -C ../firefox reset --hard && git -C ../firefox fetch --depth 1 origin main && git -C ../firefox checkout -f FETCH_HEAD
+      - run: ./apply-patches.sh ../firefox
+      - run: cd ../firefox && MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
+      - run: ./deploy.sh --no-device && ./build-rpm.sh
+      - uses: actions/upload-artifact@v4
+        with: {name: firefox-sfos-rpm, path: out/*.rpm}

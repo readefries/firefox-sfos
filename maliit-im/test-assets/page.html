@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<input id=i autofocus style="font-size:40px;width:90%">
+<script>
+const i = document.getElementById('i');
+function rep(k, v) { navigator.sendBeacon('http://127.0.0.1:8765/' + k + '?' + encodeURIComponent(v)); }
+i.addEventListener('input', e => rep('input', i.value + ' | ' + e.inputType + ' | ' + e.data));
+i.addEventListener('keydown', e => rep('keydown', e.key + ' ' + e.code));
+for (const t of ['compositionstart', 'compositionupdate', 'compositionend'])
+  i.addEventListener(t, e => rep(t, e.data));
+i.addEventListener('focus', () => rep('focus', ''));
+setInterval(() => { if (document.activeElement !== i || !document.hasFocus()) { i.focus(); } }, 1000);
+setInterval(() => rep('state', 'hasFocus=' + document.hasFocus() + ' active=' + document.activeElement.id), 5000);
+window.addEventListener('load', () => rep('loaded', document.activeElement.id));
+</script>

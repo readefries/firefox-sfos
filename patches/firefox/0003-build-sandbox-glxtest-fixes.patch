@@ -1,0 +1,58 @@
+diff --git a/browser/app/nsBrowserApp.cpp b/browser/app/nsBrowserApp.cpp
+index 127225f7727d..fd7abd6aae05 100644
+--- a/browser/app/nsBrowserApp.cpp
++++ b/browser/app/nsBrowserApp.cpp
+@@ -104,6 +104,15 @@ using namespace mozilla;
+ 
+ #define kDesktopFolder "browser"
+ 
++#if defined(__linux__) && defined(__aarch64__)
++// libhybris' Android linker implements __tls_get_addr by reading the word at
++// TPIDR_EL0 + 0x10 as a pointer and crashes when it is non-zero. That word is
++// the first static TLS slot of the executable, so keep it a permanently zero
++// placeholder (it must be the first TLS variable of this executable).
++extern "C" __attribute__((used)) thread_local uintptr_t gHybrisTlsGuard;
++thread_local uintptr_t gHybrisTlsGuard = 0;
++#endif
++
+ // Only `Output` below cares about this, and only on Windows, where it decides
+ // whether to pop up a message box.
+ #if defined(MOZ_BACKGROUNDTASKS) && defined(XP_WIN) && !MOZ_WINCONSOLE
+diff --git a/security/sandbox/linux/SandboxFilter.cpp b/security/sandbox/linux/SandboxFilter.cpp
+index cb5ce6947bbc..35981ea52457 100644
+--- a/security/sandbox/linux/SandboxFilter.cpp
++++ b/security/sandbox/linux/SandboxFilter.cpp
+@@ -131,6 +131,8 @@ static_assert(MADV_GUARD_REMOVE == 103);
+ // Added in 4.14
+ #ifndef MFD_HUGETLB
+ #  define MFD_HUGETLB 4U
++#endif
++#ifndef MFD_HUGE_MASK
+ #  define MFD_HUGE_MASK MAP_HUGE_MASK
+ #  define MFD_HUGE_SHIFT MAP_HUGE_SHIFT
+ #else
+diff --git a/toolkit/xre/gfxtest/glxtest.cpp b/toolkit/xre/gfxtest/glxtest.cpp
+index 17709c0e9a3a..923d60c30b7e 100644
+--- a/toolkit/xre/gfxtest/glxtest.cpp
++++ b/toolkit/xre/gfxtest/glxtest.cpp
+@@ -504,7 +504,7 @@ static bool get_egl_gl_status(EGLDisplay dpy,
+   log("GLX_TEST: get_egl_gl_status start\n");
+ 
+   if (!eglChooseConfig || !eglCreateContext || !eglDestroyContext ||
+-      !eglMakeCurrent || !eglQueryDeviceStringEXT) {
++      !eglMakeCurrent) {
+     record_warning("libEGL missing methods for GL test");
+     return false;
+   }
+@@ -604,8 +604,9 @@ static bool get_egl_gl_status(EGLDisplay dpy,
+   }
+ 
+   EGLDeviceEXT device;
+-  if (eglQueryDisplayAttribEXT(dpy, EGL_DEVICE_EXT, (EGLAttrib*)&device) ==
+-      EGL_TRUE) {
++  if (eglQueryDeviceStringEXT && eglQueryDisplayAttribEXT &&
++      eglQueryDisplayAttribEXT(dpy, EGL_DEVICE_EXT, (EGLAttrib*)&device) ==
++          EGL_TRUE) {
+     const char* deviceExtensions =
+         eglQueryDeviceStringEXT(device, EGL_EXTENSIONS);
+     if (deviceExtensions &&

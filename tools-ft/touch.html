@@ -1,0 +1,9 @@
+<meta name=viewport content="width=device-width, initial-scale=1">
+<style>body{margin:0}#b{height:200px;background:#8cf}#tall{height:8000px;background:linear-gradient(#fff,#000)}</style>
+<div id=b>tap me</div><div id=tall></div>
+<script>
+var L=[];window.log=function(s){L.push(s);document.title=L.slice(-40).join(" ")};
+for (const t of ["touchstart","touchmove","touchend","pointerdown","pointerup","click"])
+  document.addEventListener(t,e=>log(t),{passive:true});
+addEventListener("scroll",()=>log("scroll"+Math.round(scrollY)));
+</script>

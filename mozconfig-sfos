@@ -1,0 +1,32 @@
+SFOS=/home/readefries/git/foss/firefox-sfos/sysroot
+SYSROOT=$SFOS/target
+GCCDIR=$SFOS/cross/lib/gcc/aarch64-meego-linux-gnu/13.4.0
+CLANG=$HOME/.mozbuild/clang/bin
+FLAGS="--target=aarch64-linux-gnu --sysroot=$SYSROOT --gcc-install-dir=$GCCDIR"
+
+export CC="$CLANG/clang $FLAGS"
+export CXX="$CLANG/clang++ $FLAGS"
+export HOST_CC="$CLANG/clang"
+export HOST_CXX="$CLANG/clang++"
+export PKG_CONFIG=/home/readefries/git/foss/firefox-sfos/pkg-config-sfos
+export PKG_CONFIG_SYSROOT_DIR=$SYSROOT
+export PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib64/pkgconfig:$SYSROOT/usr/share/pkgconfig
+unset PKG_CONFIG_PATH
+
+ac_add_options --enable-application=browser
+ac_add_options --target=aarch64-unknown-linux-gnu
+ac_add_options --with-toolchain-prefix=
+ac_add_options --enable-default-toolkit=cairo-gtk3-wayland-only
+ac_add_options --enable-linker=lld
+ac_add_options --disable-tests
+ac_add_options --disable-debug
+ac_add_options --enable-optimize
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-elf-hack
+ac_add_options --disable-jemalloc
+ac_add_options --without-wasm-sandboxed-libraries
+ac_add_options --disable-webrtc
+mk_add_options MOZ_OBJDIR=/home/readefries/git/foss/firefox-sfos/obj-sfos
+mk_add_options MOZ_MAKE_FLAGS=-j20
+ac_add_options --enable-audio-backends=pulseaudio

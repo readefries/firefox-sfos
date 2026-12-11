@@ -1,0 +1,37 @@
+diff --git a/dom/base/Document.cpp b/dom/base/Document.cpp
+index cd604f4adb09..046d0d356fdb 100644
+--- a/dom/base/Document.cpp
++++ b/dom/base/Document.cpp
+@@ -11678,6 +11678,13 @@ nsViewportInfo Document::GetViewportInfo(const ScreenIntSize& aDisplaySize) {
+       // We ignore viewport meta tag etc when in fullscreen, see bug 1696717.
+       return true;
+     }
++#ifndef MOZ_WIDGET_ANDROID
++    if (IsAboutPage() || nsContentUtils::IsChromeDoc(this) ||
++        (mDocumentURI && mDocumentURI->SchemeIs("moz-extension"))) {
++      // Desktop browser UI and about: pages lay out at the window width.
++      return true;
++    }
++#endif
+     if (inRDM && bc->ForceDesktopViewport()) {
+       // We ignore meta viewport when devtools tells us to force desktop
+       // viewport on RDM.
+diff --git a/toolkit/mozapps/extensions/content/aboutaddons.css b/toolkit/mozapps/extensions/content/aboutaddons.css
+index 1e1eef0ce3b4..44f48b7eeeed 100644
+--- a/toolkit/mozapps/extensions/content/aboutaddons.css
++++ b/toolkit/mozapps/extensions/content/aboutaddons.css
+@@ -44,6 +44,14 @@
+   }
+ }
+ 
++@media (max-width: 480px) {
++  :root {
++    --main-margin-start: var(--space-small);
++    --main-margin-end: var(--space-small);
++    --sidebar-width: 72px;
++  }
++}
++
+ *|*[hidden] {
+   display: none !important;
+ }

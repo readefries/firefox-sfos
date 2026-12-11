@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Firefox
+Exec=/usr/bin/firefox-sfos
+Icon=firefox-sfos
+X-Nemo-Single-Instance=no
+X-Nemo-Application-Type=no-invoker
+
+[X-Sailjail]
+OrganizationName=nl.readefries
+ApplicationName=firefox-sfos
+Permissions=Internet;Audio;Camera;Microphone;Location;UserDirs;RemovableMedia;MediaIndexing;FirefoxSfos

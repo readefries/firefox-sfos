@@ -1,0 +1,18 @@
+name: rebase-check
+on:
+  schedule: [{cron: "0 5 * * 1"}]
+  workflow_dispatch:
+  push:
+    paths: ["patches/**", "apply-patches.sh"]
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch latest Firefox
+        run: git clone --depth 1 https://github.com/mozilla-firefox/firefox.git ../firefox
+      - name: Do the patches still apply?
+        run: |
+          git -C ../firefox config user.email ci@example.com
+          git -C ../firefox config user.name ci
+          ./apply-patches.sh ../firefox
