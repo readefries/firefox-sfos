@@ -97,6 +97,36 @@ index 4b5f3e4f6e34..1846bb6775e2 100644
 +    margin-block-end: var(--space-large);
 +  }
 +}
+diff --git a/browser/components/customizableui/content/panelUI.js b/browser/components/customizableui/content/panelUI.js
+index 9ed81ba9c381..64b90fdb39b6 100644
+--- a/browser/components/customizableui/content/panelUI.js
++++ b/browser/components/customizableui/content/panelUI.js
+@@ -702,9 +702,23 @@ const PanelUI = {
+         anchor.setAttribute("consumeanchor", aAnchor.id);
+       }
+ 
++      let position = "bottomright topright";
++      let popupAnchor = anchor;
++      if (Services.prefs.getBoolPref("browser.window.phone-layout", false)) {
++        // The panel spans the window width, so it hangs off the whole
++        // toolbox rather than off the button.
++        popupAnchor = document.getElementById("navigator-toolbox");
++        position = Services.prefs.getBoolPref(
++          "browser.phone-layout.bottom-toolbar",
++          false
++        )
++          ? "before_start"
++          : "after_start";
++      }
++
+       try {
+-        viewShown = await PanelMultiView.openPopup(tempPanel, anchor, {
+-          position: "bottomright topright",
++        viewShown = await PanelMultiView.openPopup(tempPanel, popupAnchor, {
++          position,
+           triggerEvent: aEvent,
+         });
+       } catch (ex) {
 diff --git a/browser/components/tabbrowser/content/all-tabs-menu.mjs b/browser/components/tabbrowser/content/all-tabs-menu.mjs
 index d593b385a188..70637036a132 100644
 --- a/browser/components/tabbrowser/content/all-tabs-menu.mjs
@@ -235,28 +265,41 @@ index d812fff2c924..3babff833905 100644
      .label =
          { PLATFORM() ->
 diff --git a/browser/themes/shared/customizableui/panelUI-shared.css b/browser/themes/shared/customizableui/panelUI-shared.css
-index d2450ee85ce2..00b90f3b11b7 100644
+index d2450ee85ce2..ae0e92e164b0 100644
 --- a/browser/themes/shared/customizableui/panelUI-shared.css
 +++ b/browser/themes/shared/customizableui/panelUI-shared.css
-@@ -662,6 +662,30 @@ menupopup[emptyplacesresult] > .hide-if-empty-places-result {
+@@ -662,6 +662,43 @@ menupopup[emptyplacesresult] > .hide-if-empty-places-result {
    min-width: calc(var(--menu-panel-width) + 32px);
  }
  
-+/* Panels span the window width, so their edges, with the close buttons, are
-+ * never clipped. */
++/* Panels span the window width less a margin on each side, and sit a margin
++ * away from their anchor. Windows are not transparent on the phone, so the
++ * shadow margin and rounded corners would show the opaque window background
++ * outside the panel's border: the panels are square and have no shadow. */
 +@media -moz-pref("browser.window.phone-layout") {
++  :root {
++    --phone-panel-margin: var(--space-small);
++  }
++
++  :root :is(#appMenu-popup, #customizationui-widget-panel, #pageActionPanel, #widget-overflow, #unified-extensions-panel) {
++    --panel-box-shadow-margin: 0px;
++    --panel-box-shadow: none;
++    --panel-border-radius: 0px;
++    --panel-width: calc(100vw - 2 * var(--phone-panel-margin));
++    margin: var(--phone-panel-margin);
++  }
++
 +  :root #appMenu-popup panelview,
 +  :root #customizationui-widget-multiview panelview,
 +  :root #pageActionPanel panelview,
 +  :root #widget-overflow panelview,
 +  :root #appMenu-libraryView,
 +  :root #unified-extensions-view {
-+    /* Window width less the panel's own borders. */
++    /* The panel's width less its own borders. */
 +    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-+    width: calc(100vw - 2px);
++    width: calc(100vw - 2 * var(--phone-panel-margin) - 2px);
 +    min-width: 0;
-+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-+    max-width: calc(100vw - 2px);
++    max-width: 100%;
 +  }
 +
 +  /* The inline size set from the content's size must not leave a gap. */
@@ -296,10 +339,10 @@ index 2b904664872a..ac04710f9b6c 100644
  
  .pane-container {
 diff --git a/browser/themes/shared/tabbrowser/tabs.css b/browser/themes/shared/tabbrowser/tabs.css
-index d378e37a8e65..3ddf8d9721e7 100644
+index d378e37a8e65..c11bddcd3b3a 100644
 --- a/browser/themes/shared/tabbrowser/tabs.css
 +++ b/browser/themes/shared/tabbrowser/tabs.css
-@@ -3653,3 +3653,32 @@ toolbar:not(#TabsToolbar) #firefox-view-button {
+@@ -3653,3 +3653,45 @@ toolbar:not(#TabsToolbar) #firefox-view-button {
    white-space: nowrap;
    width: 100%;
  }
@@ -310,8 +353,21 @@ index d378e37a8e65..3ddf8d9721e7 100644
 +
 +@media -moz-pref("browser.window.phone-layout") {
 +  #allTabsMenu-allTabsView {
-+    max-width: 100vw;
 +    max-height: 75vh;
++
++    /* The panel is a plain list of tabs with its own actions. */
++    #allTabsMenu-searchTabs,
++    #allTabsMenu-closeDuplicateTabs,
++    #allTabsMenu-containerTabsButton,
++    #allTabsMenu-groupsView,
++    #allTabsMenu-groupsSeparator,
++    #allTabsMenu-currentWindowHeader,
++    #allTabsMenu-hiddenTabsButton,
++    #allTabsMenu-hiddenTabsSeparator,
++    #allTabsMenu-viewAllTabs,
++    .panel-subview-body > toolbarseparator:not(.all-tabs-phone-only) {
++      display: none;
++    }
 +
 +    .all-tabs-phone-only {
 +      display: flex;
