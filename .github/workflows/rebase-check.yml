@@ -13,6 +13,6 @@ jobs:
         run: git clone --depth 1 https://github.com/mozilla-firefox/firefox.git ../firefox
       - name: Do the patches still apply?
         run: |
-          git -C ../firefox config user.email ci@example.com
-          git -C ../firefox config user.name ci
+          git -C ../firefox config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git -C ../firefox config user.name "${{ github.actor }}"
           ./apply-patches.sh ../firefox
