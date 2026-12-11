@@ -14,7 +14,7 @@ index 448adc67cf33..02efa61e4f46 100644
  // while the user is in a touch environment (such as Windows tablet mode).
  // The effective default is derived at startup from browser.nova.enabled (see
 diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
-index 07d46bd98d34..faeed88c7cf1 100644
+index 07d46bd98d34..21c96c423555 100644
 --- a/browser/components/customizableui/CustomizableUI.sys.mjs
 +++ b/browser/components/customizableui/CustomizableUI.sys.mjs
 @@ -364,6 +364,12 @@ var CustomizableUIInternal = {
@@ -81,6 +81,19 @@ index 07d46bd98d34..faeed88c7cf1 100644
      let currentVersion = gSavedState.currentVersion;
      for (let [id, widget] of gPalette) {
        if (widget.defaultArea) {
+@@ -8360,7 +8387,11 @@ class OverflowableToolbar {
+    *   Resolves once any movement of toolbar items has completed.
+    */
+   async #checkOverflow() {
+-    if (!this.#enabled) {
++    if (
++      !this.#enabled ||
++      Services.prefs.getBoolPref("browser.window.phone-layout", false)
++    ) {
++      // The phone layout wraps the toolbar items instead of overflowing them.
+       return;
+     }
+ 
 diff --git a/browser/components/tabbrowser/content/tabs.mjs b/browser/components/tabbrowser/content/tabs.mjs
 index 48df1e5ca95f..8857e6f8d305 100644
 --- a/browser/components/tabbrowser/content/tabs.mjs
@@ -122,7 +135,7 @@ index 48df1e5ca95f..8857e6f8d305 100644
  
    on_TabAttrModified(event) {
 diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
-index e815d6e2dbc7..9f45c1976e74 100644
+index e815d6e2dbc7..38556f20b843 100644
 --- a/browser/themes/shared/browser-shared.css
 +++ b/browser/themes/shared/browser-shared.css
 @@ -60,6 +60,11 @@ body {
@@ -137,7 +150,7 @@ index e815d6e2dbc7..9f45c1976e74 100644
    user-select: none;
    color-scheme: light dark;
    text-rendering: optimizeLegibility;
-@@ -1789,3 +1794,68 @@ popupnotificationcontent {
+@@ -1789,3 +1794,106 @@ popupnotificationcontent {
  #bookmarksToolbarFolderMenu {
    --menuitem-icon: url("chrome://browser/skin/places/bookmarksToolbar.svg");
  }
@@ -204,5 +217,43 @@ index e815d6e2dbc7..9f45c1976e74 100644
 +
 +  .urlbarView:popover-open {
 +    position-area: block-start span-all;
++  }
++}
++
++/* Fenix-style two-row toolbar: full-width address bar, then evenly spread
++ * 48px actions. */
++@media -moz-pref("browser.window.phone-layout") {
++  #nav-bar {
++    flex-wrap: wrap;
++  }
++
++  #nav-bar-customization-target {
++    display: contents;
++  }
++
++  #urlbar-container {
++    order: -1;
++    flex: 1 1 100%;
++    min-width: 0;
++    box-sizing: border-box;
++  }
++
++  #nav-bar-customization-target > toolbarbutton,
++  #PanelUI-button {
++    flex: 1 1 0;
++    min-width: 48px;
++    min-height: 48px;
++    margin: 0;
++    justify-content: center;
++  }
++
++  #stop-reload-button {
++    display: none;
++  }
++
++  #urlbar .searchmode-switcher,
++  #trust-icon-container,
++  #tracking-protection-icon-container {
++    display: none;
 +  }
 +}

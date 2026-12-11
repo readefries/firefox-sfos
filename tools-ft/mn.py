@@ -14,7 +14,10 @@ def conn():
         n = b""
         while not n.endswith(b":"):
             n += f.read(1)
-        return json.loads(f.read(int(n[:-1])))
+        k = int(n[:-1]); b = b""
+        while len(b) < k:
+            b += f.read(k - len(b))
+        return json.loads(b)
     rd()
     i = [0]
     def call(cmd, params=None):

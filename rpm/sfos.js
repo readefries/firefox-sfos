@@ -19,3 +19,5 @@ pref("browser.link.open_newwindow", 3);
 pref("browser.link.open_newwindow.restriction", 0);
 pref("widget.transparent-windows", false);
 pref("browser.phone-layout.bottom-toolbar", true);
+pref("ui.prefersReducedMotion", 1);
+pref("toolkit.cosmeticAnimations.enabled", false);
