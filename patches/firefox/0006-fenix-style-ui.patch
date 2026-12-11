@@ -13,10 +13,18 @@ index d3dbc3a90ee8..467def2818c1 100644
        <toolbarbutton id="appMenu-update-banner" class="panel-banner-item subviewbutton"
                       wrap="true"
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e9e..17981454c850 100644
+index 0463fafb8e9e..31a890a36544 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
-@@ -1125,6 +1125,19 @@ var gBrowserInit = {
+@@ -811,6 +811,7 @@ var gBrowserInit = {
+ 
+     Referrals.maybeLockPref();
+ 
++    gBrowser.tabContainer.updateTabCountBadge();
+     this.delayedStartupFinished = true;
+     _resolveDelayedStartup();
+     Services.obs.notifyObservers(window, "browser-delayed-startup-finished");
+@@ -1125,6 +1126,19 @@ var gBrowserInit = {
    },
  
    onUnload() {

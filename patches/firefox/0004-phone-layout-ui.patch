@@ -95,7 +95,7 @@ index 07d46bd98d34..21c96c423555 100644
      }
  
 diff --git a/browser/components/tabbrowser/content/tabs.mjs b/browser/components/tabbrowser/content/tabs.mjs
-index 48df1e5ca95f..8857e6f8d305 100644
+index 48df1e5ca95f..3c096c9ca62a 100644
 --- a/browser/components/tabbrowser/content/tabs.mjs
 +++ b/browser/components/tabbrowser/content/tabs.mjs
 @@ -60,6 +60,7 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
@@ -110,20 +110,20 @@ index 48df1e5ca95f..8857e6f8d305 100644
        this._invalidateCachedVisibleTabs();
      }
      this._handleTabSelect();
-+    this.#updateTabCountBadge();
++    this.updateTabCountBadge();
    }
  
    on_TabClose(event) {
      this._hiddenSoundPlayingStatusChanged(event.target, { closed: true });
-+    this.#updateTabCountBadge();
++    this.updateTabCountBadge();
 +  }
 +
 +  on_TabOpen() {
-+    this.#updateTabCountBadge();
++    this.updateTabCountBadge();
 +  }
 +
 +  // The phone layout hides the strip, so the all-tabs button shows the count.
-+  #updateTabCountBadge() {
++  updateTabCountBadge() {
 +    let button = document.getElementById("alltabs-button");
 +    if (button) {
 +      button.setAttribute(
@@ -135,7 +135,7 @@ index 48df1e5ca95f..8857e6f8d305 100644
  
    on_TabAttrModified(event) {
 diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
-index e815d6e2dbc7..237b260553ca 100644
+index e815d6e2dbc7..884da0e99d67 100644
 --- a/browser/themes/shared/browser-shared.css
 +++ b/browser/themes/shared/browser-shared.css
 @@ -60,6 +60,11 @@ body {
@@ -150,7 +150,7 @@ index e815d6e2dbc7..237b260553ca 100644
    user-select: none;
    color-scheme: light dark;
    text-rendering: optimizeLegibility;
-@@ -1789,3 +1794,137 @@ popupnotificationcontent {
+@@ -1789,3 +1794,140 @@ popupnotificationcontent {
  #bookmarksToolbarFolderMenu {
    --menuitem-icon: url("chrome://browser/skin/places/bookmarksToolbar.svg");
  }
@@ -189,16 +189,19 @@ index e815d6e2dbc7..237b260553ca 100644
 +  #alltabs-button {
 +    position: relative;
 +
-+    &::after {
++    &[tabcount]::after {
 +      content: attr(tabcount);
 +      position: absolute;
-+      inset-block-end: 2px;
-+      inset-inline-end: 2px;
-+      font-size: 10px;
++      inset-block-start: 6px;
++      inset-inline-end: 8px;
++      min-width: 16px;
++      box-sizing: border-box;
++      text-align: center;
++      font-size: 11px;
 +      font-weight: bold;
 +      line-height: 1;
-+      padding: 1px 3px;
-+      border-radius: 6px;
++      padding: 2px 4px;
++      border-radius: 8px;
 +      background: var(--toolbarbutton-icon-fill-attention, currentColor);
 +      color: var(--toolbar-bgcolor, Canvas);
 +      pointer-events: none;
