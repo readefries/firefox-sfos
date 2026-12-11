@@ -12,6 +12,30 @@ index d3dbc3a90ee8..467def2818c1 100644
        <vbox id="appMenu-addon-banners"/>
        <toolbarbutton id="appMenu-update-banner" class="panel-banner-item subviewbutton"
                       wrap="true"
+diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
+index 0463fafb8e9e..17981454c850 100644
+--- a/browser/base/content/browser-init.js
++++ b/browser/base/content/browser-init.js
+@@ -1125,6 +1125,19 @@ var gBrowserInit = {
+   },
+ 
+   onUnload() {
++    if (
++      Services.prefs.getBoolPref("browser.window.phone-layout", false) &&
++      window.toolbar.visible
++    ) {
++      // Extension pop-out windows would otherwise keep the app, and its
++      // profile lock, alive after the main window is closed.
++      for (let win of Services.wm.getEnumerator("navigator:browser")) {
++        if (win != window && !win.toolbar.visible && !win.closed) {
++          win.close();
++        }
++      }
++    }
++
+     BrowserUtils.callModulesFromCategory(
+       { categoryName: "browser-window-unload-begin", jsGlobal: globalThis },
+       window
 diff --git a/browser/components/aboutlogins/content/aboutLogins.css b/browser/components/aboutlogins/content/aboutLogins.css
 index 24881b6215d0..0aa3e703e349 100644
 --- a/browser/components/aboutlogins/content/aboutLogins.css
