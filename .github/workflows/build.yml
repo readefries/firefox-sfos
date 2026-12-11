@@ -45,7 +45,7 @@ jobs:
       - run: ./apply-patches.sh ../firefox
       - name: Record the upstream commit being built
         run: git -C ../firefox rev-parse HEAD > patches/firefox/BASE
-      - run: cd ../firefox && MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
+      - run: cd ../firefox && SFOS_JOBS=$(nproc) MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
       - run: ./deploy.sh --no-device && PE=docker ./build-rpm.sh
       - uses: actions/upload-artifact@v4
         with: {name: firefox-sfos-rpm, path: out/*.rpm}
