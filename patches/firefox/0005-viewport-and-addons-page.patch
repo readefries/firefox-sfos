@@ -36,6 +36,6 @@ index 1e1eef0ce3b4..4a19bf33467f 100644
 +  }
 +}
 +
- body {
-   cursor: default;
+ *|*[hidden] {
+   display: none !important;
  }

@@ -12,6 +12,34 @@ index d3dbc3a90ee8..467def2818c1 100644
        <vbox id="appMenu-addon-banners"/>
        <toolbarbutton id="appMenu-update-banner" class="panel-banner-item subviewbutton"
                       wrap="true"
+diff --git a/browser/base/content/browser-addons.js b/browser/base/content/browser-addons.js
+index d380089ca59a..e538256320cf 100644
+--- a/browser/base/content/browser-addons.js
++++ b/browser/base/content/browser-addons.js
+@@ -2801,8 +2801,21 @@ var gUnifiedExtensions = {
+         panel.hidden = false;
+         this.recordButtonTelemetry(reason || "extensions_panel_showing");
+         this.ensureButtonShownBeforeAttachingPanel(panel);
+-        PanelMultiView.openPopup(panel, this._button, {
+-          position: "bottomright topright",
++        let anchor = this._button;
++        let position = "bottomright topright";
++        if (Services.prefs.getBoolPref("browser.window.phone-layout", false)) {
++          // The panel spans the window width, so it hangs off the whole
++          // toolbox rather than off the button.
++          anchor = document.getElementById("navigator-toolbox");
++          position = Services.prefs.getBoolPref(
++            "browser.phone-layout.bottom-toolbar",
++            false
++          )
++            ? "before_start"
++            : "after_start";
++        }
++        PanelMultiView.openPopup(panel, anchor, {
++          position,
+           triggerEvent: aEvent,
+         });
+       }
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
 index 0463fafb8e9e..31a890a36544 100644
 --- a/browser/base/content/browser-init.js
