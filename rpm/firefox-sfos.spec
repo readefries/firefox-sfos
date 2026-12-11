@@ -1,6 +1,6 @@
 Name:       firefox-sfos
-Version:    164.0a1
-Release:    1
+Version:    %{fxver}
+Release:    1.sfos%{sfosrev}.g%{fxrev}
 Summary:    Firefox for Sailfish OS (GTK3 / Wayland)
 License:    MPLv2.0
 URL:        https://github.com/mozilla-firefox/firefox

@@ -3,13 +3,24 @@
 set -e
 cd "$(dirname "$0")"
 PE="distrobox-host-exec podman"
+FXVER=$(cat ../firefox/browser/config/version.txt)
+FXREV=$(cut -c1-12 patches/firefox/BASE)
+SFOSREV=$(git rev-list --count HEAD)
+PATCHSUM=$(cat patches/firefox/*.patch | sha256sum | cut -c1-12)
+RPMFILE=firefox-sfos-$FXVER-1.sfos$SFOSREV.g$FXREV.aarch64.rpm
+{
+  echo "upstream-version: $FXVER"
+  echo "upstream-commit: $(cat patches/firefox/BASE)"
+  echo "sfos-repo-commit: $(git rev-parse HEAD)$(git diff --quiet HEAD -- . || echo -dirty)"
+  echo "patches-sha256: $PATCHSUM"
+} > stage/firefox/UPSTREAM
 rm -rf rpmwork && mkdir rpmwork
 tar -C stage -cf rpmwork/payload.tar firefox
 ./build-launcher.sh
 cp rpm/launcher rpm/FirefoxSfos.permission rpm/firefox-sfos.desktop rpm/firefox-sfos.png rpm/firefox-sfos.spec rpmwork/
 $PE exec sfos-fx rm -rf /home/mersdk/rpmwork /home/mersdk/rpmbuild
 $PE cp rpmwork sfos-fx:/home/mersdk/rpmwork
-$PE exec sfos-fx bash -ec 'cd ~/rpmwork; mkdir -p ~/rpmbuild/SOURCES ~/rpmbuild/BUILD; cp payload.tar ~/rpmbuild/SOURCES/firefox-sfos-payload.tar; cp launcher FirefoxSfos.permission firefox-sfos.desktop firefox-sfos.png ~/rpmbuild/SOURCES/; sed -i "s|^%setup .*|%setup -q -c -T\ncp %{_sourcedir}/launcher %{_sourcedir}/FirefoxSfos.permission %{_sourcedir}/firefox-sfos.desktop %{_sourcedir}/firefox-sfos.png .|" firefox-sfos.spec; rpmbuild -bb --target aarch64 --define "_topdir $HOME/rpmbuild" firefox-sfos.spec >/dev/null'
-mkdir -p out
-$PE cp sfos-fx:/home/mersdk/rpmbuild/RPMS/aarch64/firefox-sfos-164.0a1-1.aarch64.rpm out/
+$PE exec -e FXVER="$FXVER" -e FXREV="$FXREV" -e SFOSREV="$SFOSREV" sfos-fx bash -ec 'cd ~/rpmwork; mkdir -p ~/rpmbuild/SOURCES ~/rpmbuild/BUILD; cp payload.tar ~/rpmbuild/SOURCES/firefox-sfos-payload.tar; cp launcher FirefoxSfos.permission firefox-sfos.desktop firefox-sfos.png ~/rpmbuild/SOURCES/; sed -i "s|^%setup .*|%setup -q -c -T\ncp %{_sourcedir}/launcher %{_sourcedir}/FirefoxSfos.permission %{_sourcedir}/firefox-sfos.desktop %{_sourcedir}/firefox-sfos.png .|" firefox-sfos.spec; rpmbuild -bb --target aarch64 --define "fxver $FXVER" --define "fxrev $FXREV" --define "sfosrev $SFOSREV" --define "_topdir $HOME/rpmbuild" firefox-sfos.spec >/dev/null'
+mkdir -p out; rm -f out/*.rpm
+$PE cp sfos-fx:/home/mersdk/rpmbuild/RPMS/aarch64/$RPMFILE out/
 ls -la out
