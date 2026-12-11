@@ -17,10 +17,10 @@ index cd604f4adb09..046d0d356fdb 100644
        // We ignore meta viewport when devtools tells us to force desktop
        // viewport on RDM.
 diff --git a/toolkit/mozapps/extensions/content/aboutaddons.css b/toolkit/mozapps/extensions/content/aboutaddons.css
-index 1e1eef0ce3b4..44f48b7eeeed 100644
+index 1e1eef0ce3b4..4a19bf33467f 100644
 --- a/toolkit/mozapps/extensions/content/aboutaddons.css
 +++ b/toolkit/mozapps/extensions/content/aboutaddons.css
-@@ -44,6 +44,14 @@
+@@ -44,6 +44,18 @@
    }
  }
  
@@ -28,7 +28,11 @@ index 1e1eef0ce3b4..44f48b7eeeed 100644
 +  :root {
 +    --main-margin-start: var(--space-small);
 +    --main-margin-end: var(--space-small);
-+    --sidebar-width: 72px;
++    --sidebar-width: 48px;
++  }
++
++  moz-page-nav {
++    --page-nav-margin-inline-start: var(--space-xsmall);
 +  }
 +}
 +

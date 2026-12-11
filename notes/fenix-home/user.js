@@ -1,0 +1,9 @@
+user_pref("marionette.port", 2848);
+user_pref("browser.startup.homepage", "about:home");
+user_pref("browser.newtabpage.enabled", true);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.startup.page", 1);
+user_pref("browser.newtabpage.activity-stream.testing.shouldInitializeFeeds", true);
+user_pref("marionette.prefs.recommended", false);

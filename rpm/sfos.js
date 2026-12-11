@@ -5,8 +5,8 @@ pref("dom.w3c_touch_events.enabled", 1);
 pref("apz.allow_zooming", true);
 pref("browser.tabs.inTitlebar", 1);
 pref("widget.gtk.overlay-scrollbars.enabled", true);
-pref("browser.startup.homepage", "about:blank");
-pref("browser.newtabpage.enabled", false);
+pref("browser.startup.homepage", "about:home");
+pref("browser.newtabpage.enabled", true);
 pref("browser.window.phone-layout", true);
 // Hardware WebRender initialises but presents a black window via libhybris EGL.
 pref("gfx.webrender.software", true);
@@ -18,3 +18,4 @@ pref("general.useragent.override", "Mozilla/5.0 (Android 14; Mobile; rv:164.0) G
 pref("browser.link.open_newwindow", 3);
 pref("browser.link.open_newwindow.restriction", 0);
 pref("widget.transparent-windows", false);
+pref("browser.phone-layout.bottom-toolbar", true);

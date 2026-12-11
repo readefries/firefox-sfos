@@ -1,13 +1,15 @@
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index 448adc67cf33..b42a683852f1 100644
+index 448adc67cf33..02efa61e4f46 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
-@@ -265,6 +265,8 @@ pref("browser.uitour.surveyDuration", 7200);
+@@ -265,6 +265,10 @@ pref("browser.uitour.surveyDuration", 7200);
  // gUIDensity distinguish an explicit normal density (which must never be
  // auto-compacted) from the automatic density (no user value).
  sticky_pref("browser.uidensity", 0);
 +// Drops the minimum browser window width so the window can fit a phone screen.
 +pref("browser.window.phone-layout", false);
++// Places the navigation toolbar below the content area when phone-layout is on.
++pref("browser.phone-layout.bottom-toolbar", false);
  // Whether Firefox will automatically override the uidensity to "touch"
  // while the user is in a touch environment (such as Windows tablet mode).
  // The effective default is derived at startup from browser.nova.enabled (see
@@ -120,7 +122,7 @@ index 48df1e5ca95f..8857e6f8d305 100644
  
    on_TabAttrModified(event) {
 diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
-index e815d6e2dbc7..172a192968ce 100644
+index e815d6e2dbc7..9f45c1976e74 100644
 --- a/browser/themes/shared/browser-shared.css
 +++ b/browser/themes/shared/browser-shared.css
 @@ -60,6 +60,11 @@ body {
@@ -135,7 +137,7 @@ index e815d6e2dbc7..172a192968ce 100644
    user-select: none;
    color-scheme: light dark;
    text-rendering: optimizeLegibility;
-@@ -1789,3 +1794,62 @@ popupnotificationcontent {
+@@ -1789,3 +1794,68 @@ popupnotificationcontent {
  #bookmarksToolbarFolderMenu {
    --menuitem-icon: url("chrome://browser/skin/places/bookmarksToolbar.svg");
  }
@@ -171,14 +173,6 @@ index e815d6e2dbc7..172a192968ce 100644
 +    display: none;
 +  }
 +
-+  /* Panels must not be wider than the screen or their right edge, with the
-+   * close buttons, is clipped. */
-+  #appMenu-popup panelview,
-+  #customizationui-widget-multiview panelview:not([extension]) {
-+    width: min(25em, calc(100vw - 24px));
-+    min-width: 0;
-+  }
-+
 +  #alltabs-button {
 +    position: relative;
 +
@@ -196,5 +190,19 @@ index e815d6e2dbc7..172a192968ce 100644
 +      color: var(--toolbar-bgcolor, Canvas);
 +      pointer-events: none;
 +    }
++  }
++}
++
++@media -moz-pref("browser.window.phone-layout") and -moz-pref("browser.phone-layout.bottom-toolbar") {
++  #navigator-toolbox {
++    order: 1;
++  }
++
++  #nav-bar {
++    order: 1;
++  }
++
++  .urlbarView:popover-open {
++    position-area: block-start span-all;
 +  }
 +}
