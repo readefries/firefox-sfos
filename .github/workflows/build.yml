@@ -31,7 +31,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: firefox-sfos-rpm, path: out/*.rpm}
       - name: Publish nightly
-        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        if: inputs.publish || github.event.workflow_run.event == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
