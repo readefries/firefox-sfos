@@ -27,6 +27,15 @@ cd "$WORK"
 
 # ---- host tooling (SDK userland is i486; zypper's ninja/gettext are used) ----
 sudo zypper --non-interactive in -y ninja gettext >/dev/null || true
+
+# -devel packages the build needs in the target; a fresh SDK image lacks several (cairo, pango, ...).
+sb2 -t "$TARGET" -m sdk-install -R zypper --non-interactive in -y \
+  cairo-devel cairo-gobject-devel pango-devel gdk-pixbuf-devel harfbuzz-devel fribidi-devel \
+  libxkbcommon-devel wayland-devel wayland-egl-devel wayland-protocols-devel \
+  mesa-llvmpipe-libEGL-devel mesa-llvmpipe-libGLESv2-devel libdrm-devel libpng-devel \
+  libjpeg-turbo-devel libtiff-devel pixman-devel freetype-devel fontconfig-devel graphite2-devel \
+  shared-mime-info-devel dbus-devel dbus-glib-devel glib2-devel libffi-devel pcre2-devel \
+  expat-devel libselinux-devel libicu-devel
 if [ ! -d "$BIN/meson-src" ]; then
   curl -fsSL -o meson.tar.gz https://github.com/mesonbuild/meson/releases/download/1.5.2/meson-1.5.2.tar.gz
   tar xf meson.tar.gz && mv meson-1.5.2 "$BIN/meson-src"
