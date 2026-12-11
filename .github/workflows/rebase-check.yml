@@ -1,6 +1,6 @@
 name: rebase-check
 on:
-  schedule: [{cron: "0 5 * * 1"}]
+  schedule: [{cron: "0 2 * * *"}]
   workflow_dispatch:
   push:
     paths: ["patches/**", "apply-patches.sh"]

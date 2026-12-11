@@ -1,8 +1,12 @@
-name: build
+name: nightly-build
 # Full cross-build needs the SDK container, the GTK3 sysroot (build-gtk3-sysroot.sh) and many hours of CPU,
 # so it runs on a self-hosted runner that has them.
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
   workflow_run:
     workflows: [rebase-check]
     types: [completed]
@@ -11,6 +15,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: [self-hosted, sfos-build]
     timeout-minutes: 600
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Checkout Firefox
@@ -18,7 +24,21 @@ jobs:
           [ -d ../firefox ] || git clone https://github.com/mozilla-firefox/firefox.git ../firefox
           git -C ../firefox reset --hard && git -C ../firefox fetch --depth 1 origin main && git -C ../firefox checkout -f FETCH_HEAD
       - run: ./apply-patches.sh ../firefox
+      - name: Record the upstream commit being built
+        run: git -C ../firefox rev-parse HEAD > patches/firefox/BASE
       - run: cd ../firefox && MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
       - run: ./deploy.sh --no-device && ./build-rpm.sh
       - uses: actions/upload-artifact@v4
         with: {name: firefox-sfos-rpm, path: out/*.rpm}
+      - name: Publish nightly
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=nightly-$(date -u +%Y%m%d)
+          gh release delete "$tag" --cleanup-tag --yes || true
+          gh release create "$tag" out/*.rpm --prerelease \
+            --title "Nightly $(date -u +%F)" \
+            --notes "$(cat stage/firefox/UPSTREAM)"
+          gh release list --limit 100 --json tagName --jq '.[].tagName | select(startswith("nightly-"))' \
+            | sort -r | tail -n +8 | xargs -r -n1 gh release delete --cleanup-tag --yes
