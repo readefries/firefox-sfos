@@ -16,4 +16,4 @@
 
 ## Maintenance
 - Firefox changes live in patches/firefox (BASE = commit they were made on). After editing the tree run ./export-patches.sh; on a newer Firefox run ./apply-patches.sh and fix conflicts.
-- CI: .github/workflows/rebase-check.yml (weekly, hosted) and build.yml (self-hosted runner with SDK container + sysroot).
+- CI: .github/workflows/rebase-check.yml (weekly, hosted) and build.yml (SDK docker container, runner overridable via SFOS_RUNNER; untested on GitHub yet).

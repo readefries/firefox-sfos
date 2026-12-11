@@ -2,7 +2,7 @@
 # Package stage/firefox (see deploy.sh) into an aarch64 RPM using the SDK container.
 set -e
 cd "$(dirname "$0")"
-PE="distrobox-host-exec podman"
+PE="${PE:-distrobox-host-exec podman}"
 FXVER=$(cat ../firefox/browser/config/version.txt)
 FXREV=$(cut -c1-12 patches/firefox/BASE)
 SFOSREV=$(git rev-list --count HEAD)

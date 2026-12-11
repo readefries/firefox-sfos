@@ -1,6 +1,7 @@
 name: nightly-build
-# Full cross-build needs the SDK container, the GTK3 sysroot (build-gtk3-sysroot.sh) and many hours of CPU,
-# so it runs on a self-hosted runner that has them.
+# Builds in the community Sailfish SDK container (coderus/sailfishos-platform-sdk), like sfos-posthoorn.
+# A full Firefox build is heavy (many hours, tens of GB): set the repository variable SFOS_RUNNER to a
+# larger runner label (e.g. a GitHub larger runner or self-hosted) if ubuntu-latest is too small.
 on:
   workflow_dispatch:
     inputs:
@@ -13,21 +14,39 @@ on:
 jobs:
   rpm:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: [self-hosted, sfos-build]
+    runs-on: ${{ vars.SFOS_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 600
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
       - name: Checkout Firefox
         run: |
-          [ -d ../firefox ] || git clone https://github.com/mozilla-firefox/firefox.git ../firefox
+          [ -d ../firefox ] || git clone --depth 1 https://github.com/mozilla-firefox/firefox.git ../firefox
           git -C ../firefox reset --hard && git -C ../firefox fetch --depth 1 origin main && git -C ../firefox checkout -f FETCH_HEAD
+      - name: SDK container and sysroot
+        id: sysroot
+        uses: actions/cache@v4
+        with:
+          path: sysroot
+          key: sysroot-${{ hashFiles('build-gtk3-sysroot.sh', 'patches/*.patch', 'ci-sysroot.sh') }}
+      - name: Start the SDK container
+        run: |
+          if [ "${{ steps.sysroot.outputs.cache-hit }}" = true ]; then
+            docker rm -f sfos-fx >/dev/null 2>&1 || true
+            docker run -d --privileged --name sfos-fx coderus/sailfishos-platform-sdk:5.2.0.15 sleep infinity
+          else
+            ./ci-sysroot.sh
+          fi
+      - name: Bootstrap the Firefox toolchain
+        run: cd ../firefox && ./mach --no-interactive bootstrap --application-choice=browser
       - run: ./apply-patches.sh ../firefox
       - name: Record the upstream commit being built
         run: git -C ../firefox rev-parse HEAD > patches/firefox/BASE
       - run: cd ../firefox && MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
-      - run: ./deploy.sh --no-device && ./build-rpm.sh
+      - run: ./deploy.sh --no-device && PE=docker ./build-rpm.sh
       - uses: actions/upload-artifact@v4
         with: {name: firefox-sfos-rpm, path: out/*.rpm}
       - name: Publish nightly

@@ -1,4 +1,5 @@
-SFOS=/home/readefries/git/foss/firefox-sfos/sysroot
+SFOSDIR=$(cd "$(dirname "$MOZCONFIG")" && pwd)
+SFOS=$SFOSDIR/sysroot
 SYSROOT=$SFOS/target
 GCCDIR=$SFOS/cross/lib/gcc/aarch64-meego-linux-gnu/13.4.0
 CLANG=$HOME/.mozbuild/clang/bin
@@ -8,7 +9,7 @@ export CC="$CLANG/clang $FLAGS"
 export CXX="$CLANG/clang++ $FLAGS"
 export HOST_CC="$CLANG/clang"
 export HOST_CXX="$CLANG/clang++"
-export PKG_CONFIG=/home/readefries/git/foss/firefox-sfos/pkg-config-sfos
+export PKG_CONFIG=$SFOSDIR/pkg-config-sfos
 export PKG_CONFIG_SYSROOT_DIR=$SYSROOT
 export PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib64/pkgconfig:$SYSROOT/usr/share/pkgconfig
 unset PKG_CONFIG_PATH
@@ -27,6 +28,6 @@ ac_add_options --disable-elf-hack
 ac_add_options --disable-jemalloc
 ac_add_options --without-wasm-sandboxed-libraries
 ac_add_options --disable-webrtc
-mk_add_options MOZ_OBJDIR=/home/readefries/git/foss/firefox-sfos/obj-sfos
-mk_add_options MOZ_MAKE_FLAGS=-j20
+mk_add_options MOZ_OBJDIR=$SFOSDIR/obj-sfos
+mk_add_options MOZ_MAKE_FLAGS=-j${SFOS_JOBS:-20}
 ac_add_options --enable-audio-backends=pulseaudio

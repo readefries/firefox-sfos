@@ -1,6 +1,6 @@
 #!/bin/bash
 # Cross-builds libepoxy, atk, at-spi2-core, at-spi2-atk and GTK3 (Wayland only)
-# into the Sailfish OS 5.2.0.15 aarch64 sysroot, inside the `sfos-fx` podman container.
+# into the Sailfish OS 5.2.0.15 aarch64 sysroot, inside the `sfos-fx` container (podman or docker, see PODMAN).
 # Run on the host (or in a distrobox): ./build-gtk3-sysroot.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

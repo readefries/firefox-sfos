@@ -64,8 +64,8 @@ repository, and a few hours.
    ```
 
    `sysroot/` must then hold `target/` and `cross/` copied from the SDK.
-4. **Configure paths.** `mozconfig-sfos` contains absolute paths (`/home/readefries/...`). Edit them to
-   match your checkout.
+4. **Paths.** `mozconfig-sfos` resolves everything relative to its own location; no editing needed.
+   `ci-sysroot.sh` does steps 3 in one go with docker (it creates the `sfos-fx` container and fills `sysroot/`).
 5. **Compile Firefox.**
 
    ```
@@ -90,8 +90,8 @@ After changing only front-end files (CSS, JS), `./mach build faster` is enough. 
 ### Continuous integration
 
 - `rebase-check` runs daily and checks that the patches still apply to the latest upstream Firefox.
-- `nightly-build` builds the RPM on a self-hosted runner labelled `sfos-build` (SDK container and sysroot
-  required) and publishes it as a `nightly-YYYYMMDD` prerelease. The last 7 nightlies are kept.
+- `nightly-build` builds the RPM inside the `coderus/sailfishos-platform-sdk` container (sysroot cached) and publishes it as a `nightly-YYYYMMDD` prerelease. The last 7 nightlies are kept. A full Firefox build is heavy; set the repository variable
+  `SFOS_RUNNER` to a larger runner label if `ubuntu-latest` is too small.
 
 ## License
 
