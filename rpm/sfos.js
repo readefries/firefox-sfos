@@ -21,3 +21,5 @@ pref("widget.transparent-windows", false);
 pref("browser.phone-layout.bottom-toolbar", true);
 pref("ui.prefersReducedMotion", 1);
 pref("toolkit.cosmeticAnimations.enabled", false);
+// lipstick ignores xdg_positioner constraint adjustment, so layout must flip popups inside the window.
+pref("widget.wayland.constrain-popups-to-window", true);

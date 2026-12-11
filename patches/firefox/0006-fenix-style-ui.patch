@@ -332,6 +332,47 @@ index d378e37a8e65..3ddf8d9721e7 100644
 +    opacity: 1;
 +  }
 +}
+diff --git a/layout/xul/nsMenuPopupFrame.cpp b/layout/xul/nsMenuPopupFrame.cpp
+index 1aeaa244b067..96682c06354a 100644
+--- a/layout/xul/nsMenuPopupFrame.cpp
++++ b/layout/xul/nsMenuPopupFrame.cpp
+@@ -24,6 +24,7 @@
+ #include "mozilla/ReflowInput.h"
+ #include "mozilla/ScrollContainerFrame.h"
+ #include "mozilla/Services.h"
++#include "mozilla/StaticPrefs_widget.h"
+ #include "mozilla/dom/BrowserParent.h"
+ #include "mozilla/dom/Document.h"
+ #include "mozilla/dom/Element.h"
+@@ -1868,7 +1869,8 @@ Maybe<nsRect> nsMenuPopupFrame::GetConstraintRect(
+     // constrain them to the window area, see bug 1941237.
+     // TODO(emilio, stransky): Do we want to constrain other popups to the
+     // window area, if the window is big enough or maximized?
+-    if (mPopupType == PopupType::Tooltip) {
++    if (mPopupType == PopupType::Tooltip ||
++        StaticPrefs::widget_wayland_constrain_popups_to_window()) {
+       AddConstraint(aRootScreenRect);
+     }
+   } else {
+diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
+index a56b6958aa89..18ede0a6d440 100644
+--- a/modules/libpref/init/StaticPrefList.yaml
++++ b/modules/libpref/init/StaticPrefList.yaml
+@@ -21884,6 +21884,14 @@
+   value: true
+   mirror: always
+ 
++# Constrain (and flip) popups to the window area in layout instead of relying
++# on the compositor's xdg_positioner constraint adjustment, which some
++# compositors don't implement.
++- name: widget.wayland.constrain-popups-to-window
++  type: bool
++  value: false
++  mirror: always
++
+ #ifdef MOZ_WAYLAND
+ - name: widget.wayland.fractional-scale.enabled
+   type: bool
 diff --git a/toolkit/themes/shared/aboutReader.css b/toolkit/themes/shared/aboutReader.css
 index 9e5ee5fae99b..b699f26da343 100644
 --- a/toolkit/themes/shared/aboutReader.css
