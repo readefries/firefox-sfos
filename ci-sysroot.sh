@@ -10,5 +10,5 @@ $ENGINE run -d --privileged --name sfos-fx "$IMAGE" sleep infinity >/dev/null
 PODMAN=$ENGINE ./build-gtk3-sysroot.sh
 rm -rf sysroot && mkdir -p sysroot/target sysroot/cross
 # tar rather than `cp`: extracting as a non-root user must not try to chown to the container's uids.
-$ENGINE exec -u root sfos-fx tar -C /srv/mer/targets/SailfishOS-5.2.0.15-aarch64 -cf - . | tar -C sysroot/target --no-same-owner --no-same-permissions -xf -
+$ENGINE exec -u root sfos-fx tar -C /srv/mer/targets/SailfishOS-5.2.0.15-aarch64 --exclude='./dev/*' -cf - . | tar -C sysroot/target --no-same-owner --no-same-permissions -xf -
 $ENGINE exec -u root sfos-fx tar -C /opt/cross -cf - . | tar -C sysroot/cross --no-same-owner --no-same-permissions -xf -
