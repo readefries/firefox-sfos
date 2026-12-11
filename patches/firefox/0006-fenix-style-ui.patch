@@ -89,6 +89,62 @@ index 4b5f3e4f6e34..1846bb6775e2 100644
 +    margin-block-end: var(--space-large);
 +  }
 +}
+diff --git a/browser/components/tabbrowser/content/all-tabs-menu.mjs b/browser/components/tabbrowser/content/all-tabs-menu.mjs
+index d593b385a188..70637036a132 100644
+--- a/browser/components/tabbrowser/content/all-tabs-menu.mjs
++++ b/browser/components/tabbrowser/content/all-tabs-menu.mjs
+@@ -2,7 +2,7 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-/* global FirefoxViewHandler, gBrowser, gURLBar, isElementVisible, PanelUI */
++/* global BrowserCommands, FirefoxViewHandler, gBrowser, gURLBar, isElementVisible, PanelUI */
+ 
+ const { XPCOMUtils } = ChromeUtils.importESModule(
+   "resource://gre/modules/XPCOMUtils.sys.mjs"
+@@ -51,6 +51,13 @@ export const gTabsPanel = {
+     this._initializedElements = true;
+   },
+ 
++  closeAllTabs() {
++    BrowserCommands.openTab();
++    gBrowser.removeAllTabsBut(gBrowser.selectedTab, {
++      skipWarnAboutClosingTabs: true,
++    });
++  },
++
+   hasHiddenTabsExcludingFxView() {
+     // Exclude Firefox View, see Bug 1880138.
+     return gBrowser.tabs.some(
+@@ -152,6 +159,9 @@ export const gTabsPanel = {
+           );
+           gBrowser.removeAllDuplicateTabs();
+           break;
++        case "allTabsMenu-closeAllTabs":
++          this.closeAllTabs();
++          break;
+         case "allTabsMenu-containerTabsButton":
+           PanelUI.showSubView(this.kElements.containerTabsView, target);
+           break;
+diff --git a/browser/components/tabbrowser/content/browser-allTabsMenu.inc.xhtml b/browser/components/tabbrowser/content/browser-allTabsMenu.inc.xhtml
+index 9a07481b8791..3151ebc6964d 100644
+--- a/browser/components/tabbrowser/content/browser-allTabsMenu.inc.xhtml
++++ b/browser/components/tabbrowser/content/browser-allTabsMenu.inc.xhtml
+@@ -5,6 +5,14 @@
+ <html:template id="allTabsMenu-container">
+   <panelview id="allTabsMenu-allTabsView" class="PanelUI-subView">
+     <vbox class="panel-subview-body">
++      <toolbarbutton id="allTabsMenu-newTab"
++                     class="subviewbutton all-tabs-phone-only"
++                     data-l10n-id="all-tabs-menu-new-tab"
++                     command="cmd_newNavigatorTab"/>
++      <toolbarbutton id="allTabsMenu-closeAllTabs"
++                     class="subviewbutton all-tabs-phone-only"
++                     data-l10n-id="all-tabs-menu-close-all-tabs"/>
++      <toolbarseparator class="all-tabs-phone-only"/>
+       <toolbarbutton id="allTabsMenu-searchTabs"
+                      class="subviewbutton"
+                      data-l10n-id="all-tabs-menu-search-all-tabs"
 diff --git a/browser/extensions/newtab/content-src/components/Base/_Grid.scss b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
 index 571d86fa957c..66a57df95ec0 100644
 --- a/browser/extensions/newtab/content-src/components/Base/_Grid.scss
@@ -137,6 +193,25 @@ index ed8e0e1f4d50..129941700ed2 100644
 +
    @include at-content-cols(8) {
      grid-template-columns: repeat(8, auto);
+ 
+diff --git a/browser/locales/en-US/browser/allTabsMenu.ftl b/browser/locales/en-US/browser/allTabsMenu.ftl
+index 78b159bb6a67..1b9745d8b757 100644
+--- a/browser/locales/en-US/browser/allTabsMenu.ftl
++++ b/browser/locales/en-US/browser/allTabsMenu.ftl
+@@ -6,6 +6,14 @@
+ all-tabs-menu-search-all-tabs =
+   .label = Search All Tabs
+ 
++# Shown at the top of the all tabs panel in the phone layout.
++all-tabs-menu-new-tab =
++  .label = New tab
++
++# Closes every tab except pinned ones; shown in the phone layout only.
++all-tabs-menu-close-all-tabs =
++  .label = Close all tabs
++
+ all-tabs-menu-new-user-context =
+   .label = New Container Tab
  
 diff --git a/browser/locales/en-US/browser/appmenu.ftl b/browser/locales/en-US/browser/appmenu.ftl
 index d812fff2c924..3babff833905 100644
@@ -212,6 +287,43 @@ index 2b904664872a..ac04710f9b6c 100644
  }
  
  .pane-container {
+diff --git a/browser/themes/shared/tabbrowser/tabs.css b/browser/themes/shared/tabbrowser/tabs.css
+index d378e37a8e65..3ddf8d9721e7 100644
+--- a/browser/themes/shared/tabbrowser/tabs.css
++++ b/browser/themes/shared/tabbrowser/tabs.css
+@@ -3653,3 +3653,32 @@ toolbar:not(#TabsToolbar) #firefox-view-button {
+   white-space: nowrap;
+   width: 100%;
+ }
++
++.all-tabs-phone-only {
++  display: none;
++}
++
++@media -moz-pref("browser.window.phone-layout") {
++  #allTabsMenu-allTabsView {
++    max-width: 100vw;
++    max-height: 75vh;
++
++    .all-tabs-phone-only {
++      display: flex;
++    }
++
++    .subviewbutton {
++      min-height: 48px;
++    }
++  }
++
++  .all-tabs-item > toolbarbutton {
++    min-height: 48px;
++  }
++
++  .all-tabs-item > .all-tabs-secondary-button {
++    min-width: 44px;
++    min-height: 44px;
++    opacity: 1;
++  }
++}
 diff --git a/toolkit/themes/shared/aboutReader.css b/toolkit/themes/shared/aboutReader.css
 index 9e5ee5fae99b..b699f26da343 100644
 --- a/toolkit/themes/shared/aboutReader.css
