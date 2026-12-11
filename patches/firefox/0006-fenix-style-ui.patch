@@ -1,3 +1,17 @@
+diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
+index d3dbc3a90ee8..467def2818c1 100644
+--- a/browser/base/content/appmenu-viewcache.inc.xhtml
++++ b/browser/base/content/appmenu-viewcache.inc.xhtml
+@@ -6,6 +6,9 @@
+   <panelview id="appMenu-mainView" class="PanelUI-subView"
+              lockpanelvertical="true">
+     <vbox class="panel-subview-body">
++      <toolbarbutton id="appMenu-close-menu-button"
++                     class="subviewbutton"
++                     data-l10n-id="appmenuitem-close-menu"/>
+       <vbox id="appMenu-addon-banners"/>
+       <toolbarbutton id="appMenu-update-banner" class="panel-banner-item subviewbutton"
+                      wrap="true"
 diff --git a/browser/components/aboutlogins/content/aboutLogins.css b/browser/components/aboutlogins/content/aboutLogins.css
 index 24881b6215d0..0aa3e703e349 100644
 --- a/browser/components/aboutlogins/content/aboutLogins.css
@@ -100,6 +114,19 @@ index ed8e0e1f4d50..129941700ed2 100644
    @include at-content-cols(8) {
      grid-template-columns: repeat(8, auto);
  
+diff --git a/browser/locales/en-US/browser/appmenu.ftl b/browser/locales/en-US/browser/appmenu.ftl
+index d812fff2c924..3babff833905 100644
+--- a/browser/locales/en-US/browser/appmenu.ftl
++++ b/browser/locales/en-US/browser/appmenu.ftl
+@@ -64,6 +64,8 @@ appmenuitem-more-tools =
+     .label = More Tools
+ appmenuitem-help =
+     .label = Help
++appmenuitem-close-menu =
++    .label = Close menu
+ appmenuitem-exit2 =
+     .label =
+         { PLATFORM() ->
 diff --git a/browser/themes/shared/customizableui/panelUI-shared.css b/browser/themes/shared/customizableui/panelUI-shared.css
 index d2450ee85ce2..00b90f3b11b7 100644
 --- a/browser/themes/shared/customizableui/panelUI-shared.css
