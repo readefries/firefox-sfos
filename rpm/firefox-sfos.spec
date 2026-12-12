@@ -26,6 +26,12 @@ install -m 644 FirefoxSfos.permission %{buildroot}%{_sysconfdir}/sailjail/permis
 install -m 644 %{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -m 644 %{name}.png %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/%{name}.png
 
+%post
+update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
+
+%postun
+update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
+
 %files
 %defattr(-,root,root,-)
 /opt/%{name}
