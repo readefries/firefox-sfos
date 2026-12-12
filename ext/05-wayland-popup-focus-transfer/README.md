@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: Widget: Gtk (derive/confirm with `./mach file-info bugzilla-component widget/gtk/nsWindow.cpp`)
 - **Summary (bug title):** [Wayland] Touching a menu closes it before the tap arrives, because focus moves to the popup and the toplevel gets focus-out
 - **Type / severity guess:** defect / S3
-- **Status:** not verified on device; sibling of chunk 04  (readiness: low)
+- **Status:** not reproduced on device (2026-12-12): no keyboard focus transfer on touch; pref neutral  (readiness: low)
 - **Depends on:** 04-wayland-popup-touch-redirect
 - **Filing advice:** File together with 04 as a second patch of the same bug, after verification.
 - **Files:** `widget/gtk/nsWindow.cpp`
@@ -35,7 +35,7 @@ Menus may stay open on real focus loss (simple version); 100 ms latency (delayed
 
 ## Testing done / not done
 
-Compiled only; not verified on device.
+Compiles. On device: not reproduced (see Reproduction); the pref is neutral under real touch.
 
 ## Tests upstream would want
 
@@ -50,7 +50,7 @@ Manual only (compositor behaviour).
 
 ## Reproduction of related bugs
 
-Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
+Verified 2026-12-12 (second pass, 11:30-11:50 CET) on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick, screen unlocked) with the dev copy ~/ffsfos, libxul.so mtime 2026-12-12 11:11:19 (the refactored, pref-gated build: all gating prefs exist and were toggled at runtime), run visible (non-headless), Marionette on 2858. Touch input is real: `tools/tap.py` writes input_event structs to the touchscreen evdev node (/dev/input/event5, group input, writable by defaultuser) and lipstick delivers them as wl_touch to the app (physical y = surface y + 67 for the lipstick status strip).
 
 ### Bug 1508608
 - Steps: See chunk 04.
@@ -59,10 +59,10 @@ Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh 
 - Evidence: -
 
 ### Our own failure
-- Steps: See chunk 04: same harness, would watch wl_keyboard.enter/leave on the popup surface.
-- Observed: Not run for lack of touch input. The dev libxul lacks the keep-popups-on-focus-transfer pref, so fix-off cannot be compared.
-- Verdict: **unverified (phone locked; dev build ungated)**
-- Evidence: -
+- Steps: exp0405v-popup-touch.py (part 05): open an arrow panel with an inert label, real touch on the label, widget.wayland.keep-popups-on-focus-transfer false/true, repeated twice; wl_keyboard enter/leave watched in WAYLAND_DEBUG.
+- Observed: Panel stays open after the tap with the pref false and true (4/4). The Wayland log contains a single wl_keyboard.enter (at startup, toplevel) and no enter/leave around any tap, because lipstick sends touches to the toplevel and never gives the popup keyboard focus; the OnContainerFocusOutEvent path is not reached. The premise of the chunk (focus moves to a tapped popup) did not hold in this setup, with the 04 redirect on.
+- Verdict: **not reproduced**: no focus transfer observed**
+- Evidence: evidence/visible-popup-touch-2026-12-12.log (shared with 04)
 
 ## Suggested reviewers
 
@@ -72,9 +72,7 @@ Bugzilla component per `./mach file-info bugzilla-component`: **Core::Widget: Gt
 
 ## Verification 2026-12-12
 
-Verdict: **not verified on device**.
-
-Unverified on device.
+Verdict: **not reproduced**: with real touches (redirect on) no wl_keyboard.enter/leave occurs, panels stay open with `widget.wayland.keep-popups-on-focus-transfer` false and true (4/4). Neither needed nor harmful here; do not file unless a case with an actual focus transfer is found (e.g. pointer/mouse input, or a different lipstick version).
 
 ## Blocks
 

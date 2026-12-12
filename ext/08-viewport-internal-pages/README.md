@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: DOM: Core & HTML (derive/confirm with `./mach file-info bugzilla-component dom/base/Document.cpp`)
 - **Summary (bug title):** With dom.meta-viewport.enabled on desktop, about: pages and chrome documents get a 980px viewport instead of the window width
 - **Type / severity guess:** defect / S4
-- **Status:** depends on narrow-window motivation (tracker 1579348)  (readiness: medium)
+- **Status:** verified on device 2026-12-12 (pref toggled, visible window)  (readiness: medium)
 - **Depends on:** none
 - **Filing advice:** New bug, See Also 1579348. Keep to the desktop touch/tablet use case with `dom.meta-viewport.enabled`.
 - **Files:** `dom/base/Document.cpp`
@@ -31,7 +31,7 @@ Extension pages relying on a meta viewport lose it when the pref is on; no chang
 
 ## Testing done / not done
 
-Fork device (headless Marionette, 361px): those pages lay out at 361 CSS px after the change, 980 before (`evidence/notes-mobileui.md`). Not tested: pinch zoom, extension pages.
+Compiles. On device: pref off/on compared in a visible window (see Reproduction); not tested: pinch zoom, extension pages.
 
 ## Tests upstream would want
 
@@ -47,7 +47,7 @@ A `layout/base/tests/mobile_viewport`-style test: with the pref on, `about:build
 
 ## Reproduction of related bugs
 
-Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
+Verified 2026-12-12 (second pass, 11:30-11:50 CET) on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick, screen unlocked) with the dev copy ~/ffsfos, libxul.so mtime 2026-12-12 11:11:19 (the refactored, pref-gated build: all gating prefs exist and were toggled at runtime), run visible (non-headless), Marionette on 2858. Touch input is real: `tools/tap.py` writes input_event structs to the touchscreen evdev node (/dev/input/event5, group input, writable by defaultuser) and lipstick delivers them as wl_touch to the app (physical y = surface y + 67 for the lipstick status strip).
 
 ### Bug 1579348
 - Steps: Tracker; no steps.
@@ -56,10 +56,10 @@ Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh 
 - Evidence: -
 
 ### Our own failure
-- Steps: exp08: dev copy, window 361 CSS px wide, dom.meta-viewport.enabled=true; innerWidth of about: pages vs tagless pages.
-- Observed: about:preferences, about:config, about:about: innerWidth 361 (fix active). Tagless data: page and about:blank: 980 (the unfixed behaviour any internal page without a viewport tag would get). width=device-width page: 361. Note about:blank is not treated as internal (980).
-- Verdict: **reproduced the symptom class on device; fix-off not toggleable**
-- Evidence: evidence/device-viewport-2026-12-12.log
+- Steps: exp08v-visible.py: visible dev copy, window 361 CSS px, dom.meta-viewport.enabled=true, dom.meta-viewport.ignore-in-internal-pages false/true; innerWidth after navigation.
+- Observed: ignore=false -> true: about:preferences 980 -> 361.2, about:addons 980 -> 361.2, about:logins 980 -> 361, about:config 980 -> 361.2. Unchanged by the pref: about:reader 361 (own viewport tag), about:blank 980 (not treated as internal), tagless data: page 980, data: page with width=device-width 361, width=800 -> 800, https://example.com/ 361, https://www.mozilla.org/en-US/ 361 (real pages with a meta viewport are unaffected, no tagless real page tested). Screenshots: about:preferences at 980 scaled down vs native layout.
+- Verdict: **reproduced on device, fixed by the pref**
+- Evidence: evidence/visible-viewport-2026-12-12.log, evidence/screenshots/ss-08-prefs-ignore-{false,true}.png
 
 ## Suggested reviewers
 
@@ -69,9 +69,7 @@ Bugzilla component per `./mach file-info bugzilla-component`: **Core::DOM: Core 
 
 ## Verification 2026-12-12
 
-Verdict: **verified**.
-
-Addition: about:blank still gets 980; decide whether to include it. The dev build is ungated, so the pref `dom.meta-viewport.ignore-in-internal-pages` in the live tree was not toggled.
+Verdict: **verified on device**: the pref flips about:preferences/addons/logins/config from 980 to ~361 CSS px; pages with a meta viewport (data:, example.com, mozilla.org) are identical on/off; about:blank and tagless data: pages stay 980 either way (decide whether about:blank should be included).
 
 ## Blocks
 

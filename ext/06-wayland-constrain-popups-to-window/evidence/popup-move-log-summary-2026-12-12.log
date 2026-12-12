@@ -1,0 +1,15 @@
+41
+     15 pup [581dc3e150]:   Clearing mMoveToRectPopupSize
+     13 pup [581dc3e150] Wayland popup size from last move-to-rect [0 x 0] a2d 21
+     12 pup [581e1232b0] Wayland popup size from last move-to-rect [0 x 0] a2d 21
+     12 pup [581dc3e150]: nsWindowWaylandPopupGtk::WaylandPopupMove
+     12 pup [581dc3e150] Wayland popup size from last move-to-rect [0 x 2186] a2d 21
+     10 pup [581dc3e150]:   popup [581dc3e150] matches layout [1] anchored [0] first popup [1] use move-to-rect 1
+      8 pup [5821f908e0] Wayland popup size from last move-to-rect [0 x 0] a2d 21
+      8 pup [5821af9360]:   Clearing mMoveToRectPopupSize
+      8 pup [5821af9360] Wayland popup size from last move-to-rect [0 x 0] a2d 21
+      8 pup [581bfdab60] Wayland popup size from last move-to-rect [0 x 0] a2d 21
+      7 pup [581dc3e150]:   active move-to-rect callback, show it as is
+      7 pup [581dc3e150]:   Call move-to-rect
+Display state:                       on
+Touchscreen/Keypad lock:             unlocked

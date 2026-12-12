@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: XUL (derive/confirm with `./mach file-info bugzilla-component layout/xul/nsMenuPopupFrame.cpp`)
 - **Summary (bug title):** [Wayland] Popups can extend off-screen when the compositor does not apply xdg_positioner constraint adjustment
 - **Type / severity guess:** defect / S3
-- **Status:** need not established on lipstick; reframe or drop  (readiness: medium)
+- **Status:** verified on device 2026-12-12: not needed on lipstick; the pref is slightly harmful  (readiness: medium)
 - **Depends on:** none
 - **Filing advice:** Only if a failing case is found. Then new bug in Widget: Gtk, See Also 1941237, blocking 1633989.
 - **Files:** `layout/xul/nsMenuPopupFrame.cpp`, `modules/libpref/init/StaticPrefList.yaml`
@@ -32,7 +32,7 @@ Changes popup placement for every Wayland user if enabled by default; possible d
 
 ## Testing done / not done
 
-Compiles. At 361 CSS px popups fit without the pref (`evidence/notes-mobileui.md`); the pref path is untested.
+Compiles. On device (visible window): pref false vs true compared for app menu, extensions panel, anchored menus, context menu at 5 positions and select dropdowns at 6 positions (see Reproduction).
 
 ## Tests upstream would want
 
@@ -48,7 +48,7 @@ Compiles. At 361 CSS px popups fit without the pref (`evidence/notes-mobileui.md
 
 ## Reproduction of related bugs
 
-Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
+Verified 2026-12-12 (second pass, 11:30-11:50 CET) on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick, screen unlocked) with the dev copy ~/ffsfos, libxul.so mtime 2026-12-12 11:11:19 (the refactored, pref-gated build: all gating prefs exist and were toggled at runtime), run visible (non-headless), Marionette on 2858. Touch input is real: `tools/tap.py` writes input_event structs to the touchscreen evdev node (/dev/input/event5, group input, writable by defaultuser) and lipstick delivers them as wl_touch to the app (physical y = surface y + 67 for the lipstick status strip).
 
 ### Bug 1941237
 - Steps: Hover the hamburger button (tooltip is moved inside the screen); open the menu and hover again: tooltip outside the screen.
@@ -57,10 +57,10 @@ Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh 
 - Evidence: bug 1941237
 
 ### Our own failure
-- Steps: exp06: with widget.wayland.constrain-popups-to-window false vs true, openPopupAtScreen of a 6-item menu at screen (300,100) and a 30-item menu at (20,600) in a 361x765 CSS window; log xdg_positioner traffic.
-- Observed: pref=false: positioner sends set_constraint_adjustment(63); lipstick DOES apply it (xdg_popup.configure moved the popup from x=857 to 3, and slid/resized the tall one to y=184, h=2002), both popups end inside the window. pref=true: right popup ends at x=70.35 (right edge 365.4 > 361 window), tall popup at y=-3.85 (top overflow). So layout-side constraining is not required and is marginally worse.
+- Steps: exp06v-visible.py and exp06v-select.py: visible dev copy (window 361x765 CSS), pref false/true; app menu, extensions panel, two anchored 12-item menus, content context menu opened at screen (5,5), (330,5), (5,700), (330,700), (170,380), and select dropdowns at six page positions; popup getOuterScreenRect vs window rect; WAYLAND_DEBUG xdg_positioner/xdg_popup and WidgetPopup logs; lipstick screenshots.
+- Observed: pref=false: all popups inside the window (max overflow 0.2 px right, 0.1 px bottom); positioner sent set_constraint_adjustment(61/63) and lipstick moved/resized them (e.g. app menu configure(19,101,994,1644); context menu set_size 855x2272 -> configure 855x2186). pref=true: no positioner (WaylandPopupMovePlain, 41 plain moves); anchored-menu-tl x=-3.85; context menu y=-3.85, h=773 (bottom +4.3) at four positions, right +4.4 at (170,380); app menu, extensions panel, anchored-menu unchanged. Select dropdown: identical for both (x -3.85 or 80.15, inside window).
 - Verdict: **NOT NEEDED on lipstick: the pref makes placement slightly worse**
-- Evidence: evidence/device-popup-constraint-2026-12-12.log
+- Evidence: evidence/visible-popups-2026-12-12.log, evidence/visible-select-2026-12-12.log, evidence/popup-move-log-summary-2026-12-12.log, evidence/screenshots/, earlier evidence/device-popup-constraint-2026-12-12.log
 
 ## Suggested reviewers
 
@@ -70,9 +70,7 @@ Bugzilla component per `./mach file-info bugzilla-component`: **Core::XUL**.
 
 ## Verification 2026-12-12
 
-Verdict: **verified**.
-
-CORRECTION / CONTRADICTION RESOLVED: rpm/sfos.js says 'lipstick ignores xdg_positioner constraint adjustment' and enables the pref; the device test shows the opposite, matching notes/mobileui.md and this README. Recommendation: do NOT file this chunk, and consider removing the pref from rpm/sfos.js (verify first with the popups the tap-flow produces, e.g. a popup anchored in the corner).
+Verdict: **verified on device (visible window)**: with `widget.wayland.constrain-popups-to-window` false every popup ends inside the 361x765 CSS window (overflow <= 0.2 px) because lipstick applies the xdg_positioner constraint adjustment (it moved popups by hundreds of px, e.g. app menu configure(19,101), context menu resized 2272 -> 2186 px high). With true, layout constraining makes the widget use WaylandPopupMovePlain (no positioner), and popups end up 3.85-4.4 CSS px outside the window: context menu top -3.85 and bottom +4.3, left -3.85, right +4.4 (shadow margin clipped in the screenshots). Select dropdowns and the app menu/extensions panel/anchored menus are identical on/off. Verdict: not needed, slightly harmful; recommend dropping the pref from rpm/sfos.js (and not filing the chunk).
 
 ## Blocks
 

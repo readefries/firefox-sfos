@@ -1,0 +1,9 @@
+prefs redirect/keep [False, True]
+04 redirect=False: appmenu rect [6.6, 35.3, 347.9, 575.4], tap on #appMenu-new-tab-button2 at surface px [515, 538] -> tabs 1->1, appmenu state open, page title 'page:'->'page:'
+04 redirect=True: appmenu rect [6.6, 35.3, 347.9, 575.4], tap on #appMenu-new-tab-button2 at surface px [515, 538] -> tabs 1->2, appmenu state closed, page title 'page:'->'page:'
+04 redirect=False: appmenu rect [6.6, 35.3, 347.9, 575.4], tap on #appMenu-new-tab-button2 at surface px [515, 538] -> tabs 1->1, appmenu state open, page title 'page:'->'page:'
+04 redirect=True: appmenu rect [6.6, 35.3, 347.9, 575.4], tap on #appMenu-new-tab-button2 at surface px [515, 538] -> tabs 1->2, appmenu state closed, page title 'page:'->'page:'
+05 keep-popups=False: tap on inert label at surface px [597, 1917]: panel state open -> open
+05 keep-popups=True: tap on inert label at surface px [597, 1917]: panel state open -> open
+05 keep-popups=False: tap on inert label at surface px [597, 1917]: panel state open -> open
+05 keep-popups=True: tap on inert label at surface px [597, 1917]: panel state open -> open

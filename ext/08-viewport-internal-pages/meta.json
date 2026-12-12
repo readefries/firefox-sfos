@@ -27,7 +27,7 @@
   "files": [
     "dom/base/Document.cpp"
   ],
-  "status": "depends on narrow-window motivation (tracker 1579348)",
+  "status": "verified on device 2026-12-12 (pref toggled, visible window)",
   "readiness": "medium",
   "depends_on": [],
   "snapshot": false,
@@ -44,18 +44,18 @@
     },
     {
       "bug": "ours",
-      "verdict": "reproduced the symptom class on device; fix-off not toggleable",
-      "steps": "exp08: dev copy, window 361 CSS px wide, dom.meta-viewport.enabled=true; innerWidth of about: pages vs tagless pages.",
-      "observed": "about:preferences, about:config, about:about: innerWidth 361 (fix active). Tagless data: page and about:blank: 980 (the unfixed behaviour any internal page without a viewport tag would get). width=device-width page: 361. Note about:blank is not treated as internal (980).",
-      "evidence": "evidence/device-viewport-2026-12-12.log"
+      "verdict": "reproduced on device, fixed by the pref",
+      "steps": "exp08v-visible.py: visible dev copy, window 361 CSS px, dom.meta-viewport.enabled=true, dom.meta-viewport.ignore-in-internal-pages false/true; innerWidth after navigation.",
+      "observed": "ignore=false -> true: about:preferences 980 -> 361.2, about:addons 980 -> 361.2, about:logins 980 -> 361, about:config 980 -> 361.2. Unchanged by the pref: about:reader 361 (own viewport tag), about:blank 980 (not treated as internal), tagless data: page 980, data: page with width=device-width 361, width=800 -> 800, https://example.com/ 361, https://www.mozilla.org/en-US/ 361 (real pages with a meta viewport are unaffected, no tagless real page tested). Screenshots: about:preferences at 980 scaled down vs native layout.",
+      "evidence": "evidence/visible-viewport-2026-12-12.log, evidence/screenshots/ss-08-prefs-ignore-{false,true}.png"
     }
   ],
-  "tested_build": "dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off)",
+  "tested_build": "dev copy ~/ffsfos on phone (refactored, pref-gated build), libxul.so mtime 2026-12-12 11:11:19; run visible (non-headless) under lipstick, window 361x765 CSS, dpr 2.857; all prefs present and toggled at runtime",
   "reviewers": "Primary `r?botond` (touched the viewport code in 2025-02); alternates `r?emilio` (most lines of GetViewportInfo), `r?#dom-reviewers`.",
   "verified": true,
   "verified_date": "2026-12-12",
   "component_checked": "./mach file-info bugzilla-component, 2026-12-12",
-  "verification_notes": "Addition: about:blank still gets 980; decide whether to include it. The dev build is ungated, so the pref `dom.meta-viewport.ignore-in-internal-pages` in the live tree was not toggled.",
+  "verification_notes": "Verdict: **verified on device**: the pref flips about:preferences/addons/logins/config from 980 to ~361 CSS px; pages with a meta viewport (data:, example.com, mozilla.org) are identical on/off; about:blank and tagless data: pages stay 980 either way (decide whether about:blank should be included).",
   "blocks": [
     1579348,
     1579392

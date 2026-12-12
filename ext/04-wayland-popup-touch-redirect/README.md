@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: Widget: Gtk (derive/confirm with `./mach file-info bugzilla-component widget/gtk/nsWindow.cpp`)
 - **Summary (bug title):** [Wayland][touch] Taps on open menus/panels reach the toplevel instead of the popup
 - **Type / severity guess:** defect / S3
-- **Status:** not verified on device; compositor-specific; file only after verification  (readiness: low)
+- **Status:** verified on device 2026-12-12 (real touch): the redirect is needed on lipstick; compositor-specific  (readiness: low)
 - **Depends on:** none
 - **Filing advice:** Verify on device first. Then file new, blocking 1633989, See Also 1508608/1837626. Do not comment on 1837626 (unconfirmed meta report).
 - **Files:** `widget/gtk/nsWindow.cpp`, `widget/gtk/nsWindow.h`
@@ -40,7 +40,7 @@ Steps: build/run the fork on the device and perform the action in the Problem se
 
 ## Testing done / not done
 
-Compiles (cross build). **Not verified on device** (TODO.md); phone unreachable today.
+Compiles (cross build). Verified on device with real touch injection (see Reproduction); fix off/on compared.
 
 ## Tests upstream would want
 
@@ -58,7 +58,7 @@ No way to inject Wayland touch into a popup in CI. Manual plan: tap hamburger me
 
 ## Reproduction of related bugs
 
-Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
+Verified 2026-12-12 (second pass, 11:30-11:50 CET) on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick, screen unlocked) with the dev copy ~/ffsfos, libxul.so mtime 2026-12-12 11:11:19 (the refactored, pref-gated build: all gating prefs exist and were toggled at runtime), run visible (non-headless), Marionette on 2858. Touch input is real: `tools/tap.py` writes input_event structs to the touchscreen evdev node (/dev/input/event5, group input, writable by defaultuser) and lipstick delivers them as wl_touch to the app (physical y = surface y + 67 for the lipstick status strip).
 
 ### Bug 1508608
 - Steps: Wayland touch session: open an add-on popup or context menu by touch, then touch outside.
@@ -73,10 +73,10 @@ Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh 
 - Evidence: -
 
 ### Our own failure
-- Steps: Opened the app menu panel on the phone (PanelUI.show(), popup at 6,35 361x575 CSS, items located) and tried to tap 'New Tab' with tap.py via /dev/input/event5.
-- Observed: mce reported display off and tklock locked, so no touch events were delivered (0 wl_touch events in the Wayland log, tab count unchanged). Dev build also has the redirect ungated, so fix-off cannot be compared anyway. Redo with an unlocked screen.
-- Verdict: **unverified (phone locked)**
-- Evidence: tools/exp04-popup-touch.py (not saved as log: no events)
+- Steps: exp0405v-popup-touch.py: visible dev copy, PanelUI.show(), real touch (evdev injection) on the 'New Tab' item of the app menu (popup rect 6.6,35.3 347.9x575.4 CSS), widget.wayland.redirect-touch-to-popup false/true, repeated twice.
+- Observed: Every wl_touch.down is delivered to the toplevel surface (wl_surface#27), never to an xdg_popup surface, whatever the pref. redirect=false: tabs 1->1, app menu stays open, item not activated (x2). redirect=true: tabs 1->2, app menu closed, item activated (x2).
+- Verdict: **reproduced on device, fixed by the redirect pref**
+- Evidence: evidence/visible-popup-touch-2026-12-12.log
 
 ## Suggested reviewers
 
@@ -86,9 +86,7 @@ Bugzilla component per `./mach file-info bugzilla-component`: **Core::Widget: Gt
 
 ## Verification 2026-12-12
 
-Verdict: **not verified on device**.
-
-Needs an unlocked phone; run tools/exp04-popup-touch.py appmenu under flock with FTLOG=Widget:5. Bug 1508608 steps (touch outside a popup) were not run for the same reason.
+Verdict: **verified on device**: with `widget.wayland.redirect-touch-to-popup` false a tap on an app-menu item does nothing (tabs 1->1, menu open); with true it activates the item (tabs 1->2, menu closed), 2/2 each. Lipstick sends all touches to the parent surface. The pref is needed on lipstick. Bug 1508608 steps (touch outside a popup) were not run.
 
 ## Blocks
 

@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: Panning and Zooming (derive/confirm with `./mach file-info bugzilla-component gfx/layers/apz/util/APZEventState.cpp`)
 - **Summary (bug title):** Allow long tap to select text without opening a context menu (pref apz.longtap_contextmenu.enabled)
 - **Type / severity guess:** enhancement / S4
-- **Status:** needs design discussion; likely stays downstream  (readiness: low)
+- **Status:** verified on device 2026-12-12 (real long-press): the pref controls contextmenu on long tap  (readiness: low)
 - **Depends on:** none
 - **Filing advice:** Do not file yet. If filed: new enhancement bug.
 - **Files:** `gfx/layers/apz/util/APZEventState.cpp`, `modules/libpref/init/StaticPrefList.yaml`
@@ -33,7 +33,7 @@ Pages and UI lose the context menu on touch when disabled; bookkeeping after the
 
 ## Testing done / not done
 
-Compiles (cross). Behaviour with the pref off not verified on device.
+Compiles. On device: long press with the pref false/true verified with real touch (see Reproduction).
 
 ## Tests upstream would want
 
@@ -47,7 +47,7 @@ Compiles (cross). Behaviour with the pref off not verified on device.
 
 ## Reproduction of related bugs
 
-Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
+Verified 2026-12-12 (second pass, 11:30-11:50 CET) on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick, screen unlocked) with the dev copy ~/ffsfos, libxul.so mtime 2026-12-12 11:11:19 (the refactored, pref-gated build: all gating prefs exist and were toggled at runtime), run visible (non-headless), Marionette on 2858. Touch input is real: `tools/tap.py` writes input_event structs to the touchscreen evdev node (/dev/input/event5, group input, writable by defaultuser) and lipstick delivers them as wl_touch to the app (physical y = surface y + 67 for the lipstick status strip).
 
 ### Bug 1902949
 - Steps: GeckoView or Windows tablet: long-tap an element listening for `contextmenu`, log `event.buttons`.
@@ -56,10 +56,10 @@ Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh 
 - Evidence: bug 1902949
 
 ### Our own failure
-- Steps: Would long-press (tap.py hold >= 600 ms) a page with apz.longtap_contextmenu.enabled true vs false and watch for `contextmenu`.
-- Observed: Not run: tklock locked, no touch input. The pref exists in the dev libxul and sfos.js sets it to false; behaviour verified only by reading APZEventState::ProcessLongTap.
-- Verdict: **unverified (phone locked)**
-- Evidence: -
+- Steps: exp07v-longpress.py: visible dev copy, real touch (evdev injection) at the middle of a test page logging T/P/C/X (touchstart/pointerdown/click/contextmenu), 80 ms tap and 1500 ms hold, apz.longtap_contextmenu.enabled false/true, repeated twice.
+- Observed: enabled=false: tap -> PTC, hold 1500 ms -> PT (no contextmenu, no click, no menu), 2/2. enabled=true: tap -> PTC, hold 1500 ms -> PTX and chrome contentAreaContextMenu open, 2/2.
+- Verdict: **verified: pref off suppresses the long-press contextmenu, pref on fires it**
+- Evidence: evidence/visible-longpress-2026-12-12.log
 
 ## Suggested reviewers
 
@@ -69,9 +69,7 @@ Bugzilla component per `./mach file-info bugzilla-component`: **Core::Panning an
 
 ## Verification 2026-12-12
 
-Verdict: **not verified on device**.
-
-Unverified on device.
+Verdict: **verified on device**: 1500 ms long press gives contextmenu only with `apz.longtap_contextmenu.enabled` true (PTX + context menu open, 2/2); with false: PT, no contextmenu (2/2); short taps unaffected (PTC). Design question (whether upstream wants such a pref) stays open.
 
 ## Blocks
 
