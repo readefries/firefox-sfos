@@ -10,19 +10,25 @@
 #define D "/opt/firefox-sfos"
 
 /* Lipstick only raises a window on request of a process in the privileged group, which a sandboxed
- * Firefox is not: ask the openurl helper (rpm/openurl.c) to do it, as single-instance does for stock apps. */
+ * Firefox is not: ask the openurl helper (rpm/openurl.c) to do it, as single-instance does for stock apps. The call waits for the reply:
+ * through the sandbox's D-Bus proxy a no-reply call followed by closing the connection was dropped. */
 static void raise_existing_window(void) {
-  DBusConnection* c = dbus_bus_get_private(DBUS_BUS_SESSION, NULL);
-  if (!c) return;
+  DBusError err;
+  dbus_error_init(&err);
+  DBusConnection* c = dbus_bus_get_private(DBUS_BUS_SESSION, &err);
+  if (!c) {
+    fprintf(stderr, "raise: no session bus: %s\n", err.message);
+    return;
+  }
   dbus_connection_set_exit_on_disconnect(c, 0);
   DBusMessage* m = dbus_message_new_method_call("nl.readefries.FirefoxSfos", "/",
                                                 "nl.readefries.FirefoxSfos", "Raise");
-  if (m) {
-    dbus_message_set_no_reply(m, 1);
-    dbus_connection_send(c, m, NULL);
-    dbus_connection_flush(c);
-    dbus_message_unref(m);
-  }
+  /* Wait for the reply: the helper is D-Bus activated and a closing connection may drop the call. */
+  DBusMessage* r = m ? dbus_connection_send_with_reply_and_block(c, m, 2000, &err) : NULL;
+  if (!r) fprintf(stderr, "raise: %s\n", dbus_error_is_set(&err) ? err.message : "failed");
+  if (r) dbus_message_unref(r);
+  if (m) dbus_message_unref(m);
+  dbus_error_free(&err);
   dbus_connection_close(c);
   dbus_connection_unref(c);
 }
@@ -48,8 +54,6 @@ int main(int argc, char** argv) {
   snprintf(buf, sizeof buf, "unix:path=%s/dbus/user_bus_socket", run);
   setenv("DBUS_SESSION_BUS_ADDRESS", buf, 0);
 
-  raise_existing_window();
-
   const char* cache = getenv("XDG_CACHE_HOME");
   const char* home = getenv("HOME");
   if (cache || home) {
@@ -70,6 +74,8 @@ int main(int argc, char** argv) {
       close(fd);
     }
   }
+
+  raise_existing_window();
 
   /* The startup cache is keyed by the libxul build id, which an update that only changes omni.ja keeps:
    * purge it once whenever the installed omni.ja files change. */
