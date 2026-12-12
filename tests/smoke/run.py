@@ -144,6 +144,48 @@ CONTEXT_STYLE = GEOM + """return (async () => {
 })()"""
 
 
+# Which items each target keeps after PhoneLayout prunes the menu (the menu object is faked, so no long-press is needed).
+PRUNE_STYLE = """
+  const menu = document.getElementById("contentAreaContextMenu");
+  const {PhoneLayout} = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs");
+  const shown = id => getComputedStyle(document.getElementById(id)).display != "none";
+  const ids = ["context-openlinkintab", "context-copylink", "context-bookmarklink", "context-saveimage", "context-copyimage",
+               "context-viewsource", "context-inspect", "context-savepage", "context-print-selection", "context-selectall",
+               "context-copy", "context-paste", "context-searchselect", "context-back", "context-reload", "context-openlink"];
+  const out = {};
+  const targets = {
+    link: {onLink: true}, image: {onImage: true}, selection: {isTextSelected: true},
+    editable: {onTextInput: true, onEditable: true}, page: {},
+  };
+  for (let [name, t] of Object.entries(targets)) {
+    PhoneLayout.pruneContextMenu(menu, t, true);
+    out[name] = ids.filter(shown);
+  }
+  PhoneLayout.pruneContextMenu(menu, {}, false);
+  out.off = ids.filter(id => document.getElementById(id).hasAttribute("data-phone-pruned"));
+  return out;
+"""
+
+PRUNE_EXPECTED = {
+    "link": ["context-openlinkintab", "context-copylink", "context-bookmarklink"],
+    "image": ["context-saveimage", "context-copyimage"],
+    "selection": ["context-selectall", "context-copy", "context-searchselect"],
+    "editable": ["context-selectall", "context-copy", "context-paste"],
+    "page": ["context-selectall", "context-back", "context-reload"],
+    "off": [],
+}
+
+
+def prune_checks(m, results):
+    try:
+        g = m.js(PRUNE_STYLE)
+    except Exception as e:
+        results.append(("context menu pruning", False, str(e)[:100]))
+        return
+    for name, want in PRUNE_EXPECTED.items():
+        results.append(("context menu pruned for " + name, sorted(g[name]) == sorted(want), "kept %s" % g[name]))
+
+
 def context_checks(m, results, phone):
     pre = "" if phone else "desktop: "
     try:
@@ -157,6 +199,7 @@ def context_checks(m, results, phone):
     results.append((pre + "context menu window items", (g["openlink"] == "none" and g["private"] == "none") == phone,
                     "new window display=%s, private=%s" % (g["openlink"], g["private"])))
     if phone:
+        prune_checks(m, results)
         mm, w, t = g["menu"], g["win"], g["toolbox"]
         results.append(("context sheet above toolbox", mm["b"] <= t["t"] + 2, "sheet bottom %d, toolbox top %d" % (mm["b"], t["t"])))
         results.append(("context sheet inside window", mm["l"] >= w["l"] - 2 and mm["r"] <= w["r"] + 2 and mm["t"] >= w["t"] - 2,

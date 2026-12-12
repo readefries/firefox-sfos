@@ -284,4 +284,30 @@ Implemented in patch 0006, all gated by `browser.window.phone-layout`:
   `contextmenu` event and `preventDefault`s the `touchend` so the page gets no click. On-device: jitter up to 30 device px
   (~10.5 CSS px) opens the sheet, 60 px does not. APZ's own long-tap still handles text and editable fields, and is dropped when
   the recognizer already fired.
-- Not done: Share item (no share service), link outline feedback, a menu for plain page text without jitter tolerance.
+- **Text selection (long press on anything that is not a link, image, canvas or media):** the recognizer arms on every
+  single touch whose `touchstart` the page did not `preventDefault`, with the same 500 ms delay and 10 CSS px slop. At
+  the deadline it synthesizes `mouselongtap` (`window.synthesizeMouseEvent`, touch input source) which makes the AccessibleCaret
+  event hub select the word and show the touch carets, then opens the sheet 100 ms later so it is built with the selection.
+  APZ's own long-tap `contextmenu` (still enabled) is swallowed and `preventDefault`ed: it runs the recognizer early if it has not
+  fired and stops APZ from selecting a word as well. The selection carets are enabled by `layout.accessiblecaret.enabled_on_touch`
+  (default true; no pref change needed): on the phone, dragging the right handle extended the selection ("press" -> "press, long en").
+  The sheet is not modal for the carets: tapping outside closes it, the tap is consumed (no click on a link underneath) and the
+  selection and handles stay.
+- **Pruned sheet** (`PhoneLayout.pruneContextMenu`, marks items with `data-phone-pruned`, hidden by `phone-layout.css`):
+
+  | Target | Items |
+  |---|---|
+  | Link | Open in New Tab, Open in Background Tab, Copy Link (or Copy Email/Phone Number), Save Link As, Bookmark Link, Copy Link Text, Select Text (plus the image items for a linked image) |
+  | Image / canvas | Open Image in New Tab, Save Image As, Copy Image, Copy Image Link |
+  | Video / audio | Play/Pause, Mute, Loop, Fullscreen, View/Save/Copy URL |
+  | Selected text | Copy, Select All, Search |
+  | Editable | Cut, Copy, Paste, Select All, spellcheck suggestions, Reveal Password |
+  | Page | Back, Forward, Reload, Bookmark Page, Select All |
+
+  Window, view source, inspect, save page, print, screenshot, translate/AI, frame and "send to device" items never appear.
+  Items from extensions, the password manager and the spellchecker are left alone.
+- Verified on the phone with `tools-ft/lptest.py` (physical touch via `tap.py`): the item list per target, selection of the word,
+  handle drag, `javascript:` links open nothing, outside tap dismisses. Not verified: that the carets are drawn (Marionette
+  screenshots do not include them; `MOZ_LOG=AccessibleCaret:5` shows `UpdateCaretsForSelectionMode`), Copy putting text on the
+  Wayland clipboard (the clipboard could not be read back from Marionette), Search opening a tab, haptics.
+- Not done: Share item (no share service), link outline feedback.

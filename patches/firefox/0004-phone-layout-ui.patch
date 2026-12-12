@@ -84,10 +84,10 @@ index 07d46bd98d346c28334370299707439c043b9b60..20b2bdd51e4f07aced9c49d81c30aec3
  
 diff --git a/browser/components/customizableui/PhoneLayout.sys.mjs b/browser/components/customizableui/PhoneLayout.sys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..37b776a114e238011b3742a80ff1258af9d2d1b7
+index 0000000000000000000000000000000000000000..801b9d0e5e4e7691605bdaf4552877f5e626c052
 --- /dev/null
 +++ b/browser/components/customizableui/PhoneLayout.sys.mjs
-@@ -0,0 +1,301 @@
+@@ -0,0 +1,403 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -116,6 +116,57 @@ index 0000000000000000000000000000000000000000..37b776a114e238011b3742a80ff1258a
 +ChromeUtils.defineESModuleGetters(lazy, {
 +  BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
 +});
++
++// Items of the content context menu that are useful on a phone, per target.
++const CONTEXT_ITEMS = {
++  link: [
++    "context-openlinkintab",
++    "context-openlinkinbackgroundtab",
++    "context-copylink",
++    "context-copyemail",
++    "context-copyphone",
++    "context-savelink",
++    "context-bookmarklink",
++    "context-copylinktext",
++    "context-selecttext",
++  ],
++  image: [
++    "context-viewimage",
++    "context-saveimage",
++    "context-copyimage-contents",
++    "context-copyimage",
++  ],
++  media: [
++    "context-media-play",
++    "context-media-pause",
++    "context-media-mute",
++    "context-media-unmute",
++    "context-media-loop",
++    "context-video-fullscreen",
++    "context-leave-dom-fullscreen",
++    "context-viewvideo",
++    "context-savevideo",
++    "context-saveaudio",
++    "context-copyvideourl",
++    "context-copyaudiourl",
++  ],
++  selection: ["context-copy", "context-selectall", "context-searchselect"],
++  editable: [
++    "context-cut",
++    "context-copy",
++    "context-paste",
++    "context-selectall",
++    "context-reveal-password",
++  ],
++  page: [
++    "context-navigation",
++    "context-back",
++    "context-forward",
++    "context-reload",
++    "context-bookmarkpage",
++    "context-selectall",
++  ],
++};
 +
 +export const PhoneLayout = {
 +  /**
@@ -225,7 +276,58 @@ index 0000000000000000000000000000000000000000..37b776a114e238011b3742a80ff1258a
 +    doc.getElementById("context-phone-header-host").value = parsed?.host || "";
 +    doc.getElementById("context-phone-header-url").value = url || "";
 +    hide("context-phone-header", !url);
++    this.pruneContextMenu(popup, menu, active);
 +    return false;
++  },
++
++  /**
++   * Marks the items that make no sense on a phone for the menu's target so
++   * that the sheet only lists what a thumb can use. Items of other prefixes
++   * (extensions, password manager, spellcheck) are left alone.
++   *
++   * @param {Element} popup The context menu.
++   * @param {nsContextMenu} menu
++   * @param {boolean} active Whether the phone layout is on.
++   */
++  pruneContextMenu(popup, menu, active) {
++    let allowed = new Set();
++    let add = items => items.forEach(id => allowed.add(id));
++    if (active) {
++      let selected = menu.isTextSelected || menu.isContentSelected;
++      if (menu.onLink) {
++        add(CONTEXT_ITEMS.link);
++      }
++      if (menu.onImage || menu.onCanvas) {
++        add(CONTEXT_ITEMS.image);
++      }
++      if (menu.onVideo || menu.onAudio) {
++        add(CONTEXT_ITEMS.media);
++      }
++      if (menu.onTextInput || menu.onEditable) {
++        add(CONTEXT_ITEMS.editable);
++      } else if (selected) {
++        add(CONTEXT_ITEMS.selection);
++      }
++      if (!allowed.size) {
++        add(CONTEXT_ITEMS.page);
++      }
++    }
++    for (let el of popup.querySelectorAll('[id^="context-"]')) {
++      let id = el.id;
++      let keep =
++        !active ||
++        allowed.has(id) ||
++        id.startsWith("context-pdfjs-") ||
++        id == "context-phone-header" ||
++        id.startsWith("context-phone-header-") ||
++        el.localName == "menuseparator" ||
++        el.closest("#context-phone-header");
++      if (keep) {
++        el.removeAttribute("data-phone-pruned");
++      } else {
++        el.setAttribute("data-phone-pruned", "true");
++      }
++    }
 +  },
 +
 +  /**

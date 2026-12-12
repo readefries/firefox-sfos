@@ -17,8 +17,10 @@ print("copy ->", run("""
   return new Promise(r => setTimeout(() => {
     const t = Cc["@mozilla.org/widget/transferable;1"].createInstance(Ci.nsITransferable);
     t.init(null); t.addDataFlavor("text/plain");
-    clip.getData(t, Ci.nsIClipboard.kGlobalClipboard);
-    let d = {}; t.getTransferData("text/plain", d); r(d.value.QueryInterface(Ci.nsISupportsString).data);
+    try {
+      clip.getData(t, Ci.nsIClipboard.kGlobalClipboard, null);
+      let d = {}; t.getTransferData("text/plain", d); r(d.value.QueryInterface(Ci.nsISupportsString).data);
+    } catch (e) { r("ERR " + e); }
   }, 500));""", "chrome"))
 subprocess.run([sys.executable, TAP, str(x), str(y), HOLD], check=True)
 time.sleep(1.2)

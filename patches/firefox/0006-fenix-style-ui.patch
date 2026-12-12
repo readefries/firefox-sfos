@@ -1,8 +1,18 @@
 diff --git a/browser/actors/ContextMenuChild.sys.mjs b/browser/actors/ContextMenuChild.sys.mjs
-index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..d674fe0ecd5cb4de9a60d4bc77e10afa361742a1 100644
+index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..e663e16d9a485b97abeb96225021cca2c7d44abe 100644
 --- a/browser/actors/ContextMenuChild.sys.mjs
 +++ b/browser/actors/ContextMenuChild.sys.mjs
-@@ -160,6 +160,17 @@ export class ContextMenuChild extends JSWindowActorChild {
+@@ -18,6 +18,9 @@ ChromeUtils.defineESModuleGetters(lazy, {
+ 
+ let contextMenus = new WeakMap();
+ 
++// Time for the touch carets to select the word before the sheet is built.
++const LONGPRESS_SELECTION_DELAY_MS = 100;
++
+ export class ContextMenuChild extends JSWindowActorChild {
+   // PUBLIC
+   constructor() {
+@@ -160,6 +163,17 @@ export class ContextMenuChild extends JSWindowActorChild {
          });
        }
  
@@ -20,7 +30,7 @@ index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..d674fe0ecd5cb4de9a60d4bc77e10afa
        case "ContextMenu:ToggleRevealPassword": {
          let target = lazy.ContentDOMReference.resolve(
            message.data.targetIdentifier
-@@ -555,7 +566,122 @@ export class ContextMenuChild extends JSWindowActorChild {
+@@ -555,7 +569,152 @@ export class ContextMenuChild extends JSWindowActorChild {
      return false;
    }
  
@@ -43,12 +53,18 @@ index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..d674fe0ecd5cb4de9a60d4bc77e10afa
 +        }
 +        let target = aEvent.composedTarget;
 +        let el = target.nodeType == target.ELEMENT_NODE ? target : null;
-+        if (!el?.closest("a[href], area[href], img, canvas")) {
++        if (!el) {
++          return;
++        }
++        // Pages that handle touch themselves (maps, games) keep the gesture.
++        let sheet = !!el.closest("a[href], area[href], img, canvas, video, audio");
++        if (!sheet && aEvent.defaultPrevented) {
 +          return;
 +        }
 +        let touch = aEvent.touches[0];
 +        this.longPress = {
 +          el,
++          sheet,
 +          x: touch.clientX,
 +          y: touch.clientY,
 +          screenX: touch.screenX,
@@ -103,6 +119,28 @@ index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..d674fe0ecd5cb4de9a60d4bc77e10afa
 +    this.longPressFired = true;
 +    this.longPressFiredAt = Date.now();
 +    let win = lp.el.documentGlobal;
++    if (lp.sheet) {
++      this.dispatchLongPressContextMenu(lp);
++      return;
++    }
++    // Select the word under the finger with the touch carets, then offer the
++    // selection actions in the sheet once the selection exists.
++    win.synthesizeMouseEvent(
++      "mouselongtap",
++      lp.x,
++      lp.y,
++      { inputSource: MouseEvent.MOZ_SOURCE_TOUCH },
++      { toWindow: true, isWidgetEventSynthesized: true }
++    );
++    this.contentWindow.setTimeout(() => {
++      if (lp.el.isConnected) {
++        this.dispatchLongPressContextMenu(lp);
++      }
++    }, LONGPRESS_SELECTION_DELAY_MS);
++  }
++
++  dispatchLongPressContextMenu(lp) {
++    let win = lp.el.documentGlobal;
 +    this.synthesizingLongPress = true;
 +    try {
 +      lp.el.dispatchEvent(
@@ -128,17 +166,19 @@ index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..d674fe0ecd5cb4de9a60d4bc77e10afa
 +      this.handleTouchEvent(aEvent);
 +      return;
 +    }
-+    let synthesized = this.synthesizingLongPress;
 +    if (
-+      !synthesized &&
++      !this.synthesizingLongPress &&
++      aEvent.mozInputSource == MouseEvent.MOZ_SOURCE_TOUCH &&
 +      (this.longPress || Date.now() - (this.longPressFiredAt ?? -1e9) < 1500)
 +    ) {
-+      // Our recognizer owns the gesture; drop APZ's own long-tap.
-+      let ours = this.longPressFired;
-+      this.cancelLongPress();
-+      if (ours) {
-+        return;
++      // APZ's own long-tap arrived: our recognizer owns the gesture, so run it
++      // now if it has not fired yet and drop APZ's event.
++      if (this.longPress && !aEvent.defaultPrevented) {
++        this.fireLongPress();
 +      }
++      this.cancelLongPress();
++      aEvent.preventDefault();
++      return;
 +    }
      contextMenus.set(this.browsingContext, this);
  
@@ -891,7 +931,7 @@ index b39fd636379b20580a37ff2980c5a0ecd152ac36..2aed383b1bd010cc08bcc3028a6f91ca
    skin/classic/browser/menupanel.css                           (../shared/menupanel.css)
 diff --git a/browser/themes/shared/phone-layout.css b/browser/themes/shared/phone-layout.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..25af38fa93b5d6a9aaf2d27d64f2b250a3308218
+index 0000000000000000000000000000000000000000..46ab573f7252d62d696ca4c4fa88388e64870242
 --- /dev/null
 +++ b/browser/themes/shared/phone-layout.css
 @@ -0,0 +1,303 @@
@@ -1177,7 +1217,6 @@ index 0000000000000000000000000000000000000000..25af38fa93b5d6a9aaf2d27d64f2b250
 +    #context-openlinkinusercontext-menu,
 +    #context-stripOnShareLink,
 +    #context-previewlink,
-+    #context-searchselect,
 +    #context-searchselect-private,
 +    #context-translate-selection,
 +    #context-translate-page,
@@ -1193,7 +1232,8 @@ index 0000000000000000000000000000000000000000..25af38fa93b5d6a9aaf2d27d64f2b250
 +    #context-print-selection,
 +    #context-copy-link-to-highlight,
 +    #context-copy-clean-link-to-highlight,
-+    #context-stop {
++    #context-stop,
++    [data-phone-pruned] {
 +      display: none;
 +    }
 +  }
