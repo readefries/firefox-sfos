@@ -5,7 +5,7 @@
 - Window is capped at 2186 px by lipstick (86 px short of the panel).
 - Untested: WebGL, downloads, real media under the sandbox, pinch zoom, rotation.
 
-- App card (cover) shows an empty white box: lipstick snapshots the window; needs investigation (a QML cover is not possible for a Wayland client).
+- App card (cover) shows an empty white box: lipstick snapshots the window. A cover is a second tagged Wayland toplevel from the app itself; see docs/app-cover.md.
 - Taps are often treated as right clicks (long-press): unverified cause; needs a real-tap log (MOZ_LOG=nsWindow:5,apz.gesture:5). Touch injection via /dev/input/event5 works only while the phone is unlocked (tools-ft/tap.py).
 - Popup/menu taps landing on the page below: toplevel OnTouchEvent now replays touches inside an open popup as pointer events on it (nsWindow::RedirectTouchToPopup, assumes lipstick sends them to the parent surface). Compiled but NOT verified on device (phone unreachable); check with MOZ_LOG=nsWindow:5 whether OnTouchEvent fires on the toplevel when tapping a menu.
 
