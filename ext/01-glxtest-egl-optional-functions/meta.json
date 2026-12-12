@@ -57,5 +57,7 @@
   "verified_date": "2026-12-12",
   "component_checked": "./mach file-info bugzilla-component, 2026-12-12",
   "verification_notes": "Correction/addition: BASE also calls `eglQueryDisplayAttribEXT` through an unchecked pointer after the mandatory check; the patch guards both, so the null-pointer crash path is closed too. patch.diff applies as-is to the live tree.",
-  "blocks": []
+  "blocks": [],
+  "filed_bug": 2104811,
+  "filed_date": "2026-12-12"
 }
