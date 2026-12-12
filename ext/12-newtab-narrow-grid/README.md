@@ -37,6 +37,10 @@ Not re-verified in this session; the front-end agent is refactoring this concurr
 
 No upstream tests for narrow layouts; offer before/after screenshots at 361 and 480 CSS px.
 
+## Tracker
+
+Blocks: 1579348, 1579392 (set `blocked=` in the enter_bug URL; 1579392 is RESOLVED INACTIVE, so only 1579348 is a live tracker). Checked 2026-12-12: no dependent of 1579348, 1579392 or 635134 matches this chunk.
+
 ## Related bugs
 
 | Bug | Title | Status (checked via Bugzilla) | Relation |

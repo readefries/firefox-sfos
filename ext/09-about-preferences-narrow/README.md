@@ -35,6 +35,10 @@ Fork device, headless Marionette at 361px (`evidence/notes-fenix-aboutpages.md`)
 
 No upstream tests for narrow layouts; offer before/after screenshots at 361 and 480 CSS px.
 
+## Tracker
+
+Blocks: 1579348, 1579392 (set `blocked=` in the enter_bug URL; 1579392 is RESOLVED INACTIVE, so only 1579348 is a live tracker). Checked 2026-12-12: 1579348's dependents are 635134, 1579352 (DUPLICATE) and 1579392; 1579392's only dependent is 1655219. No dependent matches this chunk.
+
 ## Related bugs
 
 | Bug | Title | Status (checked via Bugzilla) | Relation |

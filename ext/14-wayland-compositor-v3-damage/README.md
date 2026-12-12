@@ -37,6 +37,10 @@ Fork runs on lipstick (v3) with this. Not tested on other v3 compositors.
 
 n/a
 
+## Tracker
+
+Blocks: 1579348, 635134 (set `blocked=` in the enter_bug URL; 1579348 already depends on 635134, so the second is redundant but harmless). Checked 2026-12-12 among the 1103 dependents of 635134: 1505164 (WONTFIX, "use correct version of wayland interface", 2018) and 2008777 (FIXED 2026, "firefox should not bind server version of globals": bind min(server, supported)) are related context, not duplicates; 1694258 (MOVED, black screen on PinePhone/weston) is another phone report. None covers wl_compositor v3.
+
 ## Related bugs
 
 | Bug | Title | Status (checked via Bugzilla) | Relation |

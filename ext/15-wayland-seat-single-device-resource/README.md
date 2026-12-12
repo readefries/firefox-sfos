@@ -40,6 +40,10 @@ On device: wl.log showed `wl_keyboard.release()`, then GDK focus-in and `OnTouch
 
 n/a
 
+## Tracker
+
+Blocks: 1579348, 635134 (set `blocked=` in the enter_bug URL; 1579348 already depends on 635134, so the second is redundant but harmless). Checked 2026-12-12 among the dependents of 635134: **1706624** (FIXED 2021, stransky: "Don't create wl_seat but get it from Gtk", dup 1466015 "duplicate seat registration / keyboard events") is the closest match, but `origin/main` still binds its own `wl_seat` (`SetSeat`, `seat_handle_capabilities` creating pointer/keyboard/touch), and bug 1706624 comment 13 says it was only a resource-saving fix, so cite it as history and file new. Also related: 1828070 (FIXED, `RequestWaylandFocusPromise` without wl_seat), 1431049 (FIXED, crash with no keyboard). 1633989 (popup tracker) is not a match.
+
 ## Related bugs
 
 | Bug | Title | Status (checked via Bugzilla) | Relation |
