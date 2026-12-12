@@ -13,7 +13,7 @@ pref("gfx.webrender.software", true);
 pref("media.webspeech.synth.enabled", false);
 pref("browser.toolbars.bookmarks.visibility", "never");
 pref("dom.meta-viewport.enabled", true);
-pref("general.useragent.override", "Mozilla/5.0 (Android 14; Mobile; rv:164.0) Gecko/164.0 Firefox/164.0");
+// general.useragent.override (Android UA for the build's Firefox major version) is appended by deploy.sh.
 // window.open() popups (e.g. FxA sign-in/SSO) would otherwise become separate toplevels (new cards under lipstick).
 pref("browser.link.open_newwindow", 3);
 pref("browser.link.open_newwindow.restriction", 0);

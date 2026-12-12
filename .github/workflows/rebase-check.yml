@@ -3,7 +3,7 @@ on:
   schedule: [{cron: "0 2 * * *"}]
   workflow_dispatch:
   push:
-    paths: ["patches/**", "apply-patches.sh"]
+    paths: ["patches/**", "apply-patches.sh", "export-patches.sh"]
 jobs:
   apply:
     runs-on: ubuntu-latest
@@ -16,3 +16,8 @@ jobs:
           git -C ../firefox config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
           git -C ../firefox config user.name "${{ github.actor }}"
           ./apply-patches.sh ../firefox
+      - name: Every patch is listed in series.map
+        run: |
+          for p in patches/firefox/*.patch; do
+            grep -q "^$(basename "$p") " patches/series.map || { echo "::error::$p is not in patches/series.map"; exit 1; }
+          done

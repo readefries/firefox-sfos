@@ -16,6 +16,11 @@ mkdir -p $I && cp maliit-im/out/im-maliit.so $I/
 maliit-im/make-cache.sh /opt/firefox-sfos > stage/firefox/sfoslib/immodules.cache
 mkdir -p stage/firefox/browser/defaults/preferences
 cp rpm/sfos.js stage/firefox/browser/defaults/preferences/sfos.js
+FXMAJOR=$(cut -d. -f1 ../firefox/browser/config/version.txt)
+echo "pref(\"general.useragent.override\", \"Mozilla/5.0 (Android 14; Mobile; rv:$FXMAJOR.0) Gecko/$FXMAJOR.0 Firefox/$FXMAJOR.0\");" >> stage/firefox/browser/defaults/preferences/sfos.js
 [ "$1" = --no-device ] && exit 0
 tar -C stage -cf - firefox | ssh sailfish.usb "rm -rf ~/ffsfos/firefox && tar -C ~/ffsfos -xf -"
 maliit-im/make-cache.sh /home/defaultuser/ffsfos/firefox | ssh sailfish.usb "cat > ~/ffsfos/firefox/sfoslib/immodules.cache"
+# Start with ~/ffsfos/dev-run.sh: it passes -purgecaches when omni.ja changed. Drop the old cache now as well.
+scp -q tools-ft/dev-run.sh sailfish.usb:ffsfos/dev-run.sh
+ssh sailfish.usb "chmod +x ~/ffsfos/dev-run.sh; rm -rf ~/ffsfos/profile/startupCache"
