@@ -21,6 +21,7 @@ tar -C stage -cf rpmwork/payload.tar firefox
 cp rpm/launcher rpm/openurl rpm/firefox-sfos-set-default rpm/FirefoxSfos.permission rpm/firefox-sfos.desktop rpm/firefox-sfos.png rpm/firefox-sfos.spec rpmwork/
 $PE exec sfos-fx rm -rf /home/mersdk/rpmwork /home/mersdk/rpmbuild
 $PE cp rpmwork sfos-fx:/home/mersdk/rpmwork
+$PE exec -u root sfos-fx chown -R mersdk: /home/mersdk/rpmwork
 $PE exec -e FXVER="$FXVER" -e FXREV="$FXREV" -e SFOSREV="$SFOSREV" sfos-fx bash -ec 'cd ~/rpmwork; mkdir -p ~/rpmbuild/SOURCES ~/rpmbuild/BUILD; cp payload.tar ~/rpmbuild/SOURCES/firefox-sfos-payload.tar; cp launcher openurl firefox-sfos-set-default FirefoxSfos.permission firefox-sfos.desktop firefox-sfos.png ~/rpmbuild/SOURCES/; sed -i "s|^%setup .*|%setup -q -c -T\ncp %{_sourcedir}/launcher %{_sourcedir}/openurl %{_sourcedir}/firefox-sfos-set-default %{_sourcedir}/FirefoxSfos.permission %{_sourcedir}/firefox-sfos.desktop %{_sourcedir}/firefox-sfos.png .|" firefox-sfos.spec; rpmbuild -bb --target aarch64 --define "fxver $FXVER" --define "fxrev $FXREV" --define "sfosrev $SFOSREV" --define "_topdir $HOME/rpmbuild" firefox-sfos.spec >/dev/null'
 mkdir -p out; rm -f out/*.rpm
 $PE cp sfos-fx:/home/mersdk/rpmbuild/RPMS/aarch64/$RPMFILE out/
