@@ -9,3 +9,6 @@ whitelist ${HOME}/.cache/firefox-sfos.log
 whitelist ${HOME}/Downloads
 ignore seccomp
 seccomp !chroot
+# Firefox's own single-instance remote (org.mozilla.<dbus app name>.<profile>) on the filtered session bus
+dbus-user.own org.mozilla.firefox_sfos.*
+dbus-user.talk org.mozilla.firefox_sfos.*
