@@ -47,7 +47,7 @@ A `layout/base/tests/mobile_viewport`-style test: with the pref on, `about:build
 
 ## Reproduction of related bugs
 
-Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
 
 ### Bug 1579348
 - Steps: Tracker; no steps.
@@ -56,14 +56,22 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 - Evidence: -
 
 ### Our own failure
-- Steps: Phone, `dom.meta-viewport.enabled=true`, 361px window, open `about:preferences`.
-- Observed: 980px before, 361px after.
-- Verdict: **reproduced earlier on device (not today)**
-- Evidence: evidence/notes-mobileui.md
+- Steps: exp08: dev copy, window 361 CSS px wide, dom.meta-viewport.enabled=true; innerWidth of about: pages vs tagless pages.
+- Observed: about:preferences, about:config, about:about: innerWidth 361 (fix active). Tagless data: page and about:blank: 980 (the unfixed behaviour any internal page without a viewport tag would get). width=device-width page: 361. Note about:blank is not treated as internal (980).
+- Verdict: **reproduced the symptom class on device; fix-off not toggleable**
+- Evidence: evidence/device-viewport-2026-12-12.log
 
 ## Suggested reviewers
 
-botond, emilio (candidates; verify)
+Primary `r?botond` (touched the viewport code in 2025-02); alternates `r?emilio` (most lines of GetViewportInfo), `r?#dom-reviewers`.
+
+Bugzilla component per `./mach file-info bugzilla-component`: **Core::DOM: Core & HTML**.
+
+## Verification 2026-12-12
+
+Verdict: **verified**.
+
+Addition: about:blank still gets 980; decide whether to include it. The dev build is ungated, so the pref `dom.meta-viewport.ignore-in-internal-pages` in the live tree was not toggled.
 
 ## Before filing checklist
 

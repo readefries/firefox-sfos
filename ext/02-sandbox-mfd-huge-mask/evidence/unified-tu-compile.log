@@ -1,0 +1,19 @@
+# real SandboxFilter.cpp inside the unified TU (Unified_cpp_sandbox_linux2.cpp from obj-sfos), -fsyntax-only, SFOS aarch64 sysroot, 2026-12-12
+## BASE SandboxFilter.cpp
+In file included from /var/home/readefries/git/foss/firefox-sfos/scratch-ext0108/sb/UBase.cpp:110:
+/var/home/readefries/git/foss/firefox-sfos/scratch-ext0108/sb/SandboxFilterBase.cpp:137:15: error: use of undeclared identifier 'MFD_HUGE_MASK'
+  137 | static_assert(MFD_HUGE_MASK == MAP_HUGE_MASK);
+      |               ^~~~~~~~~~~~~
+/var/home/readefries/git/foss/firefox-sfos/scratch-ext0108/sb/SandboxFilterBase.cpp:138:15: error: use of undeclared identifier 'MFD_HUGE_SHIFT'
+  138 | static_assert(MFD_HUGE_SHIFT == MAP_HUGE_SHIFT);
+      |               ^~~~~~~~~~~~~~
+/var/home/readefries/git/foss/firefox-sfos/scratch-ext0108/sb/SandboxFilterBase.cpp:1175:28: error: use of undeclared identifier 'MFD_HUGE_MASK'
+ 1175 |             MFD_HUGETLB | (MFD_HUGE_MASK << MFD_HUGE_SHIFT);
+      |                            ^~~~~~~~~~~~~
+/var/home/readefries/git/foss/firefox-sfos/scratch-ext0108/sb/SandboxFilterBase.cpp:1175:45: error: use of undeclared identifier 'MFD_HUGE_SHIFT'
+ 1175 |             MFD_HUGETLB | (MFD_HUGE_MASK << MFD_HUGE_SHIFT);
+      |                                             ^~~~~~~~~~~~~~
+4 errors generated.
+exit=1
+## patched SandboxFilter.cpp
+exit=0

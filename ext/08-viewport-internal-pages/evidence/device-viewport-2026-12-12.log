@@ -1,0 +1,8 @@
+# exp08-viewport.py on phone, dev copy (libxul 2026-12-12 09:39:28, ungated viewport patch), dom.meta-viewport.enabled=true
+# columns: innerWidth, visualViewport.width, devicePixelRatio, clientWidth
+about:preferences [361.2, 361.2, 2.857, 361]
+about:config      [361.2, 361.2, 2.857, 361]
+about:about       [361.2, 361.2, 2.857, 361]
+about:blank       [980, 980, 2.857, 980]     (about:blank is not treated as internal: 980)
+data: tagless     [980, 980, 2.857, 980]     (proxy for the unfixed path: 980 CSS px layout)
+data: width=device-width [361, 361.2, 2.857, 361]

@@ -58,7 +58,7 @@ Steps: build/run the fork on the device and perform the action in the Problem se
 
 ## Reproduction of related bugs
 
-Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
 
 ### Bug 1727815
 - Steps: 1. Run a Wayland compositor that ignores `xdg_toplevel.set_fullscreen` (Vivarium of 2021, or sway with a refusing patch). 2. Press F11 in Firefox.
@@ -68,7 +68,15 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 
 ## Suggested reviewers
 
-stransky, emilio, jhorak (candidates; verify)
+Primary `r?stransky` (he wrote the fullscreen code and commented in bug 1727815); alternates `r?emilio`, `r?#gtk-reviewers` (Herald adds it).
+
+Bugzilla component per `./mach file-info bugzilla-component`: **Core::Widget: Gtk**.
+
+## Verification 2026-12-12
+
+Verdict: **verified**.
+
+CORRECTION: the 'alternative upstream route' (IsFullscreenSupported() via wm_capabilities, bug 1727815 comment 20) does NOT work for lipstick: it never sends wm_capabilities, and `nsWindowWaylandToplevelGtk::IsFullscreenSupported()` just returns `!IsNativePipWindow()`. Bug 1727815 comment 18 (stransky) says he cannot test because every compositor he knows allows fullscreen, so lipstick on a phone is a genuine reproducer: worth stating in the bug comment. Whole-window compositor behaviour: set_fullscreen is silently ignored, not refused with an error.
 
 ## Before filing checklist
 

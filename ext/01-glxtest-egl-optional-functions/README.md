@@ -55,7 +55,7 @@ glxtest has no automated test. Manual check on desktop Linux: `about:support` Gr
 
 ## Reproduction of related bugs
 
-Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
 
 ### Bug 1640053
 - Steps: Feature bug: implement EGL glxtest on Wayland. Nothing to reproduce.
@@ -70,14 +70,22 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 - Evidence: code reading
 
 ### Our own failure
-- Steps: Run the fork build without the fix on the phone; read about:support Graphics.
-- Observed: `libEGL missing methods for GL test`, WEBRENDER blocklisted FEATURE_FAILURE_GLXTEST_FAILED (gpu agent, earlier build).
-- Verdict: **reproduced earlier on device (not today)**
-- Evidence: evidence/notes-gpu.md
+- Steps: Cross-compiled gfxtest from BASE and from BASE+patch.diff with the obj-sfos flags, ran `gfxtest glx -w` with MOZ_GFX_DEBUG=1 on the phone (Mali-G610 via libhybris EGL).
+- Observed: BASE: `libEGL missing methods for GL test`, `EGL test failed`, return 0. Patched: `get_egl_gl_status finished`, return 1, VENDOR ARM, RENDERER Mali-G610 MC2, OpenGL ES 3.2, TFP TRUE.
+- Verdict: **reproduced on device, fixed by patch**
+- Evidence: evidence/glxtest-base.log, evidence/glxtest-fix.log
 
 ## Suggested reviewers
 
-stransky, aosmond (candidates; verify with find-reviewer)
+Primary `r?stransky`; alternates `r?emilio`, `r?#gtk-reviewers` (add by hand: Herald adds no group for this file; module group is `#firefox-desktop-core-reviewers`). Recent authors of glxtest.cpp: stransky, rperta, heftig (reviewed by emilio).
+
+Bugzilla component per `./mach file-info bugzilla-component`: **Core::Widget: Gtk**.
+
+## Verification 2026-12-12
+
+Verdict: **verified**.
+
+Correction/addition: BASE also calls `eglQueryDisplayAttribEXT` through an unchecked pointer after the mandatory check; the patch guards both, so the null-pointer crash path is closed too. patch.diff applies as-is to the live tree.
 
 ## Before filing checklist
 

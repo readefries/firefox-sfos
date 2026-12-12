@@ -1,0 +1,22 @@
+initial [False, 1, 361, 765, 361, 795]
+fullscreen +0.1 [True, 1, 361, 765, 361, 795]
+fullscreen +0.5 [True, 4, 361, 765, 361, 795]
+fullscreen +1.0 [True, 4, 361, 765, 361, 795]
+fullscreen +2.0 [True, 4, 361, 765, 361, 795]
+restored [False, 1, 361, 765, 361, 795]
+--- xdg set_fullscreen / unset_fullscreen / toplevel configure states
+224:[4017353.421] {Default Queue}  -> xdg_toplevel#33.set_maximized()
+243:[4017356.378] {Default Queue} xdg_toplevel#33.configure(1032, 2272, array[8])
+306:[4017651.943] {Default Queue} xdg_toplevel#33.configure(1032, 2272, array[8])
+309:[4017651.980] {Default Queue} xdg_toplevel#33.configure(1032, 2186, array[8])
+315:[4017652.015] {Default Queue} xdg_toplevel#33.configure(1032, 2186, array[4])
+318:[4017652.031] {Default Queue} xdg_toplevel#33.configure(1032, 2186, array[4])
+812:[4023905.425] {Default Queue}  -> xdg_toplevel#33.set_fullscreen(nil)
+867:[4027549.951] {Default Queue}  -> xdg_toplevel#33.unset_fullscreen()
+--- widget log
+43:[Parent 49719: Main Thread]: D/Widget [5a26f39450]: nsWindow::MakeFullScreen aFullScreen 0
+122:[Parent 49719: Main Thread]: D/Widget [5a26f39450]: nsWindow::MakeFullScreen aFullScreen 1
+123:[Parent 49719: Main Thread]: D/Widget [5a26f39450]: nsWindow::EmulateFullscreenState aFullScreen 1
+125:[Parent 49719: Main Thread]: D/Widget [5a26f39450]: 	Fullscreen
+132:[Parent 49719: Main Thread]: D/Widget [5a26f39450]: nsWindow::MakeFullScreen aFullScreen 0
+133:[Parent 49719: Main Thread]: D/Widget [5a26f39450]: nsWindow::EmulateFullscreenState aFullScreen 0

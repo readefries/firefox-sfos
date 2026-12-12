@@ -1,0 +1,8 @@
+# exp06-popup-constraint.py, window 361x765 CSS (1032x2272 px), scale 2.857, dev copy libxul 2026-12-12 09:39:28
+# rects are getOuterScreenRect() [x,y,w,h] CSS px
+right edge, 6 items, pref=false, openPopupAtScreen(300,100): [1.05, 96.6, 295.05, 154]  (fits in window)
+  wayland: set_size(843,440) set_anchor_rect(857,286,1,1) set_anchor(8) set_gravity(8) set_constraint_adjustment(63)
+           xdg_popup.configure(3,276,843,440)   -> lipstick slid it in from x=857 to x=3: it DOES apply the adjustment
+right edge, 6 items, pref=true:  [70.35, 95.9, 295.05, 154]  (right edge 365.4 > 361: layout placement overflows by 4px)
+bottom edge, 30 items, pref=false, (20,600): [16.45, 64.4, 303.45, 700.7]  (fits; lipstick configure(47,184,867,2002) slid it up)
+bottom edge, 30 items, pref=true:  [16.1, -3.85, 303.45, 608.3]  (top edge off-screen by 3.85px)

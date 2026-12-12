@@ -1,0 +1,30 @@
+GLX_TEST: childgltest start
+GLX_TEST: get_pci_status start
+GLX_TEST: wayland_egltest start
+GLX_TEST: get_egl_status start
+GLX_TEST: get_egl_status eglGetDisplay()
+library "libselinux.so" not found
+GLX_TEST: get_egl_status eglInitialize()
+Could not open module param file '/sys/module/mali_kbase/parameters/large_page_conf'
+[106228.987034] (gfxtest-base) [MEMPROF] Memory instrumentation via debugfs enabled
+GLX_TEST: get_egl_status eglInitialize() OK
+GLX_TEST: get_egl_gl_status start
+GLX_TEST: get_egl_status finished with return: 0
+GLX_TEST: wayland_egltest finished
+WARNING
+libpci missing
+WARNING
+libEGL missing methods for GL test
+ERROR
+EGL test failed
+TEST_TYPE
+EGL
+WARNING
+libpci missing
+WARNING
+libEGL missing methods for GL test
+ERROR
+EGL test failed
+TEST_TYPE
+EGL
+GLX_TEST: childgltest finished

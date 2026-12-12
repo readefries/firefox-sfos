@@ -50,7 +50,7 @@ Manual only (compositor behaviour).
 
 ## Reproduction of related bugs
 
-Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
 
 ### Bug 1508608
 - Steps: See chunk 04.
@@ -59,14 +59,22 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 - Evidence: -
 
 ### Our own failure
-- Steps: On the phone tap a menu item with `MOZ_LOG=nsWindow:5`; look for `OnContainerFocusOutEvent` before activation.
-- Observed: Phone unreachable.
-- Verdict: **unverified**
+- Steps: See chunk 04: same harness, would watch wl_keyboard.enter/leave on the popup surface.
+- Observed: Not run for lack of touch input. The dev libxul lacks the keep-popups-on-focus-transfer pref, so fix-off cannot be compared.
+- Verdict: **unverified (phone locked; dev build ungated)**
 - Evidence: -
 
 ## Suggested reviewers
 
-stransky, emilio (candidates; verify)
+Primary `r?stransky`; alternates `r?emilio`, `r?#gtk-reviewers`. Submit together with chunk 04 as a two-patch stack.
+
+Bugzilla component per `./mach file-info bugzilla-component`: **Core::Widget: Gtk**.
+
+## Verification 2026-12-12
+
+Verdict: **not verified on device**.
+
+Unverified on device.
 
 ## Before filing checklist
 

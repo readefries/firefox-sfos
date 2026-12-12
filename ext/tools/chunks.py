@@ -59,7 +59,7 @@ Behaviour on drivers that have the functions is unchanged; without them the soft
 - Not re-run on the device in this session (phone unreachable).
 """,
     tests_wanted="glxtest has no automated test. Manual check on desktop Linux: `about:support` Graphics section unchanged.",
-    reviewers="stransky, aosmond (candidates; verify with find-reviewer)",
+    reviewers="Primary r?stransky; alternates r?emilio, r?#gtk-reviewers (checked 2026-12-12)",
     related=[
         (1640053, "Implement full EGL support for glxtest", "RESOLVED FIXED (Core::Graphics: Layers)", "origin of the code path"),
         (1751238, "UBSan build of firefox crashing under rr (eglQueryDeviceStringEXT returning nullptr)", "RESOLVED FIXED (Core::Graphics)", "same function family, different trigger"),
@@ -116,7 +116,7 @@ the `#else` branch is taken and the `static_assert` fails with `use of undeclare
 - Not tested: desktop x86_64 (should be a no-op).
 """,
     tests_wanted="Build-only change; a try push is enough.",
-    reviewers="jld, gcp (candidates; verify with find-reviewer)",
+    reviewers="Primary r?jld; alternates r?gcp, r?#sandbox-reviewers (checked 2026-12-12)",
     related=[],
     repro=[
         dict(bug="none found", verdict="not applicable",
@@ -162,7 +162,7 @@ return false. Check whether lipstick (xdg_wm_base v6) sends `xdg_toplevel.wm_cap
 - Not tested: debug build, upstream fullscreen mochitests, other compositors.
 """,
     tests_wanted="`dom/base/test/fullscreen`, `browser/base/content/test/fullscreen` on Linux; a refusing-compositor test would need a mock compositor.",
-    reviewers="stransky, emilio, jhorak (candidates; verify)",
+    reviewers="Primary r?stransky; alternates r?emilio, r?#gtk-reviewers (checked 2026-12-12)",
     related=[
         (1727815, "[Wayland] Firefox becomes unresponsive if the wayland compositor refuses a fullscreen request", "NEW, S3, good-first-bug, unassigned", "same mechanism"),
         (2078254, "[Wayland][KDE-PIP] PiP windows cannot be moved after being double clicked", "RESOLVED FIXED", "cited in 1727815 as handled via IsFullscreenSupported"),
@@ -206,7 +206,7 @@ so GTK synthesises pointer events for touches that do reach a popup.
 """,
     tested="Compiles (cross build). **Not verified on device** (TODO.md); phone unreachable today.",
     tests_wanted="No way to inject Wayland touch into a popup in CI. Manual plan: tap hamburger menu, tap an item, tap outside, long-press context menu then tap an item.",
-    reviewers="stransky, botond (candidates; verify)",
+    reviewers="Primary r?stransky; alternates r?emilio, r?#gtk-reviewers (checked 2026-12-12)",
     related=[
         (1508608, "[Wayland][touch] Addon popups and context menus do not close when clicked away using touch controls", "RESOLVED FIXED in 91", "same area, different symptom"),
         (1837626, "The Linux ARM64 wayland touch menu compatibility is kind of dire and degrading very fast", "UNCONFIRMED, S3", "PinePhone/Phosh report of touch+menu bugs"),
@@ -252,7 +252,7 @@ version (`RollupMenusUnlessPopupFocused`: wait 100 ms, then roll up only if neit
     risks="Menus may stay open on real focus loss (simple version); 100 ms latency (delayed version). Interacts with 1508608's rollup-on-touch logic.",
     tested="Compiled only; not verified on device.",
     tests_wanted="Manual only (compositor behaviour).",
-    reviewers="stransky, emilio (candidates; verify)",
+    reviewers="Primary r?stransky; alternates r?emilio, r?#gtk-reviewers (checked 2026-12-12)",
     related=[
         (1508608, "[Wayland][touch] Addon popups and context menus do not close when clicked away using touch controls", "RESOLVED FIXED", "opposite direction"),
         (1633989, "[Wayland] Popup issues tracker", "NEW", "tracker"),
@@ -285,7 +285,7 @@ Per notes/mobileui.md lipstick *does* honour it, so the need is not established.
     risks="Changes popup placement for every Wayland user if enabled by default; possible double adjustment with the compositor.",
     tested="Compiles. At 361 CSS px popups fit without the pref (`evidence/notes-mobileui.md`); the pref path is untested.",
     tests_wanted="`layout/xul/test` popup position tests with a small Wayland window.",
-    reviewers="emilio (author of 1941237), stransky",
+    reviewers="Primary r?emilio; alternates r?stransky, r?#layout-reviewers (checked 2026-12-12)",
     related=[
         (1941237, "[wayland] Tooltips not constrained to screen if another popup is open", "VERIFIED FIXED in 142", "precedent for tooltips only"),
         (1974632, "Tooltips outside of screen when menu is open", "RESOLVED DUPLICATE of 1941237", "same"),
@@ -324,7 +324,7 @@ the desktop context menu in the middle of normal browsing.
     risks="Pages and UI lose the context menu on touch when disabled; bookkeeping after the skipped dispatch may need care.",
     tested="Compiles (cross). Behaviour with the pref off not verified on device.",
     tests_wanted="`gfx/layers/apz/test/mochitest` long-tap tests with the pref flipped.",
-    reviewers="botond, hiro (candidates; verify)",
+    reviewers="Primary r?hiro; alternates r?botond, r?#apz-reviewers (checked 2026-12-12)",
     related=[
         (1902949, "Event.buttons by contextmenu is different of Chrome when using long tap", "RESOLVED FIXED in 131", "same function, different concern"),
     ],
@@ -357,7 +357,7 @@ like fullscreen ones (bug 1696717) and ignore the meta viewport. `patch.diff` is
     risks="Extension pages relying on a meta viewport lose it when the pref is on; no change when `dom.meta-viewport.enabled` is false.",
     tested="Fork device (headless Marionette, 361px): those pages lay out at 361 CSS px after the change, 980 before (`evidence/notes-mobileui.md`). Not tested: pinch zoom, extension pages.",
     tests_wanted="A `layout/base/tests/mobile_viewport`-style test: with the pref on, `about:buildconfig` has `innerWidth` equal to the browser width.",
-    reviewers="botond, emilio (candidates; verify)",
+    reviewers="Primary r?botond; alternates r?emilio, r?#dom-reviewers (checked 2026-12-12)",
     related=[
         (1579348, "[meta] Firefox for Librem 5, PinePhone & other Linux phones support tracker", "UNCONFIRMED (meta, Core::Graphics)", "tracker"),
         (1579392, "[meta] improve experience for mobile touch screens", "RESOLVED INACTIVE (Firefox::General)", "older tracker"),

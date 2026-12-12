@@ -48,7 +48,7 @@ Compiles. At 361 CSS px popups fit without the pref (`evidence/notes-mobileui.md
 
 ## Reproduction of related bugs
 
-Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
 
 ### Bug 1941237
 - Steps: Hover the hamburger button (tooltip is moved inside the screen); open the menu and hover again: tooltip outside the screen.
@@ -57,14 +57,22 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 - Evidence: bug 1941237
 
 ### Our own failure
-- Steps: Open the app menu and context menus at 361 CSS px.
-- Observed: All fit with the compositor's adjustment (notes/mobileui.md).
-- Verdict: **cannot reproduce here (no known failing case)**
-- Evidence: evidence/notes-mobileui.md
+- Steps: exp06: with widget.wayland.constrain-popups-to-window false vs true, openPopupAtScreen of a 6-item menu at screen (300,100) and a 30-item menu at (20,600) in a 361x765 CSS window; log xdg_positioner traffic.
+- Observed: pref=false: positioner sends set_constraint_adjustment(63); lipstick DOES apply it (xdg_popup.configure moved the popup from x=857 to 3, and slid/resized the tall one to y=184, h=2002), both popups end inside the window. pref=true: right popup ends at x=70.35 (right edge 365.4 > 361 window), tall popup at y=-3.85 (top overflow). So layout-side constraining is not required and is marginally worse.
+- Verdict: **NOT NEEDED on lipstick: the pref makes placement slightly worse**
+- Evidence: evidence/device-popup-constraint-2026-12-12.log
 
 ## Suggested reviewers
 
-emilio (author of 1941237), stransky
+Primary `r?emilio` (21 of last 40 commits to nsMenuPopupFrame.cpp; authored 1941237); alternates `r?stransky`, `r?#layout-reviewers` (Herald adds it). Note: StaticPrefList.yaml itself is Core::Preferences: Backend.
+
+Bugzilla component per `./mach file-info bugzilla-component`: **Core::XUL**.
+
+## Verification 2026-12-12
+
+Verdict: **verified**.
+
+CORRECTION / CONTRADICTION RESOLVED: rpm/sfos.js says 'lipstick ignores xdg_positioner constraint adjustment' and enables the pref; the device test shows the opposite, matching notes/mobileui.md and this README. Recommendation: do NOT file this chunk, and consider removing the pref from rpm/sfos.js (verify first with the popups the tap-flow produces, e.g. a popup anchored in the corner).
 
 ## Before filing checklist
 

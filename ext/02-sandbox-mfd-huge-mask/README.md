@@ -58,7 +58,7 @@ None found (searched Bugzilla; see Reproduction section).
 
 ## Reproduction of related bugs
 
-Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
 
 ### Bug search: none found
 - Steps: Searched Bugzilla (summary substrings `MFD_HUGE_MASK`, `sandbox memfd`): no related bug.
@@ -67,14 +67,22 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 - Evidence: -
 
 ### Our own failure
-- Steps: `clang++ --target=aarch64-linux-gnu --sysroot=sysroot/target -DUNIFIED=1 -fsyntax-only evidence/guard-repro.cpp`; add `-DGUARD_FIXED=1` for the patched guard.
-- Observed: BASE guard: `use of undeclared identifier 'MFD_HUGE_MASK'` (x3); patched guard: compiles.
-- Verdict: **reproduced (host cross toolchain, in this session)**
-- Evidence: evidence/compile.log
+- Steps: Generated Unified_cpp_sandbox_linux2.cpp with absolute paths for BASE vs patched SandboxFilter.cpp and ran `clang++ --target=aarch64-linux-gnu --sysroot=<SFOS sysroot> -fsyntax-only`.
+- Observed: BASE: 4 errors `use of undeclared identifier 'MFD_HUGE_MASK'/'MFD_HUGE_SHIFT'` (lines 137, 138, 1175 x2). Patched: exit 0. Standalone SandboxFilter.cpp compiles even at BASE: the unified include order (sys/mman.h first) is required. Host headers (/usr/include/linux/memfd.h) have the macros, so desktop builds never fail.
+- Verdict: **reproduced on the real unified TU; fixed by patch**
+- Evidence: evidence/unified-tu-compile.log (earlier reduced repro: evidence/compile.log)
 
 ## Suggested reviewers
 
-jld, gcp (candidates; verify with find-reviewer)
+Primary `r?jld`; alternates `r?gcp`, `r?#sandbox-reviewers` (Herald adds `#sandbox-reviewers` as blocking anyway). Authors: Jed Davis, Tymur Boiko, serge-sans-paille.
+
+Bugzilla component per `./mach file-info bugzilla-component`: **Core::Security: Process Sandboxing**.
+
+## Verification 2026-12-12
+
+Verdict: **verified**.
+
+Correction: the earlier verification was a reduced repro; it is now confirmed on the real unified translation unit. The failure needs sysroot glibc `bits/mman-shared.h` (defines MFD_HUGETLB) with kernel headers lacking MFD_HUGE_*.
 
 ## Before filing checklist
 

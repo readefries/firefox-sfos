@@ -47,7 +47,7 @@ Compiles (cross). Behaviour with the pref off not verified on device.
 
 ## Reproduction of related bugs
 
-Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
 
 ### Bug 1902949
 - Steps: GeckoView or Windows tablet: long-tap an element listening for `contextmenu`, log `event.buttons`.
@@ -56,14 +56,22 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 - Evidence: bug 1902949
 
 ### Our own failure
-- Steps: On phone with `MOZ_LOG=apz.gesture:5`, check whether short taps become LongTap.
-- Observed: Phone unreachable.
-- Verdict: **unverified**
-- Evidence: TODO.md
+- Steps: Would long-press (tap.py hold >= 600 ms) a page with apz.longtap_contextmenu.enabled true vs false and watch for `contextmenu`.
+- Observed: Not run: tklock locked, no touch input. The pref exists in the dev libxul and sfos.js sets it to false; behaviour verified only by reading APZEventState::ProcessLongTap.
+- Verdict: **unverified (phone locked)**
+- Evidence: -
 
 ## Suggested reviewers
 
-botond, hiro (candidates; verify)
+Primary `r?hiro` (17 of last 40 commits to APZEventState.cpp); alternates `r?botond` (owner), `r?#apz-reviewers`.
+
+Bugzilla component per `./mach file-info bugzilla-component`: **Core::Panning and Zooming**.
+
+## Verification 2026-12-12
+
+Verdict: **not verified on device**.
+
+Unverified on device.
 
 ## Before filing checklist
 

@@ -58,7 +58,7 @@ No way to inject Wayland touch into a popup in CI. Manual plan: tap hamburger me
 
 ## Reproduction of related bugs
 
-Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+Verified 2026-12-12 against the live tree and, where stated, on the phone (`ssh sailfish.usb`, Sailfish 5.2, lipstick). Device build: dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off).
 
 ### Bug 1508608
 - Steps: Wayland touch session: open an add-on popup or context menu by touch, then touch outside.
@@ -73,14 +73,22 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 - Evidence: -
 
 ### Our own failure
-- Steps: On the phone: tap the app menu, tap an item, with `MOZ_LOG=nsWindow:5`.
-- Observed: Not run (phone unreachable).
-- Verdict: **unverified**
-- Evidence: TODO.md
+- Steps: Opened the app menu panel on the phone (PanelUI.show(), popup at 6,35 361x575 CSS, items located) and tried to tap 'New Tab' with tap.py via /dev/input/event5.
+- Observed: mce reported display off and tklock locked, so no touch events were delivered (0 wl_touch events in the Wayland log, tab count unchanged). Dev build also has the redirect ungated, so fix-off cannot be compared anyway. Redo with an unlocked screen.
+- Verdict: **unverified (phone locked)**
+- Evidence: tools/exp04-popup-touch.py (not saved as log: no events)
 
 ## Suggested reviewers
 
-stransky, botond (candidates; verify)
+Primary `r?stransky`; alternates `r?emilio`, `r?#gtk-reviewers` (Herald adds it). Original popup-touch work in bug 1508608 was by the GTK maintainers.
+
+Bugzilla component per `./mach file-info bugzilla-component`: **Core::Widget: Gtk**.
+
+## Verification 2026-12-12
+
+Verdict: **not verified on device**.
+
+Needs an unlocked phone; run tools/exp04-popup-touch.py appmenu under flock with FTLOG=Widget:5. Bug 1508608 steps (touch outside a popup) were not run for the same reason.
 
 ## Before filing checklist
 

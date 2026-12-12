@@ -25,11 +25,16 @@
     },
     {
       "bug": "ours",
-      "verdict": "reproduced (host cross toolchain, in this session)",
-      "steps": "`clang++ --target=aarch64-linux-gnu --sysroot=sysroot/target -DUNIFIED=1 -fsyntax-only evidence/guard-repro.cpp`; add `-DGUARD_FIXED=1` for the patched guard.",
-      "observed": "BASE guard: `use of undeclared identifier 'MFD_HUGE_MASK'` (x3); patched guard: compiles.",
-      "evidence": "evidence/compile.log"
+      "verdict": "reproduced on the real unified TU; fixed by patch",
+      "steps": "Generated Unified_cpp_sandbox_linux2.cpp with absolute paths for BASE vs patched SandboxFilter.cpp and ran `clang++ --target=aarch64-linux-gnu --sysroot=<SFOS sysroot> -fsyntax-only`.",
+      "observed": "BASE: 4 errors `use of undeclared identifier 'MFD_HUGE_MASK'/'MFD_HUGE_SHIFT'` (lines 137, 138, 1175 x2). Patched: exit 0. Standalone SandboxFilter.cpp compiles even at BASE: the unified include order (sys/mman.h first) is required. Host headers (/usr/include/linux/memfd.h) have the macros, so desktop builds never fail.",
+      "evidence": "evidence/unified-tu-compile.log (earlier reduced repro: evidence/compile.log)"
     }
   ],
-  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+  "tested_build": "dev copy ~/ffsfos on phone, libxul.so built 2026-12-12 09:39:28; older than the pref-gated live tree (has widget.wayland.constrain-popups-to-window and apz.longtap_contextmenu.enabled; the redirect-touch, keep-popups, emulate-fullscreen and dom.meta-viewport.ignore-in-internal-pages prefs are absent, i.e. those chunks run ungated and cannot be toggled off)",
+  "reviewers": "Primary `r?jld`; alternates `r?gcp`, `r?#sandbox-reviewers` (Herald adds `#sandbox-reviewers` as blocking anyway). Authors: Jed Davis, Tymur Boiko, serge-sans-paille.",
+  "verified": true,
+  "verified_date": "2026-12-12",
+  "component_checked": "./mach file-info bugzilla-component, 2026-12-12",
+  "verification_notes": "Correction: the earlier verification was a reduced repro; it is now confirmed on the real unified translation unit. The failure needs sysroot glibc `bits/mman-shared.h` (defines MFD_HUGETLB) with kernel headers lacking MFD_HUGE_*."
 }

@@ -1,0 +1,39 @@
+GLX_TEST: childgltest start
+GLX_TEST: get_pci_status start
+GLX_TEST: wayland_egltest start
+GLX_TEST: get_egl_status start
+GLX_TEST: get_egl_status eglGetDisplay()
+library "libselinux.so" not found
+GLX_TEST: get_egl_status eglInitialize()
+Could not open module param file '/sys/module/mali_kbase/parameters/large_page_conf'
+[106229.302261] (gfxtest-fix) [MEMPROF] Memory instrumentation via debugfs enabled
+GLX_TEST: get_egl_status eglInitialize() OK
+GLX_TEST: get_egl_gl_status start
+GLX_TEST: get_egl_gl_status finished
+GLX_TEST: get_egl_status finished with return: 1
+GLX_TEST: wayland_egltest finished
+WARNING
+libpci missing
+VENDOR
+ARM
+RENDERER
+Mali-G610 MC2
+VERSION
+OpenGL ES 3.2 v1.r54p1-11eac0.e1b37d9ccc2ee4eee2127c06e069e6c2.d540c74c01ba5bb8e238f645d62d5a47e561a346
+TFP
+TRUE
+TEST_TYPE
+EGL
+WARNING
+libpci missing
+VENDOR
+ARM
+RENDERER
+Mali-G610 MC2
+VERSION
+OpenGL ES 3.2 v1.r54p1-11eac0.e1b37d9ccc2ee4eee2127c06e069e6c2.d540c74c01ba5bb8e238f645d62d5a47e561a346
+TFP
+TRUE
+TEST_TYPE
+EGL
+GLX_TEST: childgltest finished
