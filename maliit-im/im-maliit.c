@@ -13,6 +13,8 @@
 #include <gtk/gtk.h>
 #include <gdk/gdk.h>
 #include <gdk/gdkkeysyms.h>
+#include <gdk/gdkwayland.h>
+#include <wayland-client.h>
 #include <gio/gio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -119,6 +121,7 @@ static struct {
   GdkRectangle area;
   gint64 last_attempt;
   GVariant *last_state; /* last widget state sent, to skip duplicates */
+  gint angle;           /* last orientation announced */
 } C;
 
 static FILE *log_file;
@@ -374,6 +377,60 @@ static void server_show(MaliitIMContext *self) {
   C.shown = TRUE;
 }
 
+/* lipstick rotates xdg windows itself and reports the rotation only through the wl_output
+   transform (0 portrait, 3 landscape, 2 inverted portrait, 1 inverted landscape). GDK keeps that
+   event to itself, so bind a private wl_output on its own event queue and poll it. */
+static struct {
+  struct wl_event_queue *queue;
+  struct wl_output *output;
+  gint transform;
+  gboolean tried;
+  guint poll_id;
+} W;
+
+static void wl_out_geometry(void *d, struct wl_output *o, int32_t x, int32_t y, int32_t pw, int32_t ph,
+                            int32_t sp, const char *make, const char *model, int32_t transform) {
+  W.transform = transform;
+}
+static void wl_out_mode(void *d, struct wl_output *o, uint32_t f, int32_t w, int32_t h, int32_t r) {}
+static void wl_out_done(void *d, struct wl_output *o) {}
+static void wl_out_scale(void *d, struct wl_output *o, int32_t f) {}
+static const struct wl_output_listener out_listener = {wl_out_geometry, wl_out_mode, wl_out_done,
+                                                       wl_out_scale, NULL, NULL};
+
+static void reg_global(void *d, struct wl_registry *reg, uint32_t name, const char *iface, uint32_t ver) {
+  if (!W.output && !strcmp(iface, "wl_output")) {
+    W.output = wl_registry_bind(reg, name, &wl_output_interface, ver < 2 ? ver : 2);
+    wl_proxy_set_queue((struct wl_proxy *)W.output, W.queue);
+    wl_output_add_listener(W.output, &out_listener, NULL);
+  }
+}
+static void reg_remove(void *d, struct wl_registry *reg, uint32_t name) {}
+static const struct wl_registry_listener reg_listener = {reg_global, reg_remove};
+
+static void wl_output_setup(GdkDisplay *display) {
+  if (W.tried) return;
+  W.tried = TRUE;
+  if (!GDK_IS_WAYLAND_DISPLAY(display)) return;
+  struct wl_display *wd = gdk_wayland_display_get_wl_display(display);
+  W.queue = wl_display_create_queue(wd);
+  struct wl_display *wrap = wl_proxy_create_wrapper(wd);
+  wl_proxy_set_queue((struct wl_proxy *)wrap, W.queue);
+  struct wl_registry *reg = wl_display_get_registry(wrap);
+  wl_registry_add_listener(reg, &reg_listener, NULL);
+  wl_display_roundtrip_queue(wd, W.queue);
+  wl_display_roundtrip_queue(wd, W.queue);
+  wl_proxy_wrapper_destroy(wrap);
+  dbg("wl_output %p transform %d", (void *)W.output, W.transform);
+}
+
+static gint wl_output_angle(GdkDisplay *display) {
+  wl_output_setup(display);
+  if (!W.queue) return -1;
+  wl_display_dispatch_queue_pending(gdk_wayland_display_get_wl_display(display), W.queue);
+  return ((4 - W.transform) % 4) * 90;
+}
+
 /* maliit-server keeps the orientation announced by the last client; without this the keyboard
    comes up in whatever orientation another app left it in. Angles follow Qt: 0 = portrait. */
 static void send_orientation(MaliitIMContext *self) {
@@ -383,10 +440,28 @@ static void send_orientation(MaliitIMContext *self) {
     angle = atoi(env);
   } else if (self->client_window) {
     GdkWindow *top = gdk_window_get_effective_toplevel(self->client_window);
-    if (gdk_window_get_width(top) > gdk_window_get_height(top)) angle = 90;
+    gint a = wl_output_angle(gdk_window_get_display(top));
+    gboolean wide = gdk_window_get_width(top) > gdk_window_get_height(top);
+    if (a >= 0 && (a % 180 == 90) == wide) angle = a;
+    else if (wide) angle = 90;
   }
+  C.angle = angle;
   server_call("appOrientationAboutToChange", g_variant_new("(i)", angle), NULL);
   server_call("appOrientationChanged", g_variant_new("(i)", angle), NULL);
+}
+
+/* The rotation arrives as a configure of the toplevel, so follow it while we are the active client. */
+static gboolean orientation_poll(gpointer data) {
+  if (!C.active || !C.focus || !C.focus->client_window || g_getenv("MALIIT_IM_ORIENTATION")) {
+    W.poll_id = 0;
+    return G_SOURCE_REMOVE;
+  }
+  GdkWindow *top = gdk_window_get_effective_toplevel(C.focus->client_window);
+  gint a = wl_output_angle(gdk_window_get_display(top));
+  gboolean wide = gdk_window_get_width(top) > gdk_window_get_height(top);
+  if (a >= 0 && (a % 180 == 90) == wide && a != C.angle) send_orientation(C.focus);
+  else if (a < 0 && wide != (C.angle == 90)) send_orientation(C.focus);
+  return G_SOURCE_CONTINUE;
 }
 
 static void activate_focus(void) {
@@ -397,6 +472,7 @@ static void activate_focus(void) {
     C.active = TRUE;
   }
   send_orientation(C.focus);
+  if (!W.poll_id) W.poll_id = g_timeout_add(300, orientation_poll, NULL);
   send_state(C.focus, TRUE, TRUE);
   server_show(C.focus);
   schedule_push(C.focus);

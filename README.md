@@ -81,6 +81,19 @@ Native workarounds are off upstream and enabled in `rpm/sfos.js`:
 | `browser.window.phone-layout.cover` | App cover: a card in the home screen switcher with the tab count, tab favicons and a new tab button (needs the phone layout). See `notes/app-cover.md`. |
 | `dom.meta-viewport.ignore-in-internal-pages` | Chrome, about: and moz-extension: documents lay out at the window width. |
 
+### Rotation
+
+Firefox needs no code to rotate: lipstick itself rotates xdg-shell windows and sends a
+swapped-size configure, but only when the hidden setting is on (off by default, no UI):
+
+    dconf write /desktop/lipstick-jolla-home/xdg_window_rotation true
+
+The phone layout (toolbox at the bottom) works at landscape sizes. The Maliit IM module follows the
+rotation (wl_output transform, polled every 300 ms while the keyboard is active) and announces
+0/90/270 to maliit-server. To force an orientation from ssh without the sensor:
+`dconf write /lipstick/orientationLock "'landscape'"` (also `landscape-inverted`, `portrait`;
+restore with `'dynamic'`). Inverted portrait is ignored by lipstick on phones. See `notes/rotation.md`.
+
 ## Build
 
 You need a Linux machine with `podman` (optionally via distrobox), a Firefox checkout next to this

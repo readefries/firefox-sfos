@@ -12,8 +12,8 @@ unset PKG_CONFIG_PATH
 mkdir -p out
 FLAGS="--target=aarch64-linux-gnu --sysroot=$SYSROOT --gcc-install-dir=$GCCDIR -fuse-ld=lld"
 $CLANG $FLAGS -shared -fPIC -O2 -Wall -Wextra -Wno-unused-parameter -Wno-deprecated-declarations \
-  $(pkg-config --cflags gtk+-3.0 gio-unix-2.0) im-maliit.c -o out/im-maliit.so \
-  $(pkg-config --libs gtk+-3.0 gio-2.0) -Wl,-z,defs -Wl,--as-needed
+  $(pkg-config --cflags gtk+-3.0 gio-unix-2.0 wayland-client) im-maliit.c -o out/im-maliit.so \
+  $(pkg-config --libs gtk+-3.0 gio-2.0 wayland-client) -Wl,-z,defs -Wl,--as-needed
 for t in test-entry.c; do
   [ -f "$t" ] && $CLANG $FLAGS -O2 -Wall -Wno-deprecated-declarations $(pkg-config --cflags gtk+-3.0) "$t" \
     -o out/${t%.c} $(pkg-config --libs gtk+-3.0) -Wl,-rpath-link,$SYSROOT/usr/lib64 || true
