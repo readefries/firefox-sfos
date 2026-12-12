@@ -8,18 +8,55 @@ on:
       publish:
         type: boolean
         default: false
+      force:
+        description: Build even if upstream main and this repo are unchanged since the last published nightly
+        type: boolean
+        default: false
+      fresh_caches:
+        description: Delete every Actions cache (toolchains, ccache, sccache) first and rebuild from scratch (use after a poisoned cache)
+        type: boolean
+        default: false
   workflow_run:
     workflows: [rebase-check]
     types: [completed]
 # Actions are pinned to commit SHAs (tags can move); the comment names the release.
 jobs:
-  rpm:
+  check:
+    # Skips the heavy build when a publishing run would produce what the last nightly already contains.
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.key.outputs.skip }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: key
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || inputs.fresh_caches }}
+          PUBLISHING: ${{ inputs.publish || github.event.workflow_run.event == 'schedule' }}
+        run: |
+          skip=false
+          if [ "$FORCE" != true ] && [ "$PUBLISHING" = true ]; then
+            sha=$(git ls-remote "${FIREFOX_URL:-https://github.com/mozilla-firefox/firefox.git}" "refs/heads/${FIREFOX_REF:-main}" | cut -f1)
+            key=$(./build-key.sh "$sha")
+            last=$(gh release list --limit 100 --json tagName --jq '.[].tagName | select(startswith("nightly-"))' | sort -r | head -1)
+            if [ -n "$last" ] && gh release view "$last" --json body --jq .body | grep -qxF "build-key: $key"; then
+              skip=true
+              echo "::notice::Skipping: $last already has $key (run with force to build anyway)"
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+  rpm:
+    needs: check
+    if: needs.check.outputs.skip != 'true'
     runs-on: ${{ vars.SFOS_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 600
     permissions:
       contents: write
       packages: write
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
@@ -40,11 +77,17 @@ jobs:
             ./ci-sysroot.sh
             docker commit sfos-fx "$image" && docker push "$image" || echo "::warning::could not publish $image"
           fi
+      - name: Delete all Actions caches (fresh_caches)
+        if: inputs.fresh_caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete --all --succeed-on-no-caches
       - name: Week number for toolchain cache keys
         id: week
         run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
       - name: Restore toolchains
         id: toolchains
+        if: ${{ !inputs.fresh_caches }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -56,11 +99,14 @@ jobs:
           key: toolchains-${{ steps.week.outputs.week }}
           restore-keys: toolchains-
       - name: Restore ccache
+        if: ${{ !inputs.fresh_caches }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.ccache
           key: ccache-${{ github.run_id }}
           restore-keys: ccache-
+      - name: Set up sccache (Rust, GitHub Actions cache backend)
+        uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: Bootstrap the Firefox toolchain
         run: cd ../firefox && ./mach --no-interactive bootstrap --application-choice=browser
       - name: Install the aarch64 Rust standard library
@@ -85,10 +131,15 @@ jobs:
             ~/.cargo/git
           key: toolchains-${{ steps.week.outputs.week }}
       - name: Build Firefox
+        id: build
         env:
           SFOS_CCACHE: 1
-          CCACHE_MAXSIZE: 4G
+          SFOS_SCCACHE: ${{ env.SCCACHE_PATH }}
+          SCCACHE_GHA_ENABLED: "true"
+          # The repo cache quota is 10G shared by toolchains, ccache and the sccache entries.
+          CCACHE_MAXSIZE: 5G
           CCACHE_COMPRESS: 1
+          CCACHE_COMPRESSLEVEL: 3
           CCACHE_BASEDIR: ${{ github.workspace }}/..
         run: |
           export CCACHE_DIR="$HOME/.ccache"
@@ -96,12 +147,22 @@ jobs:
           ccache -z
           cd ../firefox && SFOS_JOBS=$(nproc) MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
           ccache -s
+          "$SCCACHE_PATH" --show-stats
       - name: Save ccache
-        if: always()
+        id: save-ccache
+        # Only scheduled/dispatched runs on the default branch refresh it (even after a failed build, to keep the progress).
+        if: always() && steps.build.outcome != 'skipped' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.ccache
           key: ccache-${{ github.run_id }}
+      - name: Drop superseded ccache entries
+        if: always() && steps.save-ccache.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --key ccache- --sort created_at --order desc --limit 100 --json id --jq '.[1:][].id' \
+            | xargs -r -n1 gh cache delete || true
       - run: ./deploy.sh --no-device && PE=docker ./build-rpm.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: firefox-sfos-rpm, path: out/*.rpm}

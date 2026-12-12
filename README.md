@@ -161,6 +161,12 @@ It prints a PASS/FAIL table and exits non-zero on any failure. Run `./deploy.sh`
   `./export-patches.sh ../firefox-rebase`. `./apply-patches.sh [--all]` applies the series locally (`--all` carries on and reverts failed patches: throwaway checkouts only).
 - `nightly-build` runs after a green `rebase-check`, always builds latest upstream `main` with the patches applied (it fails on conflicts) and builds the RPM inside the `coderus/sailfishos-platform-sdk` container (the prepared SDK image is cached in ghcr.io as `sfos-fx:<hash>`; toolchains and ccache use the Actions cache) and publishes it as a `nightly-YYYYMMDD` prerelease. The last 7 nightlies are kept. A full Firefox build is heavy; set the repository variable
   `SFOS_RUNNER` to a larger runner label if `ubuntu-latest` is too small.
+  Caching: the Actions cache (10G per repo) holds the weekly toolchains, one ccache (`CCACHE_MAXSIZE` 5G, zstd; refreshed only on
+  default-branch runs, older ccache entries are deleted after each save) and sccache entries for Rust (`SFOS_SCCACHE` in `mozconfig-sfos`, GitHub Actions backend).
+  A publishing run (the scheduled one, or a dispatch with `publish`) is skipped when the newest `nightly-*` release already has the
+  same `build-key` (upstream `main` sha plus a hash of the patches, `rpm/`, `mozconfig-sfos` and scripts, see `build-key.sh`).
+  Manual runs (Actions > nightly-build > Run workflow) take two inputs: `force` builds regardless of that check, and
+  `fresh_caches` first deletes all Actions caches (toolchains, ccache, sccache) and rebuilds from scratch, e.g. after a poisoned cache.
 
 ## License
 

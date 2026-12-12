@@ -26,8 +26,6 @@ install -m 755 openurl %{buildroot}%{_bindir}/%{name}-openurl
 install -m 2755 raise %{buildroot}%{_libexecdir}/%{name}-raise
 install -m 644 nl.readefries.FirefoxSfos.service %{buildroot}%{_datadir}/dbus-1/services/
 install -m 755 firefox-sfos-set-default %{buildroot}%{_bindir}/%{name}-set-default
-%attr(2755,root,privileged) %{_libexecdir}/%{name}-raise
-%{_datadir}/dbus-1/services/nl.readefries.FirefoxSfos.service
 install -m 644 FirefoxSfos.permission %{buildroot}%{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
 install -m 644 %{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -m 644 %{name}.png %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/%{name}.png
@@ -44,6 +42,8 @@ update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
 %{_bindir}/%{name}
 %{_bindir}/%{name}-openurl
 %{_bindir}/%{name}-set-default
+%attr(2755,root,privileged) %{_libexecdir}/%{name}-raise
+%{_datadir}/dbus-1/services/nl.readefries.FirefoxSfos.service
 %{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/128x128/apps/%{name}.png

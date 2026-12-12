@@ -17,6 +17,10 @@ unset PKG_CONFIG_PATH
 if [ -n "$SFOS_CCACHE" ]; then
   ac_add_options --with-ccache
 fi
+# SFOS_SCCACHE: path of an sccache binary, used for rustc only (C/C++ stays on ccache)
+if [ -n "$SFOS_SCCACHE" ]; then
+  export RUSTC_WRAPPER=$SFOS_SCCACHE
+fi
 ac_add_options --enable-application=browser
 ac_add_options --target=aarch64-unknown-linux-gnu
 ac_add_options --with-toolchain-prefix=

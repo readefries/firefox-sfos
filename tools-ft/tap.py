@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Runs on the phone: inject a touch tap into hyn_ts (/dev/input/event5).
-# usage: tap.py X Y [hold_ms]   (X,Y in physical screen pixels, 1032x2272)
+# usage: tap.py X Y [hold_ms [X2 Y2]]   (X,Y in physical screen pixels, 1032x2272); X2 Y2: drag there after the hold
 import fcntl, os, struct, sys, time
 
 DEV = "/dev/input/event5"
@@ -35,6 +35,13 @@ ev(fd, EV_ABS, ABS_MT_POSITION_Y, ry)
 ev(fd, EV_KEY, BTN_TOUCH, 1)
 ev(fd, EV_SYN, 0, 0)
 time.sleep(hold / 1000)
+if len(sys.argv) > 5:
+    x2, y2 = int(sys.argv[4]), int(sys.argv[5])
+    for i in range(1, 16):
+        ev(fd, EV_ABS, ABS_MT_POSITION_X, int((x + (x2 - x) * i / 15) * ax[2] / 1032))
+        ev(fd, EV_ABS, ABS_MT_POSITION_Y, int((y + (y2 - y) * i / 15) * ay[2] / 2272))
+        ev(fd, EV_SYN, 0, 0)
+        time.sleep(0.02)
 ev(fd, EV_ABS, ABS_MT_TRACKING_ID, -1)
 ev(fd, EV_KEY, BTN_TOUCH, 0)
 ev(fd, EV_SYN, 0, 0)

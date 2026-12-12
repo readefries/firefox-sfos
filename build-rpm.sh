@@ -14,6 +14,7 @@ RPMFILE=firefox-sfos-$FXVER-1.sfos$SFOSREV.g$FXREV.aarch64.rpm
   echo "upstream-commit: $FXFULL"
   echo "sfos-repo-commit: $(git rev-parse HEAD)$(git diff --quiet HEAD -- . || echo -dirty)"
   echo "patches-sha256: $PATCHSUM"
+  echo "build-key: $(./build-key.sh "$FXFULL")"
 } > stage/firefox/UPSTREAM
 rm -rf rpmwork && mkdir rpmwork
 tar -C stage -cf rpmwork/payload.tar firefox
