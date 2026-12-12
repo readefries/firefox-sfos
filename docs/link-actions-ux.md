@@ -269,3 +269,19 @@ Phase 2 (feedback and robustness; touches C++ or adds a content actor):
 * Whether `contextmenu` on a menupopup anchored to `#navigator-toolbox` stays inside the 361 CSS px window (`widget.wayland.constrain-popups-to-window` is on).
 * Sandbox permission for ngfd (haptics) and the Sailfish share D-Bus API.
 * GNOME Web touch behaviour (unverified in the research).
+
+## 7. Implementation status (Phase 1 + recognizer)
+
+Implemented in patch 0006, all gated by `browser.window.phone-layout`:
+
+- `#contentAreaContextMenu` is opened by `PhoneLayout.openContextMenu` as a bottom sheet anchored to `#navigator-toolbox`;
+  `PhoneLayout.decorateContextMenu` fills the URL header, toggles the new items (Open in Background Tab, Copy Link Text, Select
+  Text) and cancels the menu for `javascript:` links. Rows are 48 CSS px, window-related items are hidden in `phone-layout.css`.
+- **Slop measured on the phone:** with APZ's own long-tap (`apz.longtap_contextmenu.enabled`) any finger movement, even 2 device px
+  (~0.7 CSS px), cancels the long-press, which a real finger cannot avoid. So the Phase 2 recognizer was needed: `ContextMenuChild`
+  starts a 500 ms timer (`ui.click_hold_context_menus.delay`) on a trusted single `touchstart` on a link/image, cancels on
+  movement beyond 10 CSS px (`browser.phone-layout.longpress-slop`), multi-touch, `touchend` or `touchcancel`, then dispatches a
+  `contextmenu` event and `preventDefault`s the `touchend` so the page gets no click. On-device: jitter up to 30 device px
+  (~10.5 CSS px) opens the sheet, 60 px does not. APZ's own long-tap still handles text and editable fields, and is dropped when
+  the recognizer already fired.
+- Not done: Share item (no share service), link outline feedback, a menu for plain page text without jitter tolerance.

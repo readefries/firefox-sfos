@@ -121,6 +121,49 @@ def check_panel(m, name, open_js, panel_js, results, phone=True):
     results.append((name + " width ~ window", 0.9 <= ratio <= 1.01, "%.2f of window width" % ratio))
 
 
+# Headless Marionette cannot synthesize a trusted long-press: the sheet is opened
+# through PhoneLayout directly, the real gesture is covered on the device.
+CONTEXT_STYLE = GEOM + """return (async () => {
+  const menu = document.getElementById("contentAreaContextMenu");
+  const phone = Services.prefs.getBoolPref("browser.window.phone-layout", false);
+  const {PhoneLayout} = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs");
+  menu.addEventListener("popupshowing", e => { for (let el of menu.querySelectorAll("menuitem,menuseparator,menu")) el.hidden = false; }, {once: true, capture: false});
+  PhoneLayout.openContextMenu(menu, new PointerEvent("contextmenu", {screenX: 20, screenY: 20}));
+  for (let i = 0; i < 40 && menu.state != "open"; i++) await sleep(250);
+  await sleep(500);
+  let cs = id => getComputedStyle(document.getElementById(id));
+  let out = {state: menu.state, openlink: cs("context-openlink").display, private: cs("context-openlinkprivate").display};
+  if (menu.state == "open") {
+    out.rowHeight = document.getElementById("context-copylink").getBoundingClientRect().height;
+    out.menu = rect(menu); out.win = rect(document.documentElement);
+    out.toolbox = rect(document.getElementById("navigator-toolbox"));
+    menu.hidePopup();
+    for (let i = 0; i < 20 && menu.state != "closed"; i++) await sleep(250);
+  }
+  return out;
+})()"""
+
+
+def context_checks(m, results, phone):
+    pre = "" if phone else "desktop: "
+    try:
+        g = m.js(CONTEXT_STYLE)
+    except Exception as e:
+        results.append((pre + "context menu opens", False, str(e)[:100]))
+        return
+    results.append((pre + "context menu opens", g["state"] == "open", g["state"]))
+    if g["state"] != "open":
+        return
+    results.append((pre + "context menu window items", (g["openlink"] == "none" and g["private"] == "none") == phone,
+                    "new window display=%s, private=%s" % (g["openlink"], g["private"])))
+    if phone:
+        mm, w, t = g["menu"], g["win"], g["toolbox"]
+        results.append(("context sheet above toolbox", mm["b"] <= t["t"] + 2, "sheet bottom %d, toolbox top %d" % (mm["b"], t["t"])))
+        results.append(("context sheet inside window", mm["l"] >= w["l"] - 2 and mm["r"] <= w["r"] + 2 and mm["t"] >= w["t"] - 2,
+                        "sheet x %d..%d, window x %d..%d" % (mm["l"], mm["r"], w["l"], w["r"])))
+        results.append(("context sheet rows are 48px", abs(g["rowHeight"] - 48) < 1, "row %.1f" % g["rowHeight"]))
+
+
 def phone_checks(m, results):
     window_checks(m, results)
     m.js("for (let w of [...Services.wm.getEnumerator('navigator:browser')]) if (w != window) w.close(); return 1;")
@@ -147,6 +190,7 @@ def phone_checks(m, results):
     ]
     for name, open_js, panel_js in panels:
         check_panel(m, name, open_js, panel_js, results)
+    context_checks(m, results, True)
 
 
 WINDOWS = """let n = 0, t = 0;
@@ -259,6 +303,7 @@ def desktop_checks(m, results):
     results.append(("desktop: extensions button visible", lay["ext"], ""))
     results.append(("desktop: sidebar button visible", lay["sidebar"], ""))
     results.append(("desktop: all-tabs button visible", lay["alltabs"], ""))
+    context_checks(m, results, False)
     check_panel(m, "desktop appMenu", "PanelUI.show()", "document.getElementById('appMenu-popup')", results, phone=False)
 
 

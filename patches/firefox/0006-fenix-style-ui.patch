@@ -1,3 +1,183 @@
+diff --git a/browser/actors/ContextMenuChild.sys.mjs b/browser/actors/ContextMenuChild.sys.mjs
+index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..d674fe0ecd5cb4de9a60d4bc77e10afa361742a1 100644
+--- a/browser/actors/ContextMenuChild.sys.mjs
++++ b/browser/actors/ContextMenuChild.sys.mjs
+@@ -160,6 +160,17 @@ export class ContextMenuChild extends JSWindowActorChild {
+         });
+       }
+ 
++      case "ContextMenu:SelectTarget": {
++        let target = lazy.ContentDOMReference.resolve(
++          message.data.targetIdentifier
++        );
++        let node = target?.closest?.("a[href]") ?? target;
++        if (node) {
++          this.contentWindow.getSelection().selectAllChildren(node);
++        }
++        break;
++      }
++
+       case "ContextMenu:ToggleRevealPassword": {
+         let target = lazy.ContentDOMReference.resolve(
+           message.data.targetIdentifier
+@@ -555,7 +566,122 @@ export class ContextMenuChild extends JSWindowActorChild {
+     return false;
+   }
+ 
++  // Phone layout long-press recognizer. APZ cancels its long-tap on any
++  // finger movement, which a real finger always has, so we run our own with a
++  // slop radius.
++  handleTouchEvent(aEvent) {
++    if (
++      !Services.prefs.getBoolPref("browser.window.phone-layout", false) ||
++      !aEvent.isTrusted
++    ) {
++      return;
++    }
++    switch (aEvent.type) {
++      case "touchstart": {
++        this.cancelLongPress();
++        this.longPressFired = false;
++        if (aEvent.touches.length != 1) {
++          return;
++        }
++        let target = aEvent.composedTarget;
++        let el = target.nodeType == target.ELEMENT_NODE ? target : null;
++        if (!el?.closest("a[href], area[href], img, canvas")) {
++          return;
++        }
++        let touch = aEvent.touches[0];
++        this.longPress = {
++          el,
++          x: touch.clientX,
++          y: touch.clientY,
++          screenX: touch.screenX,
++          screenY: touch.screenY,
++          timer: this.contentWindow.setTimeout(
++            () => this.fireLongPress(),
++            Services.prefs.getIntPref("ui.click_hold_context_menus.delay", 500)
++          ),
++        };
++        break;
++      }
++      case "touchmove": {
++        let lp = this.longPress;
++        if (!lp) {
++          return;
++        }
++        let touch = aEvent.touches[0];
++        if (
++          Math.hypot(touch.clientX - lp.x, touch.clientY - lp.y) >
++          Services.prefs.getIntPref("browser.phone-layout.longpress-slop", 10)
++        ) {
++          this.cancelLongPress();
++        }
++        break;
++      }
++      case "touchend":
++        if (this.longPressFired && aEvent.cancelable) {
++          aEvent.preventDefault();
++        }
++        this.longPressFired = false;
++        this.cancelLongPress();
++        break;
++      case "touchcancel":
++        this.cancelLongPress();
++        break;
++    }
++  }
++
++  cancelLongPress() {
++    if (this.longPress) {
++      this.contentWindow.clearTimeout(this.longPress.timer);
++      this.longPress = null;
++    }
++  }
++
++  fireLongPress() {
++    let lp = this.longPress;
++    this.longPress = null;
++    if (!lp?.el.isConnected) {
++      return;
++    }
++    this.longPressFired = true;
++    this.longPressFiredAt = Date.now();
++    let win = lp.el.documentGlobal;
++    this.synthesizingLongPress = true;
++    try {
++      lp.el.dispatchEvent(
++        new win.MouseEvent("contextmenu", {
++          bubbles: true,
++          cancelable: true,
++          composed: true,
++          button: 2,
++          buttons: 0,
++          clientX: lp.x,
++          clientY: lp.y,
++          screenX: lp.screenX,
++          screenY: lp.screenY,
++        })
++      );
++    } finally {
++      this.synthesizingLongPress = false;
++    }
++  }
++
+   async handleEvent(aEvent) {
++    if (aEvent.type.startsWith("touch")) {
++      this.handleTouchEvent(aEvent);
++      return;
++    }
++    let synthesized = this.synthesizingLongPress;
++    if (
++      !synthesized &&
++      (this.longPress || Date.now() - (this.longPressFiredAt ?? -1e9) < 1500)
++    ) {
++      // Our recognizer owns the gesture; drop APZ's own long-tap.
++      let ours = this.longPressFired;
++      this.cancelLongPress();
++      if (ours) {
++        return;
++      }
++    }
+     contextMenus.set(this.browsingContext, this);
+ 
+     let defaultPrevented = aEvent.defaultPrevented;
+diff --git a/browser/actors/ContextMenuParent.sys.mjs b/browser/actors/ContextMenuParent.sys.mjs
+index ff691225cb243e3e026fc8ec60478d182df4134d..6baa30a58ebea290304fc4a8d85d72f39d9006a5 100644
+--- a/browser/actors/ContextMenuParent.sys.mjs
++++ b/browser/actors/ContextMenuParent.sys.mjs
+@@ -9,6 +9,8 @@ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
+   FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+   WebNavigationFrames: "resource://gre/modules/WebNavigationFrames.sys.mjs",
+ });
+ 
+@@ -61,6 +63,10 @@ export class ContextMenuParent extends JSWindowActorParent {
+     });
+   }
+ 
++  selectTarget(targetIdentifier) {
++    this.sendAsyncMessage("ContextMenu:SelectTarget", { targetIdentifier });
++  }
++
+   toggleRevealPassword(targetIdentifier) {
+     this.sendAsyncMessage("ContextMenu:ToggleRevealPassword", {
+       targetIdentifier,
+@@ -248,6 +254,10 @@ export class ContextMenuParent extends JSWindowActorParent {
+         }
+       })(),
+     });
++    if (lazy.PhoneLayout.isActive()) {
++      lazy.PhoneLayout.openContextMenu(popup, newEvent);
++      return;
++    }
+     popup.openPopupAtScreen(newEvent.screenX, newEvent.screenY, true, newEvent);
+   }
+ }
 diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
 index d3dbc3a90ee828e09e11f45f0ffe6113b3284f08..467def2818c1c9b9f60a2e6b25ce68d2900d414b 100644
 --- a/browser/base/content/appmenu-viewcache.inc.xhtml
@@ -12,6 +192,90 @@ index d3dbc3a90ee828e09e11f45f0ffe6113b3284f08..467def2818c1c9b9f60a2e6b25ce68d2
        <vbox id="appMenu-addon-banners"/>
        <toolbarbutton id="appMenu-update-banner" class="panel-banner-item subviewbutton"
                       wrap="true"
+diff --git a/browser/base/content/browser-context.inc.xhtml b/browser/base/content/browser-context.inc.xhtml
+index bd7ff0c5000caf57d4b80dacc4d6aef99ef0ba26..d54ab91f8a72a9484b97f32b79d0f97235587a60 100644
+--- a/browser/base/content/browser-context.inc.xhtml
++++ b/browser/base/content/browser-context.inc.xhtml
+@@ -76,6 +76,10 @@
+       <menuitem id="context-look-up"/>
+       <menuseparator id="context-sep-look-up"/>
+ #endif
++      <vbox id="context-phone-header" hidden="true">
++        <label id="context-phone-header-host"/>
++        <label id="context-phone-header-url"/>
++      </vbox>
+       <menuitem id="context-openlinkincurrent"
+                 class="context-menu-open-link"
+                 data-l10n-id="main-context-menu-open-link-2"
+@@ -92,6 +96,13 @@
+                 data-usercontextid="0"
+                 />
+ 
++      <menuitem id="context-openlinkinbackgroundtab"
++                class="context-menu-open-link"
++                data-l10n-id="main-context-menu-open-link-background-tab"
++                data-usercontextid="0"
++                hidden="true"
++                />
++
+       <menu id="context-openlinkinusercontext-menu"
+             class="context-menu-open-link"
+             data-l10n-id="main-context-menu-open-link-container-tab-2"
+@@ -145,6 +156,14 @@
+       <menuitem id="context-bookmarklink"
+                 data-l10n-id="main-context-menu-bookmark-link-3"
+                 />
++      <menuitem id="context-copylinktext"
++                data-l10n-id="main-context-menu-copy-link-text"
++                hidden="true"
++                />
++      <menuitem id="context-selecttext"
++                data-l10n-id="main-context-menu-select-text"
++                hidden="true"
++                />
+       <menu id="context-sendlinktodevice"
+             class="sync-ui-item"
+             data-l10n-id="main-context-menu-link-send-to-your-devices"
+diff --git a/browser/base/content/browser-context.js b/browser/base/content/browser-context.js
+index 0f33b500f848a06ea61449bcd52e296f8bc7424c..c2ff011f3f45c557d3ce4fe1bfae91215557163f 100644
+--- a/browser/base/content/browser-context.js
++++ b/browser/base/content/browser-context.js
+@@ -9,6 +9,9 @@ document.addEventListener(
+       document.documentElement.id === "webextpanels-window";
+ 
+     const contextMenuPopup = document.getElementById("contentAreaContextMenu");
++    const { PhoneLayout } = ChromeUtils.importESModule(
++      "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs"
++    );
+ 
+     // eslint-disable-next-line complexity
+     contextMenuPopup.addEventListener("command", event => {
+@@ -41,8 +44,13 @@ document.addEventListener(
+           break;
+         case "context-openlinkincontainertab":
+         case "context-openlinkintab":
++        case "context-openlinkinbackgroundtab":
+           gContextMenu.openLinkInTab(event);
+           break;
++        case "context-copylinktext":
++        case "context-selecttext":
++          PhoneLayout.contextMenuCommand(event.target.id, gContextMenu);
++          break;
+         case "context-openlink":
+           gContextMenu.openLink();
+           break;
+@@ -301,7 +309,10 @@ document.addEventListener(
+         case "contentAreaContextMenu": {
+           // eslint-disable-next-line no-global-assign
+           gContextMenu = new nsContextMenu(contextMenuPopup, event.shiftKey);
+-          if (!gContextMenu.shouldDisplay) {
++          if (
++            !gContextMenu.shouldDisplay ||
++            PhoneLayout.decorateContextMenu(contextMenuPopup, gContextMenu)
++          ) {
+             event.preventDefault();
+             return;
+           }
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
 index 0463fafb8e9ee9db493c0acef9055de043a3b115..1de8dc4d831cb104f77c9d59a8b530c5d4bf19c0 100644
 --- a/browser/base/content/browser-init.js
@@ -37,6 +301,21 @@ index 0463fafb8e9ee9db493c0acef9055de043a3b115..1de8dc4d831cb104f77c9d59a8b530c5
      BrowserUtils.callModulesFromCategory(
        { categoryName: "browser-window-unload-begin", jsGlobal: globalThis },
        window
+diff --git a/browser/base/content/nsContextMenu.sys.mjs b/browser/base/content/nsContextMenu.sys.mjs
+index 9a8aaad235bed4f240cf4a1709d69b80829324b8..d1b083f91da6ffa1ae1a51822125128f740c8bf3 100644
+--- a/browser/base/content/nsContextMenu.sys.mjs
++++ b/browser/base/content/nsContextMenu.sys.mjs
+@@ -1671,6 +1671,10 @@ export class nsContextMenu {
+       eventDetail: { containerSource: "content_context_menu" },
+       ...this._getGlobalHistoryOptions(),
+     };
++    let inBackground = event.target.getAttribute("data-inbackground");
++    if (inBackground) {
++      params.inBackground = inBackground == "true";
++    }
+ 
+     this.window.openLinkIn(
+       this.linkURL,
 diff --git a/browser/components/BrowserContentHandler.sys.mjs b/browser/components/BrowserContentHandler.sys.mjs
 index a6c0f4f351dc39a1dd69664c7ebeeb0630dcac4c..ebfbd15cc3e790eb12383a351f700cd22df8e168 100644
 --- a/browser/components/BrowserContentHandler.sys.mjs
@@ -74,6 +353,21 @@ index a6c0f4f351dc39a1dd69664c7ebeeb0630dcac4c..ebfbd15cc3e790eb12383a351f700cd2
    let args;
    if (!urlOrUrlList) {
      // Just pass in the defaultArgs directly. We'll use system principal on the other end.
+diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
+index e802b78a75fb091f371e2696390760573f2dbef1..0d6770ab4c2a6aa9e6123c807f6636e8f0d80ac7 100644
+--- a/browser/components/DesktopActorRegistry.sys.mjs
++++ b/browser/components/DesktopActorRegistry.sys.mjs
+@@ -510,6 +510,10 @@ let JSWINDOWACTORS = {
+       esModuleURI: "resource:///actors/ContextMenuChild.sys.mjs",
+       events: {
+         contextmenu: { mozSystemGroup: true },
++        touchstart: { mozSystemGroup: true, passive: true },
++        touchmove: { mozSystemGroup: true, passive: true },
++        touchend: { mozSystemGroup: true, passive: false },
++        touchcancel: { mozSystemGroup: true, passive: true },
+       },
+     },
+ 
 diff --git a/browser/components/aboutlogins/content/aboutLogins-phone.css b/browser/components/aboutlogins/content/aboutLogins-phone.css
 new file mode 100644
 index 0000000000000000000000000000000000000000..41881980fa619ea62f580b56b9633c7894aef501
@@ -106,7 +400,7 @@ index 0000000000000000000000000000000000000000..41881980fa619ea62f580b56b9633c78
 +  }
 +}
 diff --git a/browser/components/aboutlogins/content/aboutLogins.html b/browser/components/aboutlogins/content/aboutLogins.html
-index c4fc902197c36552e53b6c9a629f2152a773351a..3b0f8f50f72765f3aec901d297dd7baaf4ee4ddd 100644
+index 9bbf5e69b17139d5063977334a869db090af3de1..3264c578ac78c847ddaf1ff848bd83bf183817b4 100644
 --- a/browser/components/aboutlogins/content/aboutLogins.html
 +++ b/browser/components/aboutlogins/content/aboutLogins.html
 @@ -29,6 +29,7 @@
@@ -114,12 +408,12 @@ index c4fc902197c36552e53b6c9a629f2152a773351a..3b0f8f50f72765f3aec901d297dd7baa
      <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins.css">
 +    <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins-phone.css">
+     <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
      <link rel="icon" href="chrome://branding/content/icon32.png">
    </head>
-   <body>
-@@ -259,6 +260,7 @@
-       <script type="module" src="chrome://browser/content/aboutlogins/components/login-message-popup.mjs"></script>
+@@ -266,6 +267,7 @@
        <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
+       <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
        <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item.css">
 +      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item-phone.css">
        <div class="container">
@@ -147,7 +441,7 @@ index 0000000000000000000000000000000000000000..78bb64c1aee32b47ca6fe1aecc7ff000
 +  }
 +}
 diff --git a/browser/components/aboutlogins/jar.mn b/browser/components/aboutlogins/jar.mn
-index d5c01ef4c1d3b8e86c57d32ac0a40dafa6e52adb..9e027f6b956b597e50ac36298a6a1ad2c39e7e87 100644
+index 1db18ccaeb1a71bfc31f0999869fc4e8bb00cf2d..6b1ad6c575627f02e393db1c604ff34bde70260a 100644
 --- a/browser/components/aboutlogins/jar.mn
 +++ b/browser/components/aboutlogins/jar.mn
 @@ -25,6 +25,7 @@ browser.jar:
@@ -218,10 +512,10 @@ index c0b46c5b8643f44824e11e8f8f72003e3a028629..da68c9b36d0634b8eb33c33de2562395
  ["browser_proton_toolbar_hide_toolbarbuttons.js"]
 diff --git a/browser/components/customizableui/test/browser_phone_layout_placement.js b/browser/components/customizableui/test/browser_phone_layout_placement.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..e2e052fe7c0ed4578dc9460cc4148fa56339fac7
+index 0000000000000000000000000000000000000000..621246f5cdd1647634e87a3acaf061d8f37e6792
 --- /dev/null
 +++ b/browser/components/customizableui/test/browser_phone_layout_placement.js
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,151 @@
 +/* Any copyright is dedicated to the Public Domain.
 + * http://creativecommons.org/publicdomain/zero/1.0/ */
 +
@@ -299,6 +593,80 @@ index 0000000000000000000000000000000000000000..e2e052fe7c0ed4578dc9460cc4148fa5
 +  Assert.notEqual(anchor, toolbox, "Pref off keeps default anchoring");
 +  await SpecialPowers.popPrefEnv();
 +});
++
++add_task(async function test_linkContextMenuSheet() {
++  const URL =
++    "data:text/html,<a id='l' href='https://example.com/page'>Example link</a>" +
++    "<a id='js' href='javascript:void(0)'>script</a>";
++  await BrowserTestUtils.withNewTab(URL, async browser => {
++    let menu = document.getElementById("contentAreaContextMenu");
++    let toolbox = document.getElementById("navigator-toolbox");
++    let visible = id => !document.getElementById(id).hidden;
++
++    for (let phone of [true, false]) {
++      await SpecialPowers.pushPrefEnv({
++        set: [["browser.window.phone-layout", phone]],
++      });
++      await BrowserTestUtils.synthesizeMouseAtCenter(
++        "#l",
++        { type: "contextmenu" },
++        browser
++      );
++      await BrowserTestUtils.waitForPopupEvent(menu, "shown");
++      Assert.equal(
++        menu.anchorNode == toolbox,
++        phone,
++        "Menu is anchored to the toolbox only in the phone layout"
++      );
++      Assert.equal(visible("context-phone-header"), phone, "URL header");
++      Assert.equal(
++        visible("context-openlinkinbackgroundtab"),
++        phone,
++        "Background tab item"
++      );
++      Assert.equal(visible("context-copylinktext"), phone, "Copy link text");
++      Assert.equal(visible("context-selecttext"), phone, "Select text");
++      Assert.ok(visible("context-copylink"), "Copy link is always shown");
++      if (phone) {
++        Assert.equal(
++          document.getElementById("context-phone-header-url").value,
++          "https://example.com/page",
++          "Header shows the link"
++        );
++        Assert.equal(
++          getComputedStyle(document.getElementById("context-openlink")).display,
++          "none",
++          "New window item is hidden"
++        );
++        Assert.equal(
++          document.getElementById("context-openlinkintab").dataset.inbackground,
++          "false",
++          "New tab item opens in the foreground"
++        );
++      }
++      menu.hidePopup();
++      await BrowserTestUtils.waitForPopupEvent(menu, "hidden");
++
++      if (phone) {
++        let shown = false;
++        let onShowing = () => (shown = true);
++        menu.addEventListener("popupshowing", onShowing, { once: true });
++        await BrowserTestUtils.synthesizeMouseAtCenter(
++          "#js",
++          { type: "contextmenu" },
++          browser
++        );
++        await TestUtils.waitForCondition(() => shown, "popupshowing fired");
++        Assert.ok(
++          !menu.state || menu.state == "closed",
++          "No menu for javascript: links"
++        );
++        menu.removeEventListener("popupshowing", onShowing);
++      }
++      await SpecialPowers.popPrefEnv();
++    }
++  });
++});
 diff --git a/browser/components/extensions/ExtensionPopups.sys.mjs b/browser/components/extensions/ExtensionPopups.sys.mjs
 index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051cab281b61e 100644
 --- a/browser/components/extensions/ExtensionPopups.sys.mjs
@@ -326,10 +694,10 @@ index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051ca
  
      // Create a new browser in the real popup.
 diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-index 0f9e7b9b487432c2a3d6e9768635b0b131a712cd..910523185aaa7666e9dc18c43d394cf711951d74 100644
+index be93a60a3361a874a0b4705c62c55a938a2f0947..5e44c711d5a6528b9f71b0ebb76c1f26bd0c3618 100644
 --- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
 +++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-@@ -39,6 +39,8 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -35,6 +35,8 @@ const lazy = XPCOMUtils.declareLazy({
    PictureInPicture:
      "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
    PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
@@ -338,7 +706,7 @@ index 0f9e7b9b487432c2a3d6e9768635b0b131a712cd..910523185aaa7666e9dc18c43d394cf7
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ReducedProtectionNotification:
      "resource:///modules/ReducedProtectionNotification.sys.mjs",
-@@ -8569,6 +8571,13 @@ export class Tabbrowser {
+@@ -8490,6 +8492,13 @@ export class Tabbrowser {
      aTab,
      { replaceLastTab = false, extraOptions = null, ...features } = {}
    ) {
@@ -489,6 +857,26 @@ index d812fff2c924063fc251f0e3b45c69870e2d5be4..3babff833905e482e21b017b323398be
  appmenuitem-exit2 =
      .label =
          { PLATFORM() ->
+diff --git a/browser/locales/en-US/browser/browserContext.ftl b/browser/locales/en-US/browser/browserContext.ftl
+index a0aa4da18a18fb5ccf50085a60f362b38866f897..1f040d0cd3245f6e115f86f0726ea0f2c9e750fa 100644
+--- a/browser/locales/en-US/browser/browserContext.ftl
++++ b/browser/locales/en-US/browser/browserContext.ftl
+@@ -159,6 +159,15 @@ main-context-menu-open-link-new-tab-2 =
+     .label = Open in New Tab
+     .accesskey = T
+ 
++main-context-menu-open-link-background-tab =
++    .label = Open in Background Tab
++
++main-context-menu-copy-link-text =
++    .label = Copy Link Text
++
++main-context-menu-select-text =
++    .label = Select Text
++
+ main-context-menu-open-link-split-view-2 =
+     .label = Open in Split View
+     .accesskey = M
 diff --git a/browser/themes/shared/jar.inc.mn b/browser/themes/shared/jar.inc.mn
 index b39fd636379b20580a37ff2980c5a0ecd152ac36..2aed383b1bd010cc08bcc3028a6f91ca3e88af3a 100644
 --- a/browser/themes/shared/jar.inc.mn
@@ -503,10 +891,10 @@ index b39fd636379b20580a37ff2980c5a0ecd152ac36..2aed383b1bd010cc08bcc3028a6f91ca
    skin/classic/browser/menupanel.css                           (../shared/menupanel.css)
 diff --git a/browser/themes/shared/phone-layout.css b/browser/themes/shared/phone-layout.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..3996dfe7db80af485cc7ea1e4f14fbc54cb8a6b4
+index 0000000000000000000000000000000000000000..25af38fa93b5d6a9aaf2d27d64f2b250a3308218
 --- /dev/null
 +++ b/browser/themes/shared/phone-layout.css
-@@ -0,0 +1,223 @@
+@@ -0,0 +1,303 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -666,7 +1054,7 @@ index 0000000000000000000000000000000000000000..3996dfe7db80af485cc7ea1e4f14fbc5
 +    --phone-panel-margin: var(--space-small);
 +  }
 +
-+  :root :is(#appMenu-popup, #customizationui-widget-panel, #pageActionPanel, #widget-overflow, #unified-extensions-panel) {
++  :root :is(#appMenu-popup, #customizationui-widget-panel, #pageActionPanel, #widget-overflow, #unified-extensions-panel, #contentAreaContextMenu) {
 +    --panel-box-shadow-margin: 0px;
 +    --panel-box-shadow: none;
 +    --panel-border-radius: 0px;
@@ -730,8 +1118,88 @@ index 0000000000000000000000000000000000000000..3996dfe7db80af485cc7ea1e4f14fbc5
 +    opacity: 1;
 +  }
 +}
++
++/* The content context menu is a sheet above the toolbox with a header for the
++ * target's URL, tall rows, and only the items that make sense on a phone. */
++@media -moz-pref("browser.window.phone-layout") {
++  #contentAreaContextMenu {
++    max-height: 75vh;
++
++    > menuseparator {
++      display: none;
++    }
++
++    > menuitem,
++    > menu {
++      min-height: 48px;
++      padding-block: 0;
++      padding-inline: var(--space-large);
++    }
++
++    #context-navigation > menuitem {
++      min-height: 48px;
++    }
++
++    #context-phone-header {
++      padding: var(--space-medium) var(--space-large);
++      border-block-end: 1px solid var(--panel-border-color);
++
++      > label {
++        margin: 0;
++      }
++    }
++
++    #context-phone-header-host {
++      font-weight: bold;
++    }
++
++    #context-phone-header-url {
++      display: -webkit-box;
++      -webkit-box-orient: vertical;
++      -webkit-line-clamp: 2;
++      overflow: hidden;
++      overflow-wrap: anywhere;
++      white-space: normal;
++    }
++
++    #context-viewsource,
++    #context-inspect,
++    #context-inspect-a11y,
++    #context-take-screenshot,
++    #context-use-mini-window,
++    #context-openlink,
++    #context-openlinkminiwindow,
++    #context-openlinkprivate,
++    #context-openlinksmartwindow,
++    #context-openlinkinsplitview,
++    #context-openlinkincurrent,
++    #context-openlinkincontainertab,
++    #context-openlinkinusercontext-menu,
++    #context-stripOnShareLink,
++    #context-previewlink,
++    #context-searchselect,
++    #context-searchselect-private,
++    #context-translate-selection,
++    #context-translate-page,
++    #context-ask-chat,
++    #context-create-aitab,
++    #context-look-up,
++    #context-sendimage,
++    #context-sendlinktodevice,
++    #context-visual-search,
++    #context-viewimageinfo,
++    #context-viewimagedesc,
++    #context-viewpartialsource-selection,
++    #context-print-selection,
++    #context-copy-link-to-highlight,
++    #context-copy-clean-link-to-highlight,
++    #context-stop {
++      display: none;
++    }
++  }
++}
 diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
-index 827f2323e5ffe664422bcd6eebfad90045e12b94..afa329a8c18e395e7c699a06041f4f9e62f56064 100644
+index 2b904664872aaebb2aa9b5fd29646b921c9413c8..ac04710f9b6c4908d3e116975a87eee818785013 100644
 --- a/browser/themes/shared/preferences/preferences.css
 +++ b/browser/themes/shared/preferences/preferences.css
 @@ -71,6 +71,10 @@
@@ -817,7 +1285,7 @@ index 1aeaa244b0671480254c89534dcb64f7898d624b..96682c06354aa5b4eab648b210cdd743
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index fb87510c203dfc2ebc8059039d56ff7ae09f7c83..3e2be077456a5eb3c5fc059af3a1e90a42fe9a9b 100644
+index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832fe3adcbd0 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -834,7 +1302,7 @@ index fb87510c203dfc2ebc8059039d56ff7ae09f7c83..3e2be077456a5eb3c5fc059af3a1e90a
  - name: apz.max_tap_time
    type: RelaxedAtomicInt32
    value: 300
-@@ -4170,6 +4177,13 @@
+@@ -4159,6 +4166,13 @@
    value: false
    mirror: always
  
@@ -848,7 +1316,7 @@ index fb87510c203dfc2ebc8059039d56ff7ae09f7c83..3e2be077456a5eb3c5fc059af3a1e90a
  # Timeout clamp in ms for timeouts we clamp.
  - name: dom.min_timeout_value
    type: RelaxedAtomicInt32
-@@ -21899,6 +21913,35 @@
+@@ -21884,6 +21898,35 @@
    value: true
    mirror: always
  

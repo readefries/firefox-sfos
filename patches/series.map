@@ -27,7 +27,10 @@
 0005-viewport-and-addons-page.patch toolkit/mozapps/extensions/*
 0005-viewport-and-addons-page.patch dom/base/*
 
+0006-fenix-style-ui.patch browser/actors/ContextMenuChild.sys.mjs
+0006-fenix-style-ui.patch browser/actors/ContextMenuParent.sys.mjs
 0006-fenix-style-ui.patch browser/base/content/*
+0006-fenix-style-ui.patch browser/locales/en-US/browser/browserContext.ftl
 0006-fenix-style-ui.patch browser/components/*
 0006-fenix-style-ui.patch browser/extensions/newtab/*
 0006-fenix-style-ui.patch browser/locales/en-US/browser/allTabsMenu.ftl

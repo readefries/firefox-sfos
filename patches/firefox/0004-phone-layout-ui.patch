@@ -1,5 +1,5 @@
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index f0d0ffd43d920a8a6ce3353fd3bae09f6c984add..30712e904e652c01e94e81680711203d195012c2 100644
+index 448adc67cf33e800c626e7d46fbc80d3eb30a0c0..02efa61e4f461bbe67af6bb48b7485a07eb71404 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
 @@ -265,6 +265,10 @@ pref("browser.uitour.surveyDuration", 7200);
@@ -84,10 +84,10 @@ index 07d46bd98d346c28334370299707439c043b9b60..20b2bdd51e4f07aced9c49d81c30aec3
  
 diff --git a/browser/components/customizableui/PhoneLayout.sys.mjs b/browser/components/customizableui/PhoneLayout.sys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a6a846cd2da589583e93152c00849cc14f9106ba
+index 0000000000000000000000000000000000000000..37b776a114e238011b3742a80ff1258af9d2d1b7
 --- /dev/null
 +++ b/browser/components/customizableui/PhoneLayout.sys.mjs
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,301 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -151,6 +151,100 @@ index 0000000000000000000000000000000000000000..a6a846cd2da589583e93152c00849cc1
 +      return { anchor: toolbox, options: position };
 +    }
 +    return { anchor: toolbox, options: { ...options, position } };
++  },
++
++  /**
++   * Opens the content context menu as a sheet that hangs off the toolbox, like
++   * the other phone panels, instead of at the touch point.
++   *
++   * @param {Element} popup The context menu.
++   * @param {Event} triggerEvent
++   */
++  openContextMenu(popup, triggerEvent) {
++    let toolbox = popup.ownerDocument.getElementById("navigator-toolbox");
++    if (!this.isActive() || !toolbox) {
++      popup.openPopupAtScreen(
++        triggerEvent.screenX,
++        triggerEvent.screenY,
++        true,
++        triggerEvent
++      );
++      return;
++    }
++    popup.openPopup(
++      toolbox,
++      this.isBottomToolbar() ? "before_start" : "after_start",
++      0,
++      0,
++      true,
++      false,
++      triggerEvent
++    );
++  },
++
++  /**
++   * Adapts the content context menu to the phone: link header, tab items and
++   * link text items. Runs on every popupshowing so that items are reset when
++   * the layout is off.
++   *
++   * @param {Element} popup The context menu.
++   * @param {nsContextMenu} menu
++   * @returns {boolean} Whether the menu must not be shown.
++   */
++  decorateContextMenu(popup, menu) {
++    let doc = popup.ownerDocument;
++    let active = this.isActive();
++    let linkTabItem = doc.getElementById("context-openlinkintab");
++    let hide = (id, hidden) => (doc.getElementById(id).hidden = hidden);
++
++    if (active && menu.onLink && /^javascript:/i.test(menu.linkURL)) {
++      return true;
++    }
++
++    if (active) {
++      linkTabItem.setAttribute("data-inbackground", "false");
++    } else {
++      linkTabItem.removeAttribute("data-inbackground");
++    }
++    hide(
++      "context-openlinkinbackgroundtab",
++      !active || linkTabItem.hidden || menu.onPlainTextLink
++    );
++    doc
++      .getElementById("context-openlinkinbackgroundtab")
++      .setAttribute("data-inbackground", "true");
++
++    let webLink =
++      active && menu.onLink && !menu.onMailtoLink && !menu.onTelLink;
++    hide("context-copylinktext", !(webLink && menu.linkTextStr?.trim()));
++    hide("context-selecttext", !(active && menu.onLink));
++
++    let url =
++      active && (menu.onLink ? menu.linkURL : menu.onImage && menu.mediaURL);
++    let parsed = url ? URL.parse(url) : null;
++    doc.getElementById("context-phone-header-host").value = parsed?.host || "";
++    doc.getElementById("context-phone-header-url").value = url || "";
++    hide("context-phone-header", !url);
++    return false;
++  },
++
++  /**
++   * Runs a phone-only context menu command.
++   *
++   * @param {string} id Id of the menu item.
++   * @param {nsContextMenu} menu
++   */
++  contextMenuCommand(id, menu) {
++    switch (id) {
++      case "context-copylinktext":
++        Cc["@mozilla.org/widget/clipboardhelper;1"]
++          .getService(Ci.nsIClipboardHelper)
++          .copyString(menu.linkTextStr.trim());
++        break;
++      case "context-selecttext":
++        menu.actor.selectTarget(menu.targetIdentifier);
++        break;
++    }
 +  },
 +
 +  /**
@@ -296,7 +390,7 @@ index 0000000000000000000000000000000000000000..a6a846cd2da589583e93152c00849cc1
 +  },
 +};
 diff --git a/browser/components/tabbrowser/content/tabs.mjs b/browser/components/tabbrowser/content/tabs.mjs
-index 14142c44a7c8494520dfc8f7ab7acec5aff7c9e7..7d60e6675f8dbf32542eb04d07533506b8121fa7 100644
+index 48df1e5ca95fd687f356458563df5c5ee8ada07f..8da30604163a35ab7a1333f5bf7ce9917b509747 100644
 --- a/browser/components/tabbrowser/content/tabs.mjs
 +++ b/browser/components/tabbrowser/content/tabs.mjs
 @@ -26,6 +26,8 @@ const lazy = XPCOMUtils.declareLazy({
@@ -316,7 +410,7 @@ index 14142c44a7c8494520dfc8f7ab7acec5aff7c9e7..7d60e6675f8dbf32542eb04d07533506
      this.addEventListener("TabAttrModified", this);
      this.addEventListener("TabHide", this);
      this.addEventListener("TabShow", this);
-@@ -294,10 +297,16 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
+@@ -301,10 +304,16 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
        this._invalidateCachedVisibleTabs();
      }
      this._handleTabSelect();
@@ -392,7 +486,7 @@ index 5d6e1495eedd9edfd089b5a31039675447f15f6b..b94b55f2235212c480ca42dbb7200db1
      let w = this._resolveInitialTargetWindow(
        where,
 diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
-index c490a88e62197d0938843dbc4bc1c19c423d5c19..5ef6ca952efd002bee695cffdda21b14627d2b57 100644
+index e815d6e2dbc7a8fc253f886ba778461aeea5bd35..28a0b775cabd59210246dd2060fa8c5be20e469b 100644
 --- a/browser/themes/shared/browser-shared.css
 +++ b/browser/themes/shared/browser-shared.css
 @@ -37,6 +37,7 @@
