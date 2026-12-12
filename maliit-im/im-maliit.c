@@ -374,6 +374,21 @@ static void server_show(MaliitIMContext *self) {
   C.shown = TRUE;
 }
 
+/* maliit-server keeps the orientation announced by the last client; without this the keyboard
+   comes up in whatever orientation another app left it in. Angles follow Qt: 0 = portrait. */
+static void send_orientation(MaliitIMContext *self) {
+  gint angle = 0;
+  const char *env = g_getenv("MALIIT_IM_ORIENTATION");
+  if (env) {
+    angle = atoi(env);
+  } else if (self->client_window) {
+    GdkWindow *top = gdk_window_get_effective_toplevel(self->client_window);
+    if (gdk_window_get_width(top) > gdk_window_get_height(top)) angle = 90;
+  }
+  server_call("appOrientationAboutToChange", g_variant_new("(i)", angle), NULL);
+  server_call("appOrientationChanged", g_variant_new("(i)", angle), NULL);
+}
+
 static void activate_focus(void) {
   if (!C.conn || !C.focus) return;
   cancel_hide();
@@ -381,6 +396,7 @@ static void activate_focus(void) {
     server_call("activateContext", NULL, NULL);
     C.active = TRUE;
   }
+  send_orientation(C.focus);
   send_state(C.focus, TRUE, TRUE);
   server_show(C.focus);
   schedule_push(C.focus);
