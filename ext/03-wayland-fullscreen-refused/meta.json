@@ -49,5 +49,6 @@
   "verified": true,
   "verified_date": "2026-12-12",
   "component_checked": "./mach file-info bugzilla-component, 2026-12-12",
-  "verification_notes": "CORRECTION: the 'alternative upstream route' (IsFullscreenSupported() via wm_capabilities, bug 1727815 comment 20) does NOT work for lipstick: it never sends wm_capabilities, and `nsWindowWaylandToplevelGtk::IsFullscreenSupported()` just returns `!IsNativePipWindow()`. Bug 1727815 comment 18 (stransky) says he cannot test because every compositor he knows allows fullscreen, so lipstick on a phone is a genuine reproducer: worth stating in the bug comment. Whole-window compositor behaviour: set_fullscreen is silently ignored, not refused with an error."
+  "verification_notes": "CORRECTION: the 'alternative upstream route' (IsFullscreenSupported() via wm_capabilities, bug 1727815 comment 20) does NOT work for lipstick: it never sends wm_capabilities, and `nsWindowWaylandToplevelGtk::IsFullscreenSupported()` just returns `!IsNativePipWindow()`. Bug 1727815 comment 18 (stransky) says he cannot test because every compositor he knows allows fullscreen, so lipstick on a phone is a genuine reproducer: worth stating in the bug comment. Whole-window compositor behaviour: set_fullscreen is silently ignored, not refused with an error.",
+  "blocks": []
 }

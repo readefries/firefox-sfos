@@ -73,6 +73,12 @@ Verdict: **not verified on device**.
 
 Unverified on device.
 
+## Blocks
+
+Blocks: 1579348, 1579392 (1579348 Linux-phones tracker; 635134 Wayland port; 1633989 Wayland popup tracker; 1579392 mobile-touch tracker, which is RESOLVED INACTIVE: reopen or skip it at filing time). `enter_bug_url` carries `blocked=`.
+
+Open dependents of those trackers checked 2026-12-12 for existing matches: none found among the open dependents.
+
 ## Before filing checklist
 
 - [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.

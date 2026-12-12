@@ -74,6 +74,12 @@ Verdict: **verified**.
 
 CORRECTION / CONTRADICTION RESOLVED: rpm/sfos.js says 'lipstick ignores xdg_positioner constraint adjustment' and enables the pref; the device test shows the opposite, matching notes/mobileui.md and this README. Recommendation: do NOT file this chunk, and consider removing the pref from rpm/sfos.js (verify first with the popups the tap-flow produces, e.g. a popup anchored in the corner).
 
+## Blocks
+
+Blocks: 1579348, 635134, 1633989 (1579348 Linux-phones tracker; 635134 Wayland port; 1633989 Wayland popup tracker; 1579392 mobile-touch tracker, which is RESOLVED INACTIVE: reopen or skip it at filing time). `enter_bug_url` carries `blocked=`.
+
+Open dependents of those trackers checked 2026-12-12 for existing matches: 2015614 (extensions popup overflowing the screen mispositioned), 2012468 / 2021245 / 2048560 (move-to-rect / xdg_positioner popup rework) and 1823249; check whether they supersede this chunk.
+
 ## Before filing checklist
 
 - [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.

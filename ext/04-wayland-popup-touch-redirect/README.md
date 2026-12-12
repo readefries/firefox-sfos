@@ -90,6 +90,12 @@ Verdict: **not verified on device**.
 
 Needs an unlocked phone; run tools/exp04-popup-touch.py appmenu under flock with FTLOG=Widget:5. Bug 1508608 steps (touch outside a popup) were not run for the same reason.
 
+## Blocks
+
+Blocks: 1579348, 635134, 1633989, 1579392 (1579348 Linux-phones tracker; 635134 Wayland port; 1633989 Wayland popup tracker; 1579392 mobile-touch tracker, which is RESOLVED INACTIVE: reopen or skip it at filing time). `enter_bug_url` carries `blocked=`.
+
+Open dependents of those trackers checked 2026-12-12 for existing matches: 2048560 / 2021245 / 2012468 (open Wayland xdg-popup rework) and 1820138; none matches 'taps on an open popup reach the toplevel', so file new and cite 1837626.
+
 ## Before filing checklist
 
 - [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.
