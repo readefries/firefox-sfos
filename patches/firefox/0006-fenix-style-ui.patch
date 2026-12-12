@@ -218,6 +218,111 @@ index ff691225cb243e3e026fc8ec60478d182df4134d..6baa30a58ebea290304fc4a8d85d72f3
      popup.openPopupAtScreen(newEvent.screenX, newEvent.screenY, true, newEvent);
    }
  }
+diff --git a/browser/actors/PhoneScrollChild.sys.mjs b/browser/actors/PhoneScrollChild.sys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f810f916af2d9fa501b9cc385ca1107093976259
+--- /dev/null
++++ b/browser/actors/PhoneScrollChild.sys.mjs
+@@ -0,0 +1,55 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// How far the page must scroll (CSS px) in one direction to count as a swipe.
++const SCROLL_THRESHOLD = 24;
++// Pages that scroll less than this are not worth hiding the toolbox for.
++const MIN_SCROLLABLE = 100;
++// Scrolling right after a resize is the page clamping to its new size.
++const RESIZE_SETTLE_MS = 400;
++
++/**
++ * Reports the direction of the scrolling of the top-level document of a tab
++ * to the parent, for the phone layout's toolbox auto-hide.
++ */
++export class PhoneScrollChild extends JSWindowActorChild {
++  _last = "top";
++  _ref = 0;
++  _settledAt = 0;
++
++  handleEvent(event) {
++    let win = this.contentWindow;
++    if (!win || event.target != this.document) {
++      return;
++    }
++    if (event.type == "resize") {
++      this._settledAt = Date.now() + RESIZE_SETTLE_MS;
++      this._ref = win.scrollY;
++      return;
++    }
++    let y = win.scrollY;
++    if (Date.now() < this._settledAt) {
++      this._ref = y;
++      return;
++    }
++    if (y <= 0) {
++      this._emit("top");
++    } else if (y - this._ref >= SCROLL_THRESHOLD) {
++      if (win.scrollMaxY >= MIN_SCROLLABLE) {
++        this._emit("down");
++      }
++    } else if (this._ref - y >= SCROLL_THRESHOLD) {
++      this._emit("up");
++    }
++  }
++
++  _emit(direction) {
++    this._ref = this.contentWindow.scrollY;
++    if (direction == "top" && this._last == "top") {
++      return;
++    }
++    this._last = direction;
++    this.sendAsyncMessage("PhoneScroll:Direction", { direction });
++  }
++}
+diff --git a/browser/actors/PhoneScrollParent.sys.mjs b/browser/actors/PhoneScrollParent.sys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e40a7da717fe96e858502bb97fc08e3b792bd7de
+--- /dev/null
++++ b/browser/actors/PhoneScrollParent.sys.mjs
+@@ -0,0 +1,25 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++const lazy = {};
++
++ChromeUtils.defineESModuleGetters(lazy, {
++  PhoneAutohide:
++    "moz-src:///browser/components/customizableui/PhoneAutohide.sys.mjs",
++});
++
++export class PhoneScrollParent extends JSWindowActorParent {
++  receiveMessage(message) {
++    if (message.name == "PhoneScroll:Direction") {
++      let browser = this.manager.rootFrameLoader?.ownerElement;
++      if (browser?.documentGlobal) {
++        lazy.PhoneAutohide.onScroll(
++          browser.documentGlobal,
++          browser,
++          message.data.direction
++        );
++      }
++    }
++  }
++}
+diff --git a/browser/actors/moz.build b/browser/actors/moz.build
+index 04f4e98640b569fdf84894275456b66f6123e3e5..6f4d7281ce50bc2ad8746f66bdcebac0d327fa28 100644
+--- a/browser/actors/moz.build
++++ b/browser/actors/moz.build
+@@ -125,6 +125,8 @@ FINAL_TARGET_FILES.actors += [
+     "PageInfoPreviewChild.sys.mjs",
+     "PageStyleChild.sys.mjs",
+     "PageStyleParent.sys.mjs",
++    "PhoneScrollChild.sys.mjs",
++    "PhoneScrollParent.sys.mjs",
+     "PluginChild.sys.mjs",
+     "PluginParent.sys.mjs",
+     "PointerLockChild.sys.mjs",
 diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
 index d3dbc3a90ee828e09e11f45f0ffe6113b3284f08..467def2818c1c9b9f60a2e6b25ce68d2900d414b 100644
 --- a/browser/base/content/appmenu-viewcache.inc.xhtml
@@ -317,10 +422,10 @@ index 0f33b500f848a06ea61449bcd52e296f8bc7424c..c2ff011f3f45c557d3ce4fe1bfae9121
              return;
            }
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e9ee9db493c0acef9055de043a3b115..d6201f67cc753457ababa84a1d61df95c267cd07 100644
+index 0463fafb8e9ee9db493c0acef9055de043a3b115..b92e652faf4d1b6fe0bea662f1d25bc7393299f0 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
-@@ -811,6 +811,12 @@ var gBrowserInit = {
+@@ -811,6 +811,15 @@ var gBrowserInit = {
  
      Referrals.maybeLockPref();
  
@@ -330,10 +435,13 @@ index 0463fafb8e9ee9db493c0acef9055de043a3b115..d6201f67cc753457ababa84a1d61df95
 +    ChromeUtils.importESModule(
 +      "moz-src:///browser/components/customizableui/PhoneCover.sys.mjs"
 +    ).PhoneCover.init(window);
++    ChromeUtils.importESModule(
++      "moz-src:///browser/components/customizableui/PhoneAutohide.sys.mjs"
++    ).PhoneAutohide.init(window);
      this.delayedStartupFinished = true;
      _resolveDelayedStartup();
      Services.obs.notifyObservers(window, "browser-delayed-startup-finished");
-@@ -1125,6 +1131,13 @@ var gBrowserInit = {
+@@ -1125,6 +1134,16 @@ var gBrowserInit = {
    },
  
    onUnload() {
@@ -343,6 +451,9 @@ index 0463fafb8e9ee9db493c0acef9055de043a3b115..d6201f67cc753457ababa84a1d61df95
 +    ChromeUtils.importESModule(
 +      "moz-src:///browser/components/customizableui/PhoneCover.sys.mjs"
 +    ).PhoneCover.uninit(window);
++    ChromeUtils.importESModule(
++      "moz-src:///browser/components/customizableui/PhoneAutohide.sys.mjs"
++    ).PhoneAutohide.uninit(window);
 +
      BrowserUtils.callModulesFromCategory(
        { categoryName: "browser-window-unload-begin", jsGlobal: globalThis },
@@ -400,10 +511,36 @@ index a6c0f4f351dc39a1dd69664c7ebeeb0630dcac4c..ebfbd15cc3e790eb12383a351f700cd2
    if (!urlOrUrlList) {
      // Just pass in the defaultArgs directly. We'll use system principal on the other end.
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
-index e802b78a75fb091f371e2696390760573f2dbef1..0d6770ab4c2a6aa9e6123c807f6636e8f0d80ac7 100644
+index e802b78a75fb091f371e2696390760573f2dbef1..6ea4f6c1a6bda1ae8425fdd9f9d799389257a114 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
-@@ -510,6 +510,10 @@ let JSWINDOWACTORS = {
+@@ -501,6 +501,25 @@ let JSWINDOWACTORS = {
+     remoteTypes: ["privilegedabout"],
+   },
+ 
++  PhoneScroll: {
++    parent: {
++      esModuleURI: "resource:///actors/PhoneScrollParent.sys.mjs",
++    },
++
++    child: {
++      esModuleURI: "resource:///actors/PhoneScrollChild.sys.mjs",
++      events: {
++        scroll: { mozSystemGroup: true, passive: true },
++        resize: { mozSystemGroup: true, passive: true },
++      },
++    },
++
++    messageManagerGroups: ["browsers"],
++    enablePreference: "browser.window.phone-layout",
++    allFrames: false,
++    safeForUntrustedWebProcess: true,
++  },
++
+   ContextMenu: {
+     parent: {
+       esModuleURI: "resource:///actors/ContextMenuParent.sys.mjs",
+@@ -510,6 +529,10 @@ let JSWINDOWACTORS = {
        esModuleURI: "resource:///actors/ContextMenuChild.sys.mjs",
        events: {
          contextmenu: { mozSystemGroup: true },
@@ -531,14 +668,257 @@ index a3c4c73e8571c6ed498b91bdd8377018231a1f9e..019fe7d695a729e491316642b48f2b8c
          this.#panel.openPopup(anchor, options, ...args);
          if (cancelCallback == this._openPopupCancelCallback) {
            // If still current, let go of the cancel callback since it will
+diff --git a/browser/components/customizableui/PhoneAutohide.sys.mjs b/browser/components/customizableui/PhoneAutohide.sys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..737a00e45ac37fc03cf32aaa88abc9c85ce6e530
+--- /dev/null
++++ b/browser/components/customizableui/PhoneAutohide.sys.mjs
+@@ -0,0 +1,236 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++/**
++ * Auto-hide of the bottom toolbox of the phone layout, controlled by
++ * `browser.window.phone-layout.autohide` ("never", "landscape", "always").
++ *
++ * The state is the `phone-autohide` attribute of the root element:
++ * - none: the toolbox is in the layout, like without auto-hide;
++ * - "hidden": the toolbox is out of the layout (the content area grows into
++ *   its place) and moved out of the window; a handle at the bottom edge
++ *   reveals it;
++ * - "peek": the toolbox is shown over the content, which is not resized.
++ *
++ * Scrolling down hides it, scrolling up peeks it, and it is in the layout
++ * again at the top of the page, while the urlbar is focused, when a page
++ * starts loading and when the tab changes. A popup that opens while it is
++ * hidden peeks it first so that it can anchor to it.
++ */
++
++const PREF_MODE = "browser.window.phone-layout.autohide";
++const PREFS = [
++  PREF_MODE,
++  "browser.window.phone-layout",
++  "browser.phone-layout.bottom-toolbar",
++];
++const ATTR = "phone-autohide";
++const HANDLE_ID = "phone-autohide-handle";
++
++const lazy = {};
++
++ChromeUtils.defineESModuleGetters(lazy, {
++  PhoneLayout: "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
++});
++
++class WindowController {
++  constructor(win) {
++    this.win = win;
++    this.doc = win.document;
++    this.enabled = false;
++    this.popups = new Set();
++    this.handleEvent = this.handleEvent.bind(this);
++    this.observe = () => this.update();
++    for (let pref of PREFS) {
++      Services.prefs.addObserver(pref, this.observe);
++    }
++    for (let type of ["resize", "fullscreen"]) {
++      win.addEventListener(type, this);
++    }
++    for (let type of ["focusin", "popupshowing", "popuphidden"]) {
++      this.doc.addEventListener(type, this, true);
++    }
++    win.gBrowser.tabContainer.addEventListener("TabSelect", this);
++    win.gBrowser.tabContainer.addEventListener("TabAttrModified", this);
++    this.update();
++  }
++
++  destroy() {
++    for (let pref of PREFS) {
++      Services.prefs.removeObserver(pref, this.observe);
++    }
++    for (let type of ["resize", "fullscreen"]) {
++      this.win.removeEventListener(type, this);
++    }
++    for (let type of ["focusin", "popupshowing", "popuphidden"]) {
++      this.doc.removeEventListener(type, this, true);
++    }
++    this.win.gBrowser.tabContainer.removeEventListener("TabSelect", this);
++    this.win.gBrowser.tabContainer.removeEventListener("TabAttrModified", this);
++    this.setState(null);
++    this.handle?.remove();
++  }
++
++  get root() {
++    return this.doc.documentElement;
++  }
++
++  get state() {
++    return this.root.getAttribute(ATTR);
++  }
++
++  setState(state, instant = false) {
++    if (state == this.state) {
++      return;
++    }
++    this.root.toggleAttribute("phone-autohide-instant", instant);
++    if (state) {
++      this.root.setAttribute(ATTR, state);
++    } else {
++      this.root.removeAttribute(ATTR);
++    }
++  }
++
++  // The mode is kept while the urlbar is focused: the keyboard resizes the
++  // window, which could otherwise look like a rotation.
++  isEnabled() {
++    if (!lazy.PhoneLayout.isBottomToolbar() || this.win.fullScreen) {
++      return false;
++    }
++    switch (Services.prefs.getStringPref(PREF_MODE, "never")) {
++      case "always":
++        return true;
++      case "landscape":
++        return this.win.gURLBar?.focused
++          ? this.enabled
++          : this.win.innerWidth > this.win.innerHeight;
++      default:
++        return false;
++    }
++  }
++
++  update() {
++    this.enabled = this.isEnabled();
++    if (this.enabled) {
++      this.ensureHandle();
++    } else {
++      this.setState(null);
++      this.handle?.remove();
++      this.handle = null;
++    }
++  }
++
++  ensureHandle() {
++    if (this.handle) {
++      return;
++    }
++    this.handle = this.doc.createXULElement("box");
++    this.handle.id = HANDLE_ID;
++    this.handle.addEventListener("click", () => this.setState("peek"));
++    this.doc.getElementById("browser").appendChild(this.handle);
++  }
++
++  get blocked() {
++    if (this.win.gURLBar?.focused) {
++      return true;
++    }
++    for (let popup of this.popups) {
++      if (popup.state == "closed") {
++        this.popups.delete(popup);
++      }
++    }
++    return this.popups.size > 0;
++  }
++
++  onScroll(browser, direction) {
++    if (!this.enabled || browser != this.win.gBrowser.selectedBrowser) {
++      return;
++    }
++    switch (direction) {
++      case "top":
++        this.setState(null);
++        break;
++      case "down":
++        if (!this.blocked) {
++          this.setState("hidden");
++        }
++        break;
++      case "up":
++        if (this.state == "hidden") {
++          this.setState("peek");
++        }
++        break;
++    }
++  }
++
++  handleEvent(event) {
++    if (event.type == "focusin") {
++      if (event.target == this.win.gURLBar?.inputField) {
++        this.setState(null);
++      }
++      return;
++    }
++    if (!this.enabled && event.type != "resize" && event.type != "fullscreen") {
++      return;
++    }
++    switch (event.type) {
++      case "resize":
++      case "fullscreen":
++        if (event.target == this.win) {
++          this.update();
++        }
++        break;
++      case "popupshowing":
++        if (event.target.localName == "tooltip") {
++          break;
++        }
++        this.popups.add(event.target);
++        if (this.state == "hidden") {
++          this.setState("peek", true);
++        }
++        break;
++      case "popuphidden":
++        this.popups.delete(event.target);
++        break;
++      case "TabSelect":
++        this.setState(null);
++        break;
++      case "TabAttrModified":
++        if (
++          event.detail.changed.includes("busy") &&
++          event.target.hasAttribute("busy") &&
++          event.target.selected
++        ) {
++          this.setState(null);
++        }
++        break;
++    }
++  }
++}
++
++export const PhoneAutohide = {
++  _controllers: new WeakMap(),
++
++  init(win) {
++    if (lazy.PhoneLayout.isActive() && win.toolbar.visible) {
++      this._controllers.set(win, new WindowController(win));
++    }
++  },
++
++  uninit(win) {
++    this._controllers.get(win)?.destroy();
++    this._controllers.delete(win);
++  },
++
++  /**
++   * Called with the direction of the scrolling of the selected tab.
++   *
++   * @param {Window} win
++   * @param {Element} browser
++   * @param {"top"|"up"|"down"} direction
++   */
++  onScroll(win, browser, direction) {
++    this._controllers.get(win)?.onScroll(browser, direction);
++  },
++};
 diff --git a/browser/components/customizableui/moz.build b/browser/components/customizableui/moz.build
-index 7c92ecc9ca9f8d78bc9cc1f672750b13f7a87f34..65b042e706b5ed9325f2552268a7fcf7ab1caead 100644
+index 7c92ecc9ca9f8d78bc9cc1f672750b13f7a87f34..2fbe842e713b234f0098cd4a69aad9e1eea5a42c 100644
 --- a/browser/components/customizableui/moz.build
 +++ b/browser/components/customizableui/moz.build
-@@ -26,6 +26,8 @@ MOZ_SRC_FILES += [
+@@ -26,6 +26,9 @@ MOZ_SRC_FILES += [
      "CustomizeMode.sys.mjs",
      "DragPositionManager.sys.mjs",
      "PanelMultiView.sys.mjs",
++    "PhoneAutohide.sys.mjs",
 +    "PhoneCover.sys.mjs",
 +    "PhoneLayout.sys.mjs",
      "SearchWidgetTracker.sys.mjs",
@@ -938,10 +1318,10 @@ index b39fd636379b20580a37ff2980c5a0ecd152ac36..2aed383b1bd010cc08bcc3028a6f91ca
    skin/classic/browser/menupanel.css                           (../shared/menupanel.css)
 diff --git a/browser/themes/shared/phone-layout.css b/browser/themes/shared/phone-layout.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..46ab573f7252d62d696ca4c4fa88388e64870242
+index 0000000000000000000000000000000000000000..ad92dd0473116c665194b520268a2ccc57fe894f
 --- /dev/null
 +++ b/browser/themes/shared/phone-layout.css
-@@ -0,0 +1,303 @@
+@@ -0,0 +1,347 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -1242,6 +1622,50 @@ index 0000000000000000000000000000000000000000..46ab573f7252d62d696ca4c4fa88388e
 +    #context-stop,
 +    [data-phone-pruned] {
 +      display: none;
++    }
++  }
++}
++
++/* Auto-hide of the bottom toolbox (see PhoneAutohide.sys.mjs). Out of the
++ * layout the toolbox lets the content area grow into its place. */
++@media -moz-pref("browser.window.phone-layout") and -moz-pref("browser.phone-layout.bottom-toolbar") {
++  :root[phone-autohide] #navigator-toolbox {
++    position: fixed;
++    inset-inline: 0;
++    inset-block-end: 0;
++    z-index: var(--browser-area-z-index-toolbox-while-animating);
++    transition: transform 150ms ease-out;
++  }
++
++  :root[phone-autohide="hidden"] #navigator-toolbox {
++    transform: translateY(100%);
++  }
++
++  :root[phone-autohide-instant] #navigator-toolbox {
++    transition: none;
++  }
++
++  :root[phone-autohide="hidden"] #phone-autohide-handle {
++    display: flex;
++  }
++
++  #phone-autohide-handle {
++    position: fixed;
++    inset-inline: 0;
++    inset-block-end: 0;
++    z-index: var(--browser-area-z-index-toolbox-while-animating);
++    height: 20px;
++    align-items: end;
++    justify-content: center;
++    display: none;
++
++    &::after {
++      content: "";
++      width: 64px;
++      height: 4px;
++      margin-block-end: 3px;
++      border-radius: 2px;
++      background: color-mix(in srgb, currentColor 50%, transparent);
 +    }
 +  }
 +}

@@ -1,8 +1,8 @@
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index 448adc67cf33e800c626e7d46fbc80d3eb30a0c0..faebd3cb08267a983e0beeb66bc4fccc54078c87 100644
+index 448adc67cf33e800c626e7d46fbc80d3eb30a0c0..af6c8eaabac3089fdf3f73c49ab4e929c38546d0 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
-@@ -265,6 +265,13 @@ pref("browser.uitour.surveyDuration", 7200);
+@@ -265,6 +265,16 @@ pref("browser.uitour.surveyDuration", 7200);
  // gUIDensity distinguish an explicit normal density (which must never be
  // auto-compacted) from the automatic density (no user value).
  sticky_pref("browser.uidensity", 0);
@@ -13,6 +13,9 @@ index 448adc67cf33e800c626e7d46fbc80d3eb30a0c0..faebd3cb08267a983e0beeb66bc4fccc
 +// Shows a cover (tab count and favicons, a new tab action) on the app's card on
 +// Sailfish OS when phone-layout is on.
 +pref("browser.window.phone-layout.cover", false);
++// Hides the bottom toolbox of the phone layout while scrolling down: "never",
++// "landscape" (only when the window is wider than tall) or "always".
++pref("browser.window.phone-layout.autohide", "never");
  // Whether Firefox will automatically override the uidensity to "touch"
  // while the user is in a touch environment (such as Windows tablet mode).
  // The effective default is derived at startup from browser.nova.enabled (see

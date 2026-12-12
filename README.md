@@ -79,6 +79,7 @@ Native workarounds are off upstream and enabled in `rpm/sfos.js`:
 | `widget.wayland.constrain-popups-to-window` | Flip/constrain popups to the window in layout. |
 | `apz.longtap_contextmenu.enabled` | Long tap fires a contextmenu event (set false to only select text). |
 | `browser.window.phone-layout.cover` | App cover: a card in the home screen switcher with the tab count, tab favicons and a new tab button (needs the phone layout). See `notes/app-cover.md`. |
+| `browser.window.phone-layout.autohide` | Hide the bottom toolbox while scrolling down: `landscape` (the fork default; only when the window is wider than tall), `always` or `never` (upstream default). See `notes/autohide.md`. |
 | `dom.meta-viewport.ignore-in-internal-pages` | Chrome, about: and moz-extension: documents lay out at the window width. |
 
 ### Rotation
@@ -95,6 +96,7 @@ rotation (wl_output transform, polled every 300 ms while the keyboard is active)
 0/90/270 to maliit-server. To force an orientation from ssh without the sensor:
 `dconf write /lipstick/orientationLock "'landscape'"` (also `landscape-inverted`, `portrait`;
 restore with `'dynamic'`). Inverted portrait is ignored by lipstick on phones. See `notes/rotation.md`.
+In landscape the toolbox auto-hides when the page scrolls down (see `notes/autohide.md`).
 
 ## Build
 
@@ -161,7 +163,7 @@ flock /tmp/phone.lock tests/smoke/run.py
 Starts the dev copy in `~/ffsfos` headless (1032x2272) on the phone (`sailfish.usb`, fresh profile, Marionette
 forwarded to port 2828) and checks: phone layout and bottom toolbar, the tab tray, and that the app menu,
 all-tabs, extensions and page-action panels open inside the window, above `#navigator-toolbox` and about as wide as
-the window. A second session with `browser.window.phone-layout=false` checks the desktop layout is intact.
+the window, and the toolbox auto-hide (hide, peek, reveal handle, urlbar focus, tab switch). A second session with `browser.window.phone-layout=false` checks the desktop layout is intact.
 It prints a PASS/FAIL table and exits non-zero on any failure. Run `./deploy.sh` first so the copy is current;
 `--no-launch` tests an already running Firefox, `--only phone|desktop` runs one session.
 

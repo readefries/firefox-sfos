@@ -244,6 +244,76 @@ def phone_checks(m, results):
     for name, open_js, panel_js in panels:
         check_panel(m, name, open_js, panel_js, results)
     context_checks(m, results, True)
+    autohide_checks(m, results)
+
+
+AUTOHIDE = GEOM + """return (async () => {
+  const {PhoneAutohide} = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/PhoneAutohide.sys.mjs");
+  const root = document.documentElement, toolbox = document.getElementById("navigator-toolbox");
+  const st = () => root.getAttribute("phone-autohide");
+  const content = () => rect(gBrowser.selectedBrowser).h;
+  const scroll = d => { PhoneAutohide.onScroll(window, gBrowser.selectedBrowser, d); return sleep(400); };
+  const out = {};
+  Services.prefs.setStringPref("browser.window.phone-layout.autohide", "never");
+  await sleep(200);
+  out.neverHandle = !!document.getElementById("phone-autohide-handle");
+  await scroll("down");
+  out.neverState = st();
+  Services.prefs.setStringPref("browser.window.phone-layout.autohide", "always");
+  await sleep(200);
+  out.shown = {h: content(), top: rect(toolbox).t};
+  await scroll("down");
+  out.hidden = {state: st(), h: content(), top: rect(toolbox).t, handle: getComputedStyle(document.getElementById("phone-autohide-handle")).display};
+  await scroll("up");
+  out.peek = {state: st(), h: content(), top: rect(toolbox).t};
+  await scroll("down");
+  document.getElementById("phone-autohide-handle").click();
+  await sleep(400);
+  out.handleClick = st();
+  await scroll("down");
+  gURLBar.focus();
+  await sleep(400);
+  out.focus = st();
+  await scroll("down");
+  out.focusBlocksHide = st();
+  gURLBar.blur();
+  await scroll("down");
+  out.hiddenAgain = st();
+  await scroll("top");
+  out.top = st();
+  await scroll("down");
+  gBrowser.selectedTab = gBrowser.addTab("about:blank", {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()});
+  await sleep(600);
+  out.tabSwitch = st();
+  gBrowser.removeCurrentTab();
+  Services.prefs.setStringPref("browser.window.phone-layout.autohide", "never");
+  await sleep(300);
+  out.neverClears = [st(), !!document.getElementById("phone-autohide-handle")];
+  return out;
+})()"""
+
+
+def autohide_checks(m, results):
+    try:
+        g = m.js(AUTOHIDE)
+    except Exception as e:
+        results.append(("autohide runs", False, str(e)[:100]))
+        return
+    tol = 2
+    results.append(("autohide never: no handle, no hiding", not g["neverHandle"] and g["neverState"] is None, "%s" % g["neverState"]))
+    results.append(("autohide hides the toolbox", g["hidden"]["state"] == "hidden", g["hidden"]["state"]))
+    results.append(("autohide hidden toolbox is below the window", g["hidden"]["top"] >= g["shown"]["top"] + 40, "top %d, was %d" % (g["hidden"]["top"], g["shown"]["top"])))
+    results.append(("autohide gives the space to the content", g["hidden"]["h"] > g["shown"]["h"] + 40, "content %d -> %d" % (g["shown"]["h"], g["hidden"]["h"])))
+    results.append(("autohide reveal handle shown when hidden", g["hidden"]["handle"] != "none", g["hidden"]["handle"]))
+    results.append(("autohide scroll up peeks over the content", g["peek"]["state"] == "peek" and abs(g["peek"]["h"] - g["hidden"]["h"]) <= tol
+                    and abs(g["peek"]["top"] - g["shown"]["top"]) <= tol, "%s, content %d" % (g["peek"]["state"], g["peek"]["h"])))
+    results.append(("autohide handle click peeks", g["handleClick"] == "peek", str(g["handleClick"])))
+    results.append(("autohide urlbar focus shows the toolbox", g["focus"] is None, str(g["focus"])))
+    results.append(("autohide urlbar focus blocks hiding", g["focusBlocksHide"] is None, str(g["focusBlocksHide"])))
+    results.append(("autohide hides again after blur", g["hiddenAgain"] == "hidden", str(g["hiddenAgain"])))
+    results.append(("autohide top of page shows the toolbox", g["top"] is None, str(g["top"])))
+    results.append(("autohide tab switch shows the toolbox", g["tabSwitch"] is None, str(g["tabSwitch"])))
+    results.append(("autohide switched off restores the toolbox", g["neverClears"] == [None, False], str(g["neverClears"])))
 
 
 WINDOWS = """let n = 0, t = 0;

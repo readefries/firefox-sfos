@@ -21,6 +21,8 @@ pref("widget.transparent-windows", false);
 pref("browser.phone-layout.bottom-toolbar", true);
 // The card in the home screen switcher shows a tab grid and a new tab button (needs lipstick).
 pref("browser.window.phone-layout.cover", true);
+// Scrolling down hides the bottom toolbox in landscape, where it takes too much of the height.
+pref("browser.window.phone-layout.autohide", "landscape");
 pref("ui.prefersReducedMotion", 1);
 pref("toolkit.cosmeticAnimations.enabled", false);
 // lipstick ignores xdg_positioner constraint adjustment, so layout must flip popups inside the window.

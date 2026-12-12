@@ -36,6 +36,8 @@
 
 0006-fenix-style-ui.patch browser/actors/ContextMenuChild.sys.mjs
 0006-fenix-style-ui.patch browser/actors/ContextMenuParent.sys.mjs
+0006-fenix-style-ui.patch browser/actors/PhoneScroll*
+0006-fenix-style-ui.patch browser/actors/moz.build
 0006-fenix-style-ui.patch browser/base/content/*
 0006-fenix-style-ui.patch browser/locales/en-US/browser/browserContext.ftl
 0006-fenix-style-ui.patch browser/components/*
