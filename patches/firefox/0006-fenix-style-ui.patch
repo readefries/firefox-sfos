@@ -125,6 +125,56 @@ index 4b5f3e4f6e34..1846bb6775e2 100644
 +    margin-block-end: var(--space-large);
 +  }
 +}
+diff --git a/browser/components/customizableui/PanelMultiView.sys.mjs b/browser/components/customizableui/PanelMultiView.sys.mjs
+index a3c4c73e8571..9825b5276c79 100644
+--- a/browser/components/customizableui/PanelMultiView.sys.mjs
++++ b/browser/components/customizableui/PanelMultiView.sys.mjs
+@@ -641,6 +641,37 @@ export var PanelMultiView = class extends AssociatedToNode {
+    *   Rejects if an exception is thrown at any point in the process before the
+    *   request to display the panel is sent.
+    */
++  // In the phone layout the main panels span the window width, so they hang
++  // off the whole toolbox instead of off the button that opened them.
++  #phoneLayoutPlacement(anchor, options) {
++    const PHONE_PANELS = [
++      "appMenu-popup",
++      "customizationui-widget-panel",
++      "pageActionPanel",
++      "widget-overflow",
++      "unified-extensions-panel",
++    ];
++    let doc = this.#panel.ownerDocument;
++    let toolbox = doc.getElementById("navigator-toolbox");
++    if (
++      !PHONE_PANELS.includes(this.#panel.id) ||
++      !toolbox ||
++      !Services.prefs.getBoolPref("browser.window.phone-layout", false)
++    ) {
++      return { anchor, options };
++    }
++    let position = Services.prefs.getBoolPref(
++      "browser.phone-layout.bottom-toolbar",
++      false
++    )
++      ? "before_start"
++      : "after_start";
++    if (typeof options == "string") {
++      return { anchor: toolbox, options: position };
++    }
++    return { anchor: toolbox, options: { ...options, position } };
++  }
++
+   async openPopup(anchor, options, ...args) {
+     // Set up the function that allows hidePopup or a second call to showPopup
+     // to cancel the specific panel opening operation that we're starting below.
+@@ -713,6 +744,7 @@ export var PanelMultiView = class extends AssociatedToNode {
+       // "popuphidden" event even if canCancel was set to false.
+       try {
+         canCancel = false;
++        ({ anchor, options } = this.#phoneLayoutPlacement(anchor, options));
+         this.#panel.openPopup(anchor, options, ...args);
+         if (cancelCallback == this._openPopupCancelCallback) {
+           // If still current, let go of the cancel callback since it will
 diff --git a/browser/components/customizableui/content/panelUI.js b/browser/components/customizableui/content/panelUI.js
 index 9ed81ba9c381..64b90fdb39b6 100644
 --- a/browser/components/customizableui/content/panelUI.js

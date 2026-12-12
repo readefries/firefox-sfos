@@ -18,6 +18,8 @@ int main(int argc, char** argv) {
   }
   setenv("LD_LIBRARY_PATH", D "/sfoslib:" D, 1);
   setenv("WAYLAND_DISPLAY", "/run/display/wayland-0", 0);
+  /* Matches the dbus-user.own rule in FirefoxSfos.permission. */
+  setenv("MOZ_DBUS_APP_NAME", "firefox_sfos", 1);
   setenv("GDK_BACKEND", "wayland", 1);
   setenv("MOZ_ENABLE_WAYLAND", "1", 1);
   setenv("GTK_PATH", D "/sfoslib/gtk-3.0", 1);
@@ -52,7 +54,8 @@ int main(int argc, char** argv) {
     snprintf(want, sizeof want, "%ld.%ld.%ld.%ld", (long)st1.st_mtime, (long)st1.st_size,
              (long)st2.st_mtime, (long)st2.st_size);
     char stamp[512];
-    snprintf(stamp, sizeof stamp, "%s/%s", cache ? cache : home ? home : "/tmp", cache ? "omni-stamp" : ".cache/omni-stamp");
+    /* ~/.cache/mozilla is the cache directory the sailjail permission whitelists. */
+    snprintf(stamp, sizeof stamp, "%s/.cache/mozilla/omni-stamp", home ? home : "/tmp");
     FILE* f = fopen(stamp, "r");
     if (f) {
       if (!fgets(have, sizeof have, f)) have[0] = 0;
