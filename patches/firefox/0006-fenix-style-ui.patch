@@ -106,7 +106,7 @@ index 0000000000000000000000000000000000000000..41881980fa619ea62f580b56b9633c78
 +  }
 +}
 diff --git a/browser/components/aboutlogins/content/aboutLogins.html b/browser/components/aboutlogins/content/aboutLogins.html
-index 9bbf5e69b17139d5063977334a869db090af3de1..3264c578ac78c847ddaf1ff848bd83bf183817b4 100644
+index c4fc902197c36552e53b6c9a629f2152a773351a..3b0f8f50f72765f3aec901d297dd7baaf4ee4ddd 100644
 --- a/browser/components/aboutlogins/content/aboutLogins.html
 +++ b/browser/components/aboutlogins/content/aboutLogins.html
 @@ -29,6 +29,7 @@
@@ -114,12 +114,12 @@ index 9bbf5e69b17139d5063977334a869db090af3de1..3264c578ac78c847ddaf1ff848bd83bf
      <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins.css">
 +    <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins-phone.css">
-     <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
      <link rel="icon" href="chrome://branding/content/icon32.png">
    </head>
-@@ -266,6 +267,7 @@
+   <body>
+@@ -259,6 +260,7 @@
+       <script type="module" src="chrome://browser/content/aboutlogins/components/login-message-popup.mjs"></script>
        <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
-       <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
        <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item.css">
 +      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item-phone.css">
        <div class="container">
@@ -147,7 +147,7 @@ index 0000000000000000000000000000000000000000..78bb64c1aee32b47ca6fe1aecc7ff000
 +  }
 +}
 diff --git a/browser/components/aboutlogins/jar.mn b/browser/components/aboutlogins/jar.mn
-index 1db18ccaeb1a71bfc31f0999869fc4e8bb00cf2d..6b1ad6c575627f02e393db1c604ff34bde70260a 100644
+index d5c01ef4c1d3b8e86c57d32ac0a40dafa6e52adb..9e027f6b956b597e50ac36298a6a1ad2c39e7e87 100644
 --- a/browser/components/aboutlogins/jar.mn
 +++ b/browser/components/aboutlogins/jar.mn
 @@ -25,6 +25,7 @@ browser.jar:
@@ -326,10 +326,10 @@ index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051ca
  
      // Create a new browser in the real popup.
 diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-index be93a60a3361a874a0b4705c62c55a938a2f0947..5e44c711d5a6528b9f71b0ebb76c1f26bd0c3618 100644
+index 0f9e7b9b487432c2a3d6e9768635b0b131a712cd..910523185aaa7666e9dc18c43d394cf711951d74 100644
 --- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
 +++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-@@ -35,6 +35,8 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -39,6 +39,8 @@ const lazy = XPCOMUtils.declareLazy({
    PictureInPicture:
      "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
    PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
@@ -338,7 +338,7 @@ index be93a60a3361a874a0b4705c62c55a938a2f0947..5e44c711d5a6528b9f71b0ebb76c1f26
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ReducedProtectionNotification:
      "resource:///modules/ReducedProtectionNotification.sys.mjs",
-@@ -8490,6 +8492,13 @@ export class Tabbrowser {
+@@ -8569,6 +8571,13 @@ export class Tabbrowser {
      aTab,
      { replaceLastTab = false, extraOptions = null, ...features } = {}
    ) {
@@ -731,7 +731,7 @@ index 0000000000000000000000000000000000000000..3996dfe7db80af485cc7ea1e4f14fbc5
 +  }
 +}
 diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
-index 2b904664872aaebb2aa9b5fd29646b921c9413c8..ac04710f9b6c4908d3e116975a87eee818785013 100644
+index 827f2323e5ffe664422bcd6eebfad90045e12b94..afa329a8c18e395e7c699a06041f4f9e62f56064 100644
 --- a/browser/themes/shared/preferences/preferences.css
 +++ b/browser/themes/shared/preferences/preferences.css
 @@ -71,6 +71,10 @@
@@ -817,7 +817,7 @@ index 1aeaa244b0671480254c89534dcb64f7898d624b..96682c06354aa5b4eab648b210cdd743
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832fe3adcbd0 100644
+index fb87510c203dfc2ebc8059039d56ff7ae09f7c83..3e2be077456a5eb3c5fc059af3a1e90a42fe9a9b 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -834,7 +834,7 @@ index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832f
  - name: apz.max_tap_time
    type: RelaxedAtomicInt32
    value: 300
-@@ -4159,6 +4166,13 @@
+@@ -4170,6 +4177,13 @@
    value: false
    mirror: always
  
@@ -848,7 +848,7 @@ index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832f
  # Timeout clamp in ms for timeouts we clamp.
  - name: dom.min_timeout_value
    type: RelaxedAtomicInt32
-@@ -21884,6 +21898,35 @@
+@@ -21899,6 +21913,35 @@
    value: true
    mirror: always
  

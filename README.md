@@ -126,15 +126,15 @@ It prints a PASS/FAIL table and exits non-zero on any failure. Run `./deploy.sh`
 
 ### Continuous integration
 
-- `nightly-build` tracks upstream `main`: `fetch-firefox.sh` checks it out and applies the patches. If they no longer apply
-  (patch drift) it falls back to the last known-good upstream commit (`patches/firefox/LAST_GOOD`, else `BASE`), warns in the
-  job summary that the base is stale and lists the failing patch, file and hunk. A successful build on latest `main`
-  records its upstream commit in `LAST_GOOD` with a bot commit (`GITHUB_TOKEN`, no extra secrets).
-- `rebase-check` runs daily and on patch changes, before `nightly-build`: `latest` is red when the patches drift from
-  upstream `main` (it lists every failing patch, and opens or refreshes a "Patches no longer apply" issue on scheduled runs),
-  `last-good` is red when the fallback itself is broken. Fix drift by resolving in `../firefox` and running `./export-patches.sh`.
-  `./apply-patches.sh [--all]` does the same locally (`--all` keeps going and reverts failed patches: throwaway checkouts only).
-- `nightly-build` builds the RPM inside the `coderus/sailfishos-platform-sdk` container (the prepared SDK image is cached in ghcr.io as `sfos-fx:<hash>`; toolchains and ccache use the Actions cache) and publishes it as a `nightly-YYYYMMDD` prerelease. The last 7 nightlies are kept. A full Firefox build is heavy; set the repository variable
+- `rebase-check` runs daily and on patch changes: it applies the series to the latest upstream `main` (`fetch-firefox.sh`) and
+  is red on patch drift, naming the failing patch, file and hunk.
+- `rebase` runs daily (before `rebase-check`) and on demand: if `BASE` is behind upstream `main` it re-applies the series with
+  `--3way`, re-exports the patches and bumps `BASE` (`rebase-patches.sh`). When that is clean it pushes `auto/rebase-<sha>` and
+  opens a PR; otherwise it opens or refreshes an issue listing the conflicting hunks and the upstream commits that touched
+  those files since `BASE`. It needs only `GITHUB_TOKEN`, with "Allow GitHub Actions to create and approve pull requests" enabled.
+  Resolve conflicts by running `./rebase-patches.sh`, fixing the markers in the scratch checkout (`../firefox-rebase`) and
+  `./export-patches.sh ../firefox-rebase`. `./apply-patches.sh [--all]` applies the series locally (`--all` carries on and reverts failed patches: throwaway checkouts only).
+- `nightly-build` runs after a green `rebase-check`, always builds latest upstream `main` with the patches applied (it fails on conflicts) and builds the RPM inside the `coderus/sailfishos-platform-sdk` container (the prepared SDK image is cached in ghcr.io as `sfos-fx:<hash>`; toolchains and ccache use the Actions cache) and publishes it as a `nightly-YYYYMMDD` prerelease. The last 7 nightlies are kept. A full Firefox build is heavy; set the repository variable
   `SFOS_RUNNER` to a larger runner label if `ubuntu-latest` is too small.
 
 ## License

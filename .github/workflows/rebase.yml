@@ -1,0 +1,54 @@
+name: rebase
+# Keeps the patch series on top of upstream main. On drift it re-applies the series to latest main (git apply --3way),
+# re-exports the patches and bumps patches/firefox/BASE:
+#  - clean: pushes branch auto/rebase-<sha> and opens a PR;
+#  - conflicts: opens or refreshes an issue listing the conflicting hunks and the upstream commits that touched those files.
+# Needs only GITHUB_TOKEN. Pull requests from Actions must be allowed in Settings > Actions > General > Workflow permissions.
+on:
+  schedule: [{cron: "30 1 * * *"}]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  rebase:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Rebase the patches onto latest upstream main
+        id: rebase
+        run: |
+          rc=0
+          DRIFT_REPORT="$RUNNER_TEMP/drift.md" ./rebase-patches.sh ../firefox-rebase || rc=$?
+          [ -f "$RUNNER_TEMP/drift.md" ] && cat "$RUNNER_TEMP/drift.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - name: Open a pull request with the refreshed patches
+        if: success() && steps.rebase.outputs.status == 'rebased'
+        run: |
+          short=$(echo "${{ steps.rebase.outputs.latest }}" | cut -c1-12)
+          branch="auto/rebase-$short"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch already exists"; exit 0
+          fi
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout -b "$branch"
+          git add patches
+          git commit -m "Rebase patches onto upstream $short"
+          git push origin "$branch"
+          gh pr create --base "${{ github.event.repository.default_branch }}" --head "$branch" \
+            --title "Rebase patches onto upstream $short" \
+            --body "Patches re-applied with \`git apply --3way\` and re-exported; BASE is now \`${{ steps.rebase.outputs.latest }}\`. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - name: Open or refresh an issue with the conflicts
+        if: failure() && steps.rebase.outputs.status == 'conflict'
+        run: |
+          title="Patches no longer apply to upstream Firefox main"
+          body="$(cat "$RUNNER_TEMP/drift.md")
+
+          Reproduce: \`./rebase-patches.sh\`, resolve in the scratch checkout, then \`./export-patches.sh <checkout>\`.
+          Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          n=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
