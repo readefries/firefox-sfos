@@ -48,6 +48,7 @@ update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
 %{_bindir}/%{name}-set-default
 %attr(2755,root,privileged) %{_libexecdir}/%{name}-raise
 %{_datadir}/dbus-1/services/nl.readefries.FirefoxSfos.service
+%{_sysconfdir}/dconf/db/nemo.d/90-firefox-sfos-rotation.txt
 %{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/128x128/apps/%{name}.png
