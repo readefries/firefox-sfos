@@ -23,3 +23,16 @@ pref("ui.prefersReducedMotion", 1);
 pref("toolkit.cosmeticAnimations.enabled", false);
 // lipstick ignores xdg_positioner constraint adjustment, so layout must flip popups inside the window.
 pref("widget.wayland.constrain-popups-to-window", true);
+// Fat-finger hit testing (as on Android). Radii are mm converted via the screen DPI, which Wayland/lipstick may misreport, so pin it.
+pref("layout.css.dpi", 397);
+pref("ui.touch.radius.enabled", true);
+pref("ui.touch.radius.topmm", 3);
+pref("ui.touch.radius.rightmm", 3);
+pref("ui.touch.radius.bottommm", 3);
+pref("ui.touch.radius.leftmm", 3);
+pref("ui.mouse.radius.enabled", true);
+pref("ui.mouse.radius.topmm", 3);
+pref("ui.mouse.radius.rightmm", 3);
+pref("ui.mouse.radius.bottommm", 3);
+pref("ui.mouse.radius.leftmm", 3);
+pref("ui.mouse.radius.reposition", true);
