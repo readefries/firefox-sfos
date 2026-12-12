@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Smoke tests for the phone layout, driven over Marionette in a headless dev copy on the phone.
+
+  flock /tmp/phone.lock tests/smoke/run.py            run against the dev copy in ~/ffsfos (see deploy.sh)
+  tests/smoke/run.py --no-launch [--port 2828]        use an already running Firefox with Marionette
+
+Two sessions are started with fresh profiles: the default phone layout, then
+browser.window.phone-layout=false. Exits non-zero if any check fails.
+"""
+import argparse
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEV_RUN = os.path.join(HERE, "..", "..", "tools-ft", "dev-run.sh")
+
+
+class Marionette:
+    def __init__(self, port, timeout=90):
+        end = time.time() + timeout
+        while True:
+            try:
+                self.sock = socket.create_connection(("127.0.0.1", port), timeout=10)
+                self.f = self.sock.makefile("rb")
+                self._read()
+                break
+            except (OSError, ValueError, EOFError):
+                if time.time() > end:
+                    raise SystemExit("Marionette did not come up on port %d" % port)
+                time.sleep(2)
+        self.sock.settimeout(120)
+        self.n = 0
+        self.call("WebDriver:NewSession", {"capabilities": {}})
+        self.call("Marionette:SetContext", {"value": "chrome"})
+
+    def _read(self):
+        head = b""
+        while not head.endswith(b":"):
+            c = self.f.read(1)
+            if not c:
+                raise EOFError
+            head += c
+        return json.loads(self.f.read(int(head[:-1])))
+
+    def call(self, cmd, params=None):
+        self.n += 1
+        msg = json.dumps([0, self.n, cmd, params or {}]).encode()
+        self.sock.sendall(str(len(msg)).encode() + b":" + msg)
+        r = self._read()
+        if r[2]:
+            raise RuntimeError(r[2].get("message", r[2]) if isinstance(r[2], dict) else r[2])
+        return r[3]
+
+    def js(self, script):
+        return self.call("WebDriver:ExecuteScript", {"script": script, "args": []})["value"]
+
+
+GEOM = """
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rect = e => { let r = e.getOuterScreenRect(); return {l: r.x, t: r.y, r: r.x + r.width, b: r.y + r.height, w: r.width, h: r.height}; };
+"""
+
+# Opens a panel, waits for it to be open and returns its geometry relative to the window and toolbox.
+PANEL = GEOM + """
+const [open, getPanel] = ARGS;
+const panel = () => eval(getPanel);
+await eval(open);
+for (let i = 0; i < 40 && panel().state != "open"; i++) await sleep(250);
+await sleep(1000);
+let p = panel(), out = {state: p.state, id: p.id};
+if (p.state == "open") {
+  out.panel = rect(p);
+  out.win = rect(document.documentElement);
+  out.toolbox = rect(document.getElementById("navigator-toolbox"));
+  p.hidePopup();
+  for (let i = 0; i < 20 && p.state != "closed"; i++) await sleep(250);
+}
+return out;
+"""
+
+TRAY = """return (async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  document.getElementById("alltabs-button").click();
+  const p = document.getElementById("allTabsMenu-allTabsView").closest("panel");
+  for (let i = 0; i < 40 && p.state != "open"; i++) await sleep(250);
+  await sleep(1000);
+  let n = document.querySelectorAll("#allTabsMenu-allTabsView .all-tabs-item").length;
+  p.hidePopup();
+  for (let i = 0; i < 20 && p.state != "closed"; i++) await sleep(250);
+  return {state: p.state, items: n, tabs: gBrowser.tabs.length};
+})()"""
+
+
+def check_panel(m, name, open_js, panel_js, results):
+    script = "const ARGS = %s; return (async () => {%s})();" % (json.dumps([open_js, panel_js]), PANEL)
+    try:
+        g = m.js(script)
+    except Exception as e:
+        results.append((name + " opens", False, str(e)[:100]))
+        return
+    if g["state"] != "open":
+        results.append((name + " opens", False, "state=" + g["state"]))
+        return
+    p, w, t = g["panel"], g["win"], g["toolbox"]
+    tol = 2
+    inside = p["l"] >= w["l"] - tol and p["r"] <= w["r"] + tol and p["t"] >= w["t"] - tol and p["b"] <= w["b"] + tol
+    results.append((name + " opens", True, g["id"]))
+    results.append((name + " inside window", inside, "panel x %d..%d y %d..%d, window x %d..%d y %d..%d" % (
+        p["l"], p["r"], p["t"], p["b"], w["l"], w["r"], w["t"], w["b"])))
+    results.append((name + " above toolbox", p["b"] <= t["t"] + tol, "panel bottom %d, toolbox top %d" % (p["b"], t["t"])))
+    ratio = p["w"] / w["w"]
+    results.append((name + " width ~ window", 0.9 <= ratio <= 1.01, "%.2f of window width" % ratio))
+
+
+def phone_checks(m, results):
+    results.append(("phone layout pref on", m.js("return Services.prefs.getBoolPref('browser.window.phone-layout', false)") is True, ""))
+    lay = m.js(GEOM + """
+        let w = rect(document.documentElement), n = rect(document.getElementById("nav-bar"));
+        return {navMid: (n.t + n.b) / 2 - w.t, winH: w.h};""")
+    results.append(("bottom toolbar present", lay["navMid"] > lay["winH"] / 2,
+                    "nav-bar mid %d of %d" % (lay["navMid"], lay["winH"])))
+    m.js("""for (let i = 0; i < 2; i++) gBrowser.addTab("about:blank", {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()});
+            return new Promise(r => setTimeout(r, 1500));""")
+    try:
+        tray = m.js(TRAY)
+        results.append(("tab tray opens and lists tabs", tray["items"] >= tray["tabs"] >= 3,
+                        "%d items for %d tabs" % (tray["items"], tray["tabs"])))
+    except Exception as e:
+        results.append(("tab tray opens and lists tabs", False, str(e)[:100]))
+    panels = [
+        ("appMenu", "PanelUI.show()", "document.getElementById('appMenu-popup')"),
+        ("all-tabs", "document.getElementById('alltabs-button').click()",
+         "document.getElementById('allTabsMenu-allTabsView').closest('panel')"),
+        ("extensions", "gUnifiedExtensions.togglePanel()", "document.getElementById('unified-extensions-panel')"),
+        ("page-action", "BrowserPageActions.showPanel()", "document.getElementById('pageActionPanel')"),
+    ]
+    for name, open_js, panel_js in panels:
+        check_panel(m, name, open_js, panel_js, results)
+
+
+def desktop_checks(m, results):
+    results.append(("phone layout pref off", m.js("return Services.prefs.getBoolPref('browser.window.phone-layout', true)") is False, ""))
+    lay = m.js(GEOM + """
+        let w = rect(document.documentElement), n = rect(document.getElementById("nav-bar")),
+            b = rect(gBrowser.selectedBrowser);
+        let vis = id => { let e = document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display != "none"; };
+        return {navMid: (n.t + n.b) / 2 - w.t, winH: w.h, navAboveContent: n.b <= b.t + 2,
+                tabs: vis("TabsToolbar"), ext: vis("unified-extensions-button"), sidebar: vis("sidebar-button"),
+                alltabs: vis("alltabs-button")};""")
+    results.append(("desktop: nav-bar on top", lay["navAboveContent"] and lay["navMid"] < lay["winH"] / 2,
+                    "nav-bar mid %d of %d" % (lay["navMid"], lay["winH"])))
+    results.append(("desktop: tab strip visible", lay["tabs"], ""))
+    results.append(("desktop: extensions button visible", lay["ext"], ""))
+    results.append(("desktop: sidebar button visible", lay["sidebar"], ""))
+    results.append(("desktop: all-tabs button visible", lay["alltabs"], ""))
+    check_panel(m, "desktop appMenu", "PanelUI.show()", "document.getElementById('appMenu-popup')", results)
+
+
+class Device:
+    def __init__(self, host, rdir, port):
+        self.host, self.rdir, self.port = host, rdir, port
+        self.pid = None
+        self.fwd = None
+
+    def ssh(self, cmd):
+        return subprocess.run(["ssh", "-o", "ConnectTimeout=15", self.host, cmd], check=True, stdout=subprocess.PIPE,
+                              text=True).stdout.strip()
+
+    def start(self, userjs):
+        subprocess.run(["scp", "-q", DEV_RUN, "%s:%s/dev-run.sh" % (self.host, self.rdir)], check=True)
+        prof = "$HOME/%s-smoke/profile" % self.rdir
+        self.pid = self.ssh(
+            "chmod +x ~/%(d)s/dev-run.sh; rm -rf %(p)s; mkdir -p %(p)s; printf '%%s' '%(u)s' > %(p)s/user.js; cd ~/%(d)s; "
+            "SFOS_HEADLESS=1 SFOS_PROFILE=%(p)s nohup ./dev-run.sh --marionette > ~/%(d)s-smoke/out.log 2>&1 </dev/null & echo $!"
+            % {"d": self.rdir, "p": prof, "u": userjs})
+        self.fwd = subprocess.Popen(["ssh", "-N", "-L", "%d:127.0.0.1:2828" % self.port, self.host])
+
+    def stop(self):
+        if self.fwd:
+            self.fwd.terminate()
+            self.fwd.wait()
+            self.fwd = None
+        if self.pid:
+            self.ssh("kill %s 2>/dev/null; sleep 3; kill -0 %s 2>/dev/null && kill -9 %s; true" % ((self.pid,) * 3))
+            self.pid = None
+
+
+def run_session(args, userjs, checks):
+    results = []
+    dev = None
+    if not args.no_launch:
+        dev = Device(args.host, args.remote_dir, args.port)
+        dev.start(userjs)
+    try:
+        m = Marionette(args.port)
+        m.js("return new Promise(r => setTimeout(r, 3000))")
+        checks(m, results)
+    except BaseException as e:
+        results.append(("session", False, "%s: %s" % (type(e).__name__, str(e)[:100])))
+    finally:
+        if dev:
+            dev.stop()
+    return results
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-launch", action="store_true", help="use a Firefox already listening on --port")
+    ap.add_argument("--host", default="sailfish.usb")
+    ap.add_argument("--remote-dir", default="ffsfos", help="dev copy directory under the phone's $HOME")
+    ap.add_argument("--port", type=int, default=2828)
+    ap.add_argument("--only", choices=["phone", "desktop"])
+    args = ap.parse_args()
+    results = []
+    if args.only != "desktop":
+        results += run_session(args, "", phone_checks)
+    if args.only != "phone":
+        results += run_session(args, 'user_pref("browser.window.phone-layout", false);', desktop_checks)
+    w = max(len(r[0]) for r in results)
+    for name, ok, info in results:
+        print("%-*s  %s  %s" % (w, name, "PASS" if ok else "FAIL", info))
+    failed = [r for r in results if not r[1]]
+    print("\n%d checks, %d failed" % (len(results), len(failed)))
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

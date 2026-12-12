@@ -37,7 +37,9 @@ Which upstream Firefox an RPM was built from is recorded in the RPM version and 
 | `build-gtk3-sysroot.sh`, `maliit-im/` | GTK3 and the Maliit input method plugin for the Sailfish sysroot. |
 | `rpm/` | Spec file, launcher, sailjail permission file, desktop file and default prefs (`sfos.js`). |
 | `deploy.sh`, `build-rpm.sh` | Package a build, copy it to a phone, or build the RPM. |
-| `apply-patches.sh`, `export-patches.sh` | Apply or regenerate the patch series. |
+| `apply-patches.sh`, `export-patches.sh`, `patches/series.map` | Apply or regenerate the patch series; the map assigns each Firefox file to a patch. |
+| `tests/smoke/` | Marionette smoke tests of the phone layout, run on the phone. |
+| `tools-ft/dev-run.sh` | Launcher for the dev copy in `~/ffsfos` (purges stale caches like `rpm/launcher`). |
 | `.github/workflows/` | Daily patch check and nightly build. |
 
 ## Build
@@ -84,8 +86,30 @@ repository, and a few hours.
    `./deploy.sh` without `--no-device` also copies the staged build to `~/ffsfos` on a phone reachable as
    `sailfish.usb`, for quick tests without installing the RPM.
 
-After changing only front-end files (CSS, JS), `./mach build faster` is enough. Clear the dev profile's
-`startupCache` before testing, because it is not invalidated by such builds.
+After changing only front-end files (CSS, JS), `./mach build faster` is enough. Start the dev copy with
+`~/ffsfos/dev-run.sh` (copied there by `deploy.sh`): like the RPM launcher it passes `-purgecaches` when
+`omni.ja` changed, because the startup cache is not invalidated by such builds.
+
+### Patch series
+
+`./export-patches.sh` writes `patches/firefox/*.patch` from the Firefox checkout's tracked, staged and untracked
+changes against its HEAD (which becomes `BASE`). Every changed file must match a line of `patches/series.map`
+(`<patch> <glob>`, first match wins); a new file that is not mapped makes the export fail, so add it there.
+`./export-patches.sh --check` applies the series to `BASE` in a scratch index and fails if the result differs
+from the checkout. `apply-patches.sh` fetches `BASE` when a shallow clone lacks it and names the failing patch and files.
+
+### Smoke tests
+
+```
+flock /tmp/phone.lock tests/smoke/run.py
+```
+
+Starts the dev copy in `~/ffsfos` headless (1032x2272) on the phone (`sailfish.usb`, fresh profile, Marionette
+forwarded to port 2828) and checks: phone layout and bottom toolbar, the tab tray, and that the app menu,
+all-tabs, extensions and page-action panels open inside the window, above `#navigator-toolbox` and about as wide as
+the window. A second session with `browser.window.phone-layout=false` checks the desktop layout is intact.
+It prints a PASS/FAIL table and exits non-zero on any failure. Run `./deploy.sh` first so the copy is current;
+`--no-launch` tests an already running Firefox, `--only phone|desktop` runs one session.
 
 ### Continuous integration
 
