@@ -1,5 +1,5 @@
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index 448adc67cf33..02efa61e4f46 100644
+index 448adc67cf33e800c626e7d46fbc80d3eb30a0c0..02efa61e4f461bbe67af6bb48b7485a07eb71404 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
 @@ -265,6 +265,10 @@ pref("browser.uitour.surveyDuration", 7200);
@@ -14,91 +14,256 @@ index 448adc67cf33..02efa61e4f46 100644
  // while the user is in a touch environment (such as Windows tablet mode).
  // The effective default is derived at startup from browser.nova.enabled (see
 diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
-index 07d46bd98d34..21c96c423555 100644
+index 07d46bd98d346c28334370299707439c043b9b60..20b2bdd51e4f07aced9c49d81c30aec32d5f0dfc 100644
 --- a/browser/components/customizableui/CustomizableUI.sys.mjs
 +++ b/browser/components/customizableui/CustomizableUI.sys.mjs
-@@ -364,6 +364,12 @@ var CustomizableUIInternal = {
-       false
-     );
- 
-+    // On phones the tab strip is hidden by CSS; tab switching and opening
-+    // live in the nav bar instead.
-+    let phoneLayout = Services.prefs.getBoolPref(
-+      "browser.window.phone-layout",
-+      false
+@@ -16,6 +16,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   HomePage: "resource:///modules/HomePage.sys.mjs",
+   PanelMultiView:
+     "moz-src:///browser/components/customizableui/PanelMultiView.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+   ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
+ });
+@@ -383,6 +385,10 @@ var CustomizableUIInternal = {
+       lazy.resetPBMToolbarButtonEnabled ? "reset-pbm-toolbar-button" : null,
+       lazy.fireButtonEnabled ? "fire-button" : null,
+     ].filter(name => name);
++    navbarPlacements = lazy.PhoneLayout.defaultPlacements(
++      CustomizableUI.AREA_NAVBAR,
++      navbarPlacements
 +    );
-     let navbarPlacements = [
-       lazy.sidebarRevampEnabled ? "sidebar-button" : null,
-       "back-button",
-@@ -376,6 +382,8 @@ var CustomizableUIInternal = {
-       "vertical-spacer",
-       "urlbar-container",
-       "spring",
-+      phoneLayout ? "new-tab-button" : null,
-+      phoneLayout ? "alltabs-button" : null,
-       "downloads-button",
-       AppConstants.MOZ_DEV_EDITION ? "developer-button" : null,
-       lazy.ippEnabled ? "ipprotection-button" : null,
-@@ -418,12 +426,12 @@ var CustomizableUIInternal = {
+ 
+     this.registerArea(
+       CustomizableUI.AREA_NAVBAR,
+@@ -416,14 +422,17 @@ var CustomizableUIInternal = {
+       CustomizableUI.AREA_TABSTRIP,
+       {
          type: CustomizableUI.TYPE_TOOLBAR,
-         defaultPlacements: [
-           "tabbrowser-tabs",
+-        defaultPlacements: [
+-          "tabbrowser-tabs",
 -          "new-tab-button",
-+          phoneLayout ? null : "new-tab-button",
-           "spring",
+-          "spring",
 -          "alltabs-button",
-+          phoneLayout ? null : "alltabs-button",
-           "smartwindow-group-tabs-button",
-           "ai-window-toggle",
+-          "smartwindow-group-tabs-button",
+-          "ai-window-toggle",
 -        ],
-+        ].filter(name => name),
++        defaultPlacements: lazy.PhoneLayout.defaultPlacements(
++          CustomizableUI.AREA_TABSTRIP,
++          [
++            "tabbrowser-tabs",
++            "new-tab-button",
++            "spring",
++            "alltabs-button",
++            "smartwindow-group-tabs-button",
++            "ai-window-toggle",
++          ]
++        ),
          verticalTabsDefaultPlacements: [],
          defaultCollapsed: null,
        },
-@@ -551,6 +559,25 @@ var CustomizableUIInternal = {
+@@ -551,6 +560,8 @@ var CustomizableUIInternal = {
        return;
      }
  
-+    if (Services.prefs.getBoolPref("browser.window.phone-layout", false)) {
-+      // Profiles created before the phone layout still keep these buttons in
-+      // the hidden tab strip.
-+      let placements = gSavedState.placements;
-+      let navbar = placements?.["nav-bar"];
-+      if (navbar) {
-+        let tabs = placements.TabsToolbar;
-+        for (let id of ["new-tab-button", "alltabs-button"]) {
-+          if (tabs) {
-+            placements.TabsToolbar = tabs = tabs.filter(i => i != id);
-+          }
-+          if (!navbar.includes(id)) {
-+            let at = navbar.indexOf("downloads-button");
-+            navbar.splice(at == -1 ? navbar.length : at, 0, id);
-+          }
-+        }
-+      }
-+    }
++    lazy.PhoneLayout.migrateSavedPlacements(gSavedState.placements);
 +
      let currentVersion = gSavedState.currentVersion;
      for (let [id, widget] of gPalette) {
        if (widget.defaultArea) {
-@@ -8360,7 +8387,11 @@ class OverflowableToolbar {
+@@ -8360,7 +8371,8 @@ class OverflowableToolbar {
     *   Resolves once any movement of toolbar items has completed.
     */
    async #checkOverflow() {
 -    if (!this.#enabled) {
-+    if (
-+      !this.#enabled ||
-+      Services.prefs.getBoolPref("browser.window.phone-layout", false)
-+    ) {
++    if (!this.#enabled || lazy.PhoneLayout.isActive()) {
 +      // The phone layout wraps the toolbar items instead of overflowing them.
        return;
      }
  
+diff --git a/browser/components/customizableui/PhoneLayout.sys.mjs b/browser/components/customizableui/PhoneLayout.sys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..77465cfb1a9fd9bd1eb20d2e27eca2f330f2d6c0
+--- /dev/null
++++ b/browser/components/customizableui/PhoneLayout.sys.mjs
+@@ -0,0 +1,162 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++/**
++ * Phone-only front-end behaviour, enabled by `browser.window.phone-layout`.
++ * Every function is a no-op when the pref is off.
++ */
++
++const PREF_ACTIVE = "browser.window.phone-layout";
++const PREF_BOTTOM_TOOLBAR = "browser.phone-layout.bottom-toolbar";
++
++// Panels that span the window width and hang off the whole toolbox.
++const TOOLBOX_PANELS = [
++  "appMenu-popup",
++  "customizationui-widget-panel",
++  "pageActionPanel",
++  "widget-overflow",
++  "unified-extensions-panel",
++];
++
++const TAB_BUTTONS = ["new-tab-button", "alltabs-button"];
++
++export const PhoneLayout = {
++  /**
++   * @returns {boolean} Whether the phone layout is enabled.
++   */
++  isActive() {
++    return Services.prefs.getBoolPref(PREF_ACTIVE, false);
++  },
++
++  isBottomToolbar() {
++    return (
++      this.isActive() && Services.prefs.getBoolPref(PREF_BOTTOM_TOOLBAR, false)
++    );
++  },
++
++  /**
++   * Returns the anchor and options a panel must be opened with. Panels that
++   * are not toolbox panels, or any panel when the layout is off, are returned
++   * unchanged.
++   *
++   * @param {Element} panel
++   * @param {Element} anchor
++   * @param {string|object} options Position string or openPopup options.
++   * @returns {{anchor: Element, options: string|object}}
++   */
++  panelPlacement(panel, anchor, options) {
++    let toolbox = panel.ownerDocument.getElementById("navigator-toolbox");
++    if (!this.isActive() || !toolbox || !TOOLBOX_PANELS.includes(panel.id)) {
++      return { anchor, options };
++    }
++    let position = this.isBottomToolbar() ? "before_start" : "after_start";
++    if (typeof options == "string") {
++      return { anchor: toolbox, options: position };
++    }
++    return { anchor: toolbox, options: { ...options, position } };
++  },
++
++  /**
++   * Limits how far an extension popup may grow after it opened to the window,
++   * instead of the screen.
++   *
++   * @param {Window} win
++   * @param {Element} panel
++   * @param {{top: number, bottom: number}} extraHeight Growth room computed
++   *   from the screen.
++   * @returns {{top: number, bottom: number}}
++   */
++  clampExtraHeight(win, panel, extraHeight) {
++    if (!this.isActive()) {
++      return extraHeight;
++    }
++    let rect = panel.getBoundingClientRect();
++    return {
++      top: Math.min(extraHeight.top, Math.max(0, rect.top)),
++      bottom: Math.min(
++        extraHeight.bottom,
++        Math.max(0, win.innerHeight - rect.bottom)
++      ),
++    };
++  },
++
++  /**
++   * Adjusts the default placements of a toolbar: the tab strip is hidden, so
++   * its new tab and tab list buttons live in the nav bar.
++   *
++   * @param {string} areaId
++   * @param {string[]} placements
++   * @returns {string[]}
++   */
++  defaultPlacements(areaId, placements) {
++    if (!this.isActive()) {
++      return placements;
++    }
++    if (areaId == "TabsToolbar") {
++      return placements.filter(id => !TAB_BUTTONS.includes(id));
++    }
++    if (areaId == "nav-bar") {
++      let result = [...placements];
++      let at = result.indexOf("downloads-button");
++      result.splice(at == -1 ? result.length : at, 0, ...TAB_BUTTONS);
++      return result;
++    }
++    return placements;
++  },
++
++  /**
++   * Moves the tab buttons of a profile that predates the phone layout from
++   * the hidden tab strip to the nav bar. Mutates the saved placements.
++   *
++   * @param {object} placements Saved placements, by area id.
++   */
++  migrateSavedPlacements(placements) {
++    let navbar = placements?.["nav-bar"];
++    if (!this.isActive() || !navbar) {
++      return;
++    }
++    for (let id of TAB_BUTTONS) {
++      if (placements.TabsToolbar) {
++        placements.TabsToolbar = placements.TabsToolbar.filter(i => i != id);
++      }
++      if (!navbar.includes(id)) {
++        let at = navbar.indexOf("downloads-button");
++        navbar.splice(at == -1 ? navbar.length : at, 0, id);
++      }
++    }
++  },
++
++  /**
++   * Shows the number of open tabs on the all-tabs button, since the tab strip
++   * is hidden.
++   *
++   * @param {Window} win
++   */
++  updateTabCountBadge(win) {
++    let button = win.document.getElementById("alltabs-button");
++    if (this.isActive() && button) {
++      button.setAttribute(
++        "tabcount",
++        win.gBrowser.tabs.filter(t => !t.closing).length
++      );
++    }
++  },
++
++  /**
++   * Closes extension pop-out windows when the main window closes; otherwise
++   * they would keep the app and its profile lock alive.
++   *
++   * @param {Window} win The closing main window.
++   */
++  closePopoutWindows(win) {
++    if (!this.isActive() || !win.toolbar.visible) {
++      return;
++    }
++    for (let other of Services.wm.getEnumerator("navigator:browser")) {
++      if (other != win && !other.toolbar.visible && !other.closed) {
++        other.close();
++      }
++    }
++  },
++};
 diff --git a/browser/components/tabbrowser/content/tabs.mjs b/browser/components/tabbrowser/content/tabs.mjs
-index 48df1e5ca95f..3c096c9ca62a 100644
+index 48df1e5ca95fd687f356458563df5c5ee8ada07f..8da30604163a35ab7a1333f5bf7ce9917b509747 100644
 --- a/browser/components/tabbrowser/content/tabs.mjs
 +++ b/browser/components/tabbrowser/content/tabs.mjs
-@@ -60,6 +60,7 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
+@@ -26,6 +26,8 @@ const lazy = XPCOMUtils.declareLazy({
+     "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+   NewTabPagePreloading:
+     "moz-src:///browser/components/tabbrowser/NewTabPagePreloading.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+   ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
+   showTabHoverPreview: {
+@@ -60,6 +62,7 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
  
      this.addEventListener("TabSelect", this);
      this.addEventListener("TabClose", this);
@@ -106,39 +271,36 @@ index 48df1e5ca95f..3c096c9ca62a 100644
      this.addEventListener("TabAttrModified", this);
      this.addEventListener("TabHide", this);
      this.addEventListener("TabShow", this);
-@@ -301,10 +302,27 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
+@@ -301,10 +304,16 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
        this._invalidateCachedVisibleTabs();
      }
      this._handleTabSelect();
-+    this.updateTabCountBadge();
++    lazy.PhoneLayout.updateTabCountBadge(window);
    }
  
    on_TabClose(event) {
      this._hiddenSoundPlayingStatusChanged(event.target, { closed: true });
-+    this.updateTabCountBadge();
++    lazy.PhoneLayout.updateTabCountBadge(window);
 +  }
 +
 +  on_TabOpen() {
-+    this.updateTabCountBadge();
-+  }
-+
-+  // The phone layout hides the strip, so the all-tabs button shows the count.
-+  updateTabCountBadge() {
-+    let button = document.getElementById("alltabs-button");
-+    if (button) {
-+      button.setAttribute(
-+        "tabcount",
-+        gBrowser.tabs.filter(t => !t.closing).length
-+      );
-+    }
++    lazy.PhoneLayout.updateTabCountBadge(window);
    }
  
    on_TabAttrModified(event) {
 diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
-index e815d6e2dbc7..884da0e99d67 100644
+index e815d6e2dbc7a8fc253f886ba778461aeea5bd35..28a0b775cabd59210246dd2060fa8c5be20e469b 100644
 --- a/browser/themes/shared/browser-shared.css
 +++ b/browser/themes/shared/browser-shared.css
-@@ -60,6 +60,11 @@ body {
+@@ -37,6 +37,7 @@
+ @import url("chrome://browser/skin/UITour.css");
+ @import url("chrome://browser/skin/formautofill-notification.css");
+ @import url("chrome://browser/skin/windowLock.css");
++@import url("chrome://browser/skin/phone-layout.css");
+ 
+ :root,
+ body {
+@@ -60,6 +61,11 @@ body {
      --window-controls-size: 115px;
    }
  
@@ -150,144 +312,3 @@ index e815d6e2dbc7..884da0e99d67 100644
    user-select: none;
    color-scheme: light dark;
    text-rendering: optimizeLegibility;
-@@ -1789,3 +1794,140 @@ popupnotificationcontent {
- #bookmarksToolbarFolderMenu {
-   --menuitem-icon: url("chrome://browser/skin/places/bookmarksToolbar.svg");
- }
-+
-+@media -moz-pref("browser.window.phone-layout") {
-+  #sidebar-button,
-+  #forward-button,
-+  #fxa-toolbar-menu-button,
-+  #vertical-spacer,
-+  .titlebar-buttonbox-container {
-+    display: none;
-+  }
-+
-+  /* Tabs are switched, closed and opened from the nav bar's all-tabs and
-+   * new-tab buttons instead of the strip. */
-+  #TabsToolbar {
-+    display: none;
-+  }
-+
-+  /* Let the urlbar shrink so the added tab buttons stay out of overflow. */
-+  #urlbar-container {
-+    --urlbar-container-min-width: 40px;
-+  }
-+
-+  #nav-bar-customization-target > toolbarspring {
-+    display: none;
-+  }
-+
-+  /* Pinned extension buttons don't fit; they stay reachable through the
-+   * extensions button. */
-+  #nav-bar-customization-target > .webextension-browser-action,
-+  #nav-bar-customization-target > :has(> .webextension-browser-action) {
-+    display: none;
-+  }
-+
-+  #alltabs-button {
-+    position: relative;
-+
-+    &[tabcount]::after {
-+      content: attr(tabcount);
-+      position: absolute;
-+      inset-block-start: 6px;
-+      inset-inline-end: 8px;
-+      min-width: 16px;
-+      box-sizing: border-box;
-+      text-align: center;
-+      font-size: 11px;
-+      font-weight: bold;
-+      line-height: 1;
-+      padding: 2px 4px;
-+      border-radius: 8px;
-+      background: var(--toolbarbutton-icon-fill-attention, currentColor);
-+      color: var(--toolbar-bgcolor, Canvas);
-+      pointer-events: none;
-+    }
-+  }
-+}
-+
-+@media -moz-pref("browser.window.phone-layout") and -moz-pref("browser.phone-layout.bottom-toolbar") {
-+  #navigator-toolbox {
-+    order: 1;
-+  }
-+
-+  #nav-bar {
-+    order: 1;
-+  }
-+
-+  .urlbarView:popover-open {
-+    position-area: block-start span-all;
-+  }
-+}
-+
-+/* Fenix-style two-row toolbar: full-width address bar, then evenly spread
-+ * 48px actions. */
-+@media -moz-pref("browser.window.phone-layout") {
-+  #nav-bar {
-+    flex-wrap: wrap;
-+  }
-+
-+  #nav-bar-customization-target {
-+    display: contents;
-+  }
-+
-+  #urlbar-container {
-+    order: -1;
-+    flex: 1 1 100%;
-+    min-width: 0;
-+    box-sizing: border-box;
-+  }
-+
-+  #nav-bar-customization-target > toolbarbutton,
-+  #PanelUI-button {
-+    flex: 1 1 0;
-+    min-width: 48px;
-+    min-height: 48px;
-+    margin: 0;
-+    justify-content: center;
-+  }
-+
-+  #stop-reload-button {
-+    display: none;
-+  }
-+
-+  #urlbar .searchmode-switcher,
-+  #trust-icon-container,
-+  #tracking-protection-icon-container {
-+    display: none;
-+  }
-+}
-+
-+#appMenu-close-menu-button {
-+  display: none;
-+}
-+
-+@media -moz-pref("browser.window.phone-layout") {
-+  #appMenu-close-menu-button {
-+    display: flex;
-+    min-height: 48px;
-+    font-weight: bold;
-+  }
-+
-+  #appMenu-new-window-button2,
-+  #appMenu-tab-groups-button,
-+  #appMenu-save-file-button2,
-+  #appMenu-print-button2,
-+  #appMenu-zoom-controls,
-+  #appMenu-fullscreen-button2,
-+  #appMenu-report-broken-site-button,
-+  #appMenu-help-button2 {
-+    display: none;
-+  }
-+
-+  #appMenu-mainView .subviewbutton {
-+    min-height: 48px;
-+  }
-+
-+  #appMenu-popup panelview {
-+    max-height: 75vh;
-+  }
-+}

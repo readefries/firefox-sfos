@@ -1,5 +1,5 @@
 diff --git a/dom/base/Document.cpp b/dom/base/Document.cpp
-index cd604f4adb09..046d0d356fdb 100644
+index cd604f4adb09189b8344a93d5de00ae93de2f364..58eef36b9180e1ae6798c101c1c51af434dc17db 100644
 --- a/dom/base/Document.cpp
 +++ b/dom/base/Document.cpp
 @@ -11678,6 +11678,13 @@ nsViewportInfo Document::GetViewportInfo(const ScreenIntSize& aDisplaySize) {
@@ -7,23 +7,25 @@ index cd604f4adb09..046d0d356fdb 100644
        return true;
      }
 +#ifndef MOZ_WIDGET_ANDROID
-+    if (IsAboutPage() || nsContentUtils::IsChromeDoc(this) ||
-+        (mDocumentURI && mDocumentURI->SchemeIs("moz-extension"))) {
-+      // Desktop browser UI and about: pages lay out at the window width.
++    if (StaticPrefs::dom_meta_viewport_ignore_in_internal_pages() &&
++        (IsAboutPage() || nsContentUtils::IsChromeDoc(this) ||
++         (mDocumentURI && mDocumentURI->SchemeIs("moz-extension")))) {
 +      return true;
 +    }
 +#endif
      if (inRDM && bc->ForceDesktopViewport()) {
        // We ignore meta viewport when devtools tells us to force desktop
        // viewport on RDM.
-diff --git a/toolkit/mozapps/extensions/content/aboutaddons.css b/toolkit/mozapps/extensions/content/aboutaddons.css
-index 1e1eef0ce3b4..4a19bf33467f 100644
---- a/toolkit/mozapps/extensions/content/aboutaddons.css
-+++ b/toolkit/mozapps/extensions/content/aboutaddons.css
-@@ -44,6 +44,18 @@
-   }
- }
- 
+diff --git a/toolkit/mozapps/extensions/content/aboutaddons-phone.css b/toolkit/mozapps/extensions/content/aboutaddons-phone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..45b55d5d1be3a7ba3bd021185439715c6385d0ec
+--- /dev/null
++++ b/toolkit/mozapps/extensions/content/aboutaddons-phone.css
+@@ -0,0 +1,15 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
 +@media (max-width: 480px) {
 +  :root {
 +    --main-margin-start: var(--space-small);
@@ -35,7 +37,30 @@ index 1e1eef0ce3b4..4a19bf33467f 100644
 +    --page-nav-margin-inline-start: var(--space-xsmall);
 +  }
 +}
-+
- *|*[hidden] {
-   display: none !important;
- }
+diff --git a/toolkit/mozapps/extensions/content/aboutaddons.html b/toolkit/mozapps/extensions/content/aboutaddons.html
+index 4e6097945f840ecf34a4d4c4d256f3b33ae77e12..2793e2396f7e90e263a48eecacbb84a376717984 100644
+--- a/toolkit/mozapps/extensions/content/aboutaddons.html
++++ b/toolkit/mozapps/extensions/content/aboutaddons.html
+@@ -18,6 +18,10 @@
+       rel="stylesheet"
+       href="chrome://mozapps/content/extensions/aboutaddons.css"
+     />
++    <link
++      rel="stylesheet"
++      href="chrome://mozapps/content/extensions/aboutaddons-phone.css"
++    />
+     <link
+       rel="stylesheet"
+       href="chrome://mozapps/content/extensions/shortcuts.css"
+diff --git a/toolkit/mozapps/extensions/jar.mn b/toolkit/mozapps/extensions/jar.mn
+index d2bec0bed417b2b8795ba8322441da9699a0cd24..b3d806194f28275cdcb0f4acb19ef026df0a0548 100644
+--- a/toolkit/mozapps/extensions/jar.mn
++++ b/toolkit/mozapps/extensions/jar.mn
+@@ -10,6 +10,7 @@ toolkit.jar:
+   content/mozapps/extensions/aboutaddons.mjs                    (content/aboutaddons.mjs)
+   content/mozapps/extensions/aboutaddons-utils.mjs              (content/aboutaddons-utils.mjs)
+   content/mozapps/extensions/aboutaddons.css                    (content/aboutaddons.css)
++  content/mozapps/extensions/aboutaddons-phone.css              (content/aboutaddons-phone.css)
+   content/mozapps/extensions/abuse-reports.mjs                  (content/abuse-reports.mjs)
+   content/mozapps/extensions/components                         (content/components/*.css)
+   content/mozapps/extensions/components                         (content/components/*.mjs)

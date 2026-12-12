@@ -42,6 +42,19 @@ Which upstream Firefox an RPM was built from is recorded in the RPM version and 
 | `tools-ft/dev-run.sh` | Launcher for the dev copy in `~/ffsfos` (purges stale caches like `rpm/launcher`). |
 | `.github/workflows/` | Daily patch check and nightly build. |
 
+## Fork prefs
+
+Native workarounds are off upstream and enabled in `rpm/sfos.js`:
+
+| Pref | Effect |
+|---|---|
+| `widget.wayland.redirect-touch-to-popup` | Replay touches landing on an open popup as pointer events on it (lipstick sends them to the parent surface). |
+| `widget.wayland.keep-popups-on-focus-transfer` | Don't roll up menus when keyboard focus moves to one of the open popups. |
+| `widget.wayland.emulate-fullscreen` | Complete fullscreen transitions locally when the compositor ignores `set_fullscreen`. |
+| `widget.wayland.constrain-popups-to-window` | Flip/constrain popups to the window in layout. |
+| `apz.longtap_contextmenu.enabled` | Long tap fires a contextmenu event (set false to only select text). |
+| `dom.meta-viewport.ignore-in-internal-pages` | Chrome, about: and moz-extension: documents lay out at the window width. |
+
 ## Build
 
 You need a Linux machine with `podman` (optionally via distrobox), a Firefox checkout next to this

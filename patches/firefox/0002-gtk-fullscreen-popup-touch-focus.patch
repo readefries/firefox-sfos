@@ -1,48 +1,179 @@
+diff --git a/widget/gtk/moz.build b/widget/gtk/moz.build
+index cd9101506ff45bc441e66aa1d7ab9f64ed65a7ef..0dedc4ea2545569deab9631a620cba95a5324673 100644
+--- a/widget/gtk/moz.build
++++ b/widget/gtk/moz.build
+@@ -127,6 +127,7 @@ SOURCES += [
+     "MediaKeysEventSourceFactory.cpp",
+     "nsNativeThemeGTK.cpp",  # conflicts with X11 headers
+     "nsWindow.cpp",  # conflicts with X11 headers
++    "nsWindowWaylandWorkarounds.cpp",
+ ]
+ 
+ if CONFIG["MOZ_WAYLAND"]:
 diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
-index 1990af109226..ed25fe241152 100644
+index 1990af109226d61c4865d3f3db54471aaadf1466..1bd2cc2197c494a75f2b85115c37385afbe592d0 100644
 --- a/widget/gtk/nsWindow.cpp
 +++ b/widget/gtk/nsWindow.cpp
-@@ -3118,7 +3118,13 @@ void nsWindow::OnContainerFocusOutEvent(GdkEventFocus* aEvent) {
-       return !sourceNode;
+@@ -182,8 +182,7 @@ constexpr gint kEvents =
+     GDK_PROPERTY_CHANGE_MASK;
+ 
+ /* utility functions */
+-static bool is_mouse_in_window(GdkWindow* aWindow, gdouble aMouseX,
+-                               gdouble aMouseY);
++bool is_mouse_in_window(GdkWindow* aWindow, gdouble aMouseX, gdouble aMouseY);
+ static bool is_drag_threshold_exceeded(GdkEvent* aEvent);
+ static GtkWidget* get_gtk_widget_for_gdk_window(GdkWindow* window);
+ static GdkCursor* get_gtk_cursor(nsCursor aCursor);
+@@ -562,6 +561,7 @@ void nsWindow::Destroy() {
+ 
+   mIsDestroyed = true;
+   mCreated = false;
++  mRedirectedTouchPopup = nullptr;
+ 
+   DestroyNative();
+ 
+@@ -3119,7 +3119,7 @@ void nsWindow::OnContainerFocusOutEvent(GdkEventFocus* aEvent) {
      }();
  
--    if (shouldRollupMenus) {
-+    // Sailfish OS's compositor moves keyboard focus to a popup as soon as it is
-+    // tapped, which would close the menu before the tap reaches it.
-+    const bool popupHasFocus = GdkIsWaylandDisplay() &&
-+                               GetActiveRollupListener() &&
-+                               GetActiveRollupListener()->GetRollupWidget();
-+
-+    if (shouldRollupMenus && !popupHasFocus) {
-       RollupAllMenus();
+     if (shouldRollupMenus) {
+-      RollupAllMenus();
++      RollupMenusUnlessPopupFocused();
      }
  
-@@ -3890,9 +3896,118 @@ void nsWindow::OnTouchpadHoldEvent(GdkTouchpadGesturePhase aPhase, guint aTime,
-   DispatchPanGesture(panEvent);
+     if (RefPtr pm = nsXULPopupManager::GetInstance()) {
+@@ -3893,6 +3893,9 @@ void nsWindow::OnTouchpadHoldEvent(GdkTouchpadGesturePhase aPhase, guint aTime,
+ gboolean nsWindow::OnTouchEvent(GdkEventTouch* aEvent) {
+   LOG("OnTouchEvent: x=%.2f y=%.2f type=%d\n", aEvent->x, aEvent->y,
+       aEvent->type);
++  if (RedirectTouchToPopup(aEvent)) {
++    return TRUE;
++  }
+   if (!mHandleTouchEvent) {
+     // If a popup window was spawned (e.g. as the result of a long-press)
+     // and touch events got diverted to that window within a touch sequence,
+@@ -3908,6 +3911,12 @@ gboolean nsWindow::OnTouchEvent(GdkEventTouch* aEvent) {
+     return FALSE;
+   }
+ 
++  if (IsPopup() && StaticPrefs::widget_wayland_redirect_touch_to_popup()) {
++    // Popups have no APZ to turn taps into clicks, so let GTK replay the
++    // touch as pointer events.
++    return FALSE;
++  }
++
+   EventMessage msg;
+   switch (aEvent->type) {
+     case GDK_TOUCH_BEGIN:
+@@ -5255,6 +5264,8 @@ nsresult nsWindow::MakeFullScreen(bool aFullScreen) {
+     }
+   }
+ 
++  ScheduleEmulatedFullscreenState(aFullScreen);
++
+   MOZ_ASSERT(mLastSizeModeBeforeFullscreen != nsSizeMode_Fullscreen);
+   return NS_OK;
+ }
+@@ -5400,8 +5411,7 @@ nsWindow* nsWindow::FromGdkWindow(GdkWindow* window) {
+   return static_cast<nsWindow*>(user_data);
  }
  
-+static GdkEventSequence* sRedirectedTouchSequence = nullptr;
-+static GdkWindow* sRedirectedTouchWindow = nullptr;
+-static bool is_mouse_in_window(GdkWindow* aWindow, gdouble aMouseX,
+-                               gdouble aMouseY) {
++bool is_mouse_in_window(GdkWindow* aWindow, gdouble aMouseX, gdouble aMouseY) {
+   GdkWindow* window = aWindow;
+   if (!window) {
+     return false;
+diff --git a/widget/gtk/nsWindow.h b/widget/gtk/nsWindow.h
+index fa74d62e9071ef007fdc93b93989e964eeecdd92..d02f447deb5999bc979af80d6e9e772363fcb6e5 100644
+--- a/widget/gtk/nsWindow.h
++++ b/widget/gtk/nsWindow.h
+@@ -330,8 +330,13 @@ class nsWindow : public nsIWidget {
+ 
+   void OnVisibilityNotifyEvent(GdkVisibilityState aState);
+   void OnWindowStateEvent(GtkWidget* aWidget, GdkEventWindowState* aEvent);
++  void EmulateFullscreenState(bool aFullScreen);
++  void ScheduleEmulatedFullscreenState(bool aFullScreen);
+   gboolean OnPropertyNotifyEvent(GtkWidget* aWidget, GdkEventProperty* aEvent);
+   gboolean OnTouchEvent(GdkEventTouch* aEvent);
++  bool RedirectTouchToPopup(GdkEventTouch* aEvent);
++  bool HasFocusedPopup();
++  void RollupMenusUnlessPopupFocused();
+   gboolean OnTouchpadPinchEvent(GdkEventTouchpadPinch* aEvent);
+   void OnTouchpadHoldEvent(GdkTouchpadGesturePhase aPhase, guint aTime,
+                            uint32_t aFingers);
+@@ -645,6 +650,10 @@ class nsWindow : public nsIWidget {
+   GtkWidget* mShell = nullptr;
+   MozContainer* mContainer = nullptr;
+   GdkWindow* mGdkWindow = nullptr;
++  // State of the touch sequence replayed on a popup by RedirectTouchToPopup().
++  GdkEventSequence* mRedirectedTouchSequence = nullptr;
++  RefPtr<nsWindow> mRedirectedTouchPopup;
++  uint32_t mFullscreenEmulationSerial = 0;
+   // mEGLWindow is owned by WaylandSurface or it's X11 ID.
+   void* mEGLWindow = nullptr;
+ #ifdef MOZ_WAYLAND
+diff --git a/widget/gtk/nsWindowWaylandWorkarounds.cpp b/widget/gtk/nsWindowWaylandWorkarounds.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b22b160781cb4a3d768e83f91601bdcd8e3f363
+--- /dev/null
++++ b/widget/gtk/nsWindowWaylandWorkarounds.cpp
+@@ -0,0 +1,220 @@
++/* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 +
-+// Some Wayland compositors (e.g. Sailfish OS lipstick) deliver touches that
-+// land on an open popup to the popup's parent surface. Replay them as pointer
-+// events on the popup so that menus and panels can be tapped.
++// Workarounds in nsWindow for Wayland compositors with incomplete popup,
++// focus and fullscreen handling (e.g. Sailfish OS lipstick). Each one is gated
++// by a widget.wayland.* pref and is a no-op by default.
++
++#include "WidgetUtilsGtk.h"
++#include "mozilla/StaticPrefs_widget.h"
++#include "nsIRollupListener.h"
++#include "nsThreadUtils.h"
++#include "nsWindow.h"
++
++using namespace mozilla;
++using namespace mozilla::widget;
++
++bool is_mouse_in_window(GdkWindow* aWindow, gdouble aMouseX, gdouble aMouseY);
++
++static constexpr uint32_t kFocusTransferDelayMs = 100;
++static constexpr uint32_t kFullscreenEmulationDelayMs = 300;
++
++static void GetOpenPopups(nsTArray<RefPtr<nsIWidget>>& aPopups) {
++  nsIRollupListener* listener = nsIWidget::GetActiveRollupListener();
++  nsCOMPtr<nsIWidget> rollupWidget =
++      listener ? listener->GetRollupWidget() : nullptr;
++  if (!rollupWidget) {
++    return;
++  }
++  AutoTArray<nsIWidget*, 5> chain;
++  listener->GetSubmenuWidgetChain(&chain);
++  aPopups.AppendElement(rollupWidget);
++  for (nsIWidget* widget : chain) {
++    aPopups.AppendElement(widget);
++  }
++}
++
++// Some compositors deliver touches that land on an open popup to the popup's
++// parent surface. Replay them as pointer events on the popup so that menus and
++// panels can be tapped.
 +bool nsWindow::RedirectTouchToPopup(GdkEventTouch* aEvent) {
-+  GdkWindow* target = nullptr;
++  if (!StaticPrefs::widget_wayland_redirect_touch_to_popup() ||
++      !GdkIsWaylandDisplay() || IsPopup()) {
++    return false;
++  }
++
 +  if (aEvent->type == GDK_TOUCH_BEGIN) {
-+    nsIRollupListener* listener = GetActiveRollupListener();
-+    nsCOMPtr<nsIWidget> rollupWidget =
-+        listener ? listener->GetRollupWidget() : nullptr;
-+    if (!rollupWidget) {
-+      return false;
-+    }
-+    AutoTArray<nsIWidget*, 5> widgets;
-+    listener->GetSubmenuWidgetChain(&widgets);
-+    widgets.InsertElementAt(0, rollupWidget.get());
-+    for (nsIWidget* widget : widgets) {
-+      auto* window = (GdkWindow*)widget->GetNativeData(NS_NATIVE_WINDOW);
-+      if (window && window != GetToplevelGdkWindow() &&
-+          is_mouse_in_window(window, aEvent->x_root, aEvent->y_root)) {
++    AutoTArray<RefPtr<nsIWidget>, 6> popups;
++    GetOpenPopups(popups);
++    RefPtr<nsWindow> target;
++    for (nsIWidget* widget : popups) {
++      auto* gdkWindow = (GdkWindow*)widget->GetNativeData(NS_NATIVE_WINDOW);
++      nsWindow* window = gdkWindow ? FromGdkWindow(gdkWindow) : nullptr;
++      if (window && window != this && !window->IsDestroyed() &&
++          is_mouse_in_window(gdkWindow, aEvent->x_root, aEvent->y_root)) {
 +        target = window;
 +        break;
 +      }
@@ -50,24 +181,23 @@ index 1990af109226..ed25fe241152 100644
 +    if (!target) {
 +      return false;
 +    }
-+    sRedirectedTouchSequence = aEvent->sequence;
-+    sRedirectedTouchWindow = target;
-+  } else {
-+    if (!sRedirectedTouchSequence ||
-+        sRedirectedTouchSequence != aEvent->sequence) {
-+      return false;
-+    }
-+    target = sRedirectedTouchWindow;
-+    if (aEvent->type == GDK_TOUCH_END || aEvent->type == GDK_TOUCH_CANCEL) {
-+      sRedirectedTouchSequence = nullptr;
-+      sRedirectedTouchWindow = nullptr;
-+    }
++    mRedirectedTouchSequence = aEvent->sequence;
++    mRedirectedTouchPopup = std::move(target);
++  } else if (!mRedirectedTouchPopup ||
++             mRedirectedTouchSequence != aEvent->sequence) {
++    return false;
 +  }
 +
-+  RefPtr<nsWindow> popup = nsWindow::FromGdkWindow(target);
-+  if (!popup) {
-+    sRedirectedTouchSequence = nullptr;
-+    sRedirectedTouchWindow = nullptr;
++  RefPtr<nsWindow> popup = mRedirectedTouchPopup;
++  if (aEvent->type == GDK_TOUCH_END || aEvent->type == GDK_TOUCH_CANCEL) {
++    mRedirectedTouchSequence = nullptr;
++    mRedirectedTouchPopup = nullptr;
++  }
++
++  auto* target = (GdkWindow*)popup->GetNativeData(NS_NATIVE_WINDOW);
++  if (popup->IsDestroyed() || !target) {
++    mRedirectedTouchSequence = nullptr;
++    mRedirectedTouchPopup = nullptr;
 +    return true;
 +  }
 +
@@ -75,38 +205,35 @@ index 1990af109226..ed25fe241152 100644
 +  gint originY = 0;
 +  // The position relative to the parent would miss the popup's own offset.
 +  gdk_window_get_origin(target, &originX, &originY);
-+  LOG("RedirectTouchToPopup: root [%.1f, %.1f] origin [%d, %d]",
-+      aEvent->x_root, aEvent->y_root, originX, originY);
-+  const double x = aEvent->x_root - originX;
-+  const double y = aEvent->y_root - originY;
++  LOG("RedirectTouchToPopup: root [%.1f, %.1f] origin [%d, %d]", aEvent->x_root,
++      aEvent->y_root, originX, originY);
 +  GdkDevice* device = gdk_event_get_device((GdkEvent*)aEvent);
-+  const guint state = aEvent->state;
++  GdkDevice* sourceDevice = gdk_event_get_source_device((GdkEvent*)aEvent);
 +
-+  auto fill = [&](GdkEvent* aEv, GdkEventType aType, guint aState) {
-+    aEv->any.type = aType;
-+    aEv->any.window = (GdkWindow*)g_object_ref(target);
-+    aEv->any.send_event = TRUE;
-+    gdk_event_set_device(aEv, device);
-+    gdk_event_set_source_device(aEv, gdk_event_get_source_device(
-+                                         (GdkEvent*)aEvent));
-+    aEv->button.time = aEvent->time;
-+    aEv->button.x = x;
-+    aEv->button.y = y;
-+    aEv->button.x_root = aEvent->x_root;
-+    aEv->button.y_root = aEvent->y_root;
-+    aEv->button.state = aState;
++  auto makeEvent = [&](GdkEventType aType, guint aState) {
++    GUniquePtr<GdkEvent> ev(gdk_event_new(aType));
++    ev->any.window = (GdkWindow*)g_object_ref(target);
++    ev->any.send_event = TRUE;
++    gdk_event_set_device(ev.get(), device);
++    gdk_event_set_source_device(ev.get(), sourceDevice);
++    ev->button.time = aEvent->time;
++    ev->button.x = aEvent->x_root - originX;
++    ev->button.y = aEvent->y_root - originY;
++    ev->button.x_root = aEvent->x_root;
++    ev->button.y_root = aEvent->y_root;
++    ev->button.state = aState;
++    return ev;
 +  };
 +  auto sendMotion = [&](guint aState) {
-+    GUniquePtr<GdkEvent> ev(gdk_event_new(GDK_MOTION_NOTIFY));
-+    fill(ev.get(), GDK_MOTION_NOTIFY, aState);
++    GUniquePtr<GdkEvent> ev = makeEvent(GDK_MOTION_NOTIFY, aState);
 +    popup->OnMotionNotifyEvent(&ev->motion);
 +  };
 +
++  const guint state = aEvent->state;
 +  switch (aEvent->type) {
 +    case GDK_TOUCH_BEGIN: {
 +      sendMotion(state);
-+      GUniquePtr<GdkEvent> ev(gdk_event_new(GDK_BUTTON_PRESS));
-+      fill(ev.get(), GDK_BUTTON_PRESS, state);
++      GUniquePtr<GdkEvent> ev = makeEvent(GDK_BUTTON_PRESS, state);
 +      ev->button.button = 1;
 +      popup->OnButtonPressEvent(&ev->button);
 +      break;
@@ -115,8 +242,8 @@ index 1990af109226..ed25fe241152 100644
 +      sendMotion(state | GDK_BUTTON1_MASK);
 +      break;
 +    case GDK_TOUCH_END: {
-+      GUniquePtr<GdkEvent> ev(gdk_event_new(GDK_BUTTON_RELEASE));
-+      fill(ev.get(), GDK_BUTTON_RELEASE, state | GDK_BUTTON1_MASK);
++      GUniquePtr<GdkEvent> ev =
++          makeEvent(GDK_BUTTON_RELEASE, state | GDK_BUTTON1_MASK);
 +      ev->button.button = 1;
 +      popup->OnButtonReleaseEvent(&ev->button);
 +      break;
@@ -127,51 +254,73 @@ index 1990af109226..ed25fe241152 100644
 +  return true;
 +}
 +
- gboolean nsWindow::OnTouchEvent(GdkEventTouch* aEvent) {
-   LOG("OnTouchEvent: x=%.2f y=%.2f type=%d\n", aEvent->x, aEvent->y,
-       aEvent->type);
-+  if (GdkIsWaylandDisplay() && !IsPopup() && RedirectTouchToPopup(aEvent)) {
-+    return TRUE;
++bool nsWindow::HasFocusedPopup() {
++  AutoTArray<RefPtr<nsIWidget>, 6> popups;
++  GetOpenPopups(popups);
++  for (nsIWidget* widget : popups) {
++    auto* gdkWindow = (GdkWindow*)widget->GetNativeData(NS_NATIVE_WINDOW);
++    nsWindow* window = gdkWindow ? FromGdkWindow(gdkWindow) : nullptr;
++    GtkWidget* shell = window && !window->IsDestroyed() && window != this
++                           ? window->GetGtkWidget()
++                           : nullptr;
++    if (shell && GTK_IS_WINDOW(shell) &&
++        gtk_window_has_toplevel_focus(GTK_WINDOW(shell))) {
++      return true;
++    }
 +  }
-   if (!mHandleTouchEvent) {
-     // If a popup window was spawned (e.g. as the result of a long-press)
-     // and touch events got diverted to that window within a touch sequence,
-@@ -3908,6 +4023,12 @@ gboolean nsWindow::OnTouchEvent(GdkEventTouch* aEvent) {
-     return FALSE;
-   }
- 
-+  if (IsPopup()) {
-+    // Popups have no APZ to turn taps into clicks, so let GTK replay the
-+    // touch as pointer events.
-+    return FALSE;
-+  }
++  return false;
++}
 +
-   EventMessage msg;
-   switch (aEvent->type) {
-     case GDK_TOUCH_BEGIN:
-@@ -5255,10 +5376,44 @@ nsresult nsWindow::MakeFullScreen(bool aFullScreen) {
-     }
-   }
- 
-+  // Some Wayland compositors (e.g. Sailfish OS lipstick) ignore
-+  // xdg_toplevel.set_fullscreen and never report the state back, which leaves
-+  // Gecko waiting for a fullscreen transition that never completes.
-+  if (GdkIsWaylandDisplay()) {
-+    NS_DelayedDispatchToCurrentThread(
-+        NS_NewRunnableFunction("nsWindow::EmulateFullscreenState",
-+                               [self = RefPtr{this}, aFullScreen]() {
++// Some compositors move keyboard focus to a popup as soon as it is tapped,
++// which must not close the menu before the tap reaches it. Focus can move to
++// the popup after we are told about the focus loss, so decide a bit later.
++void nsWindow::RollupMenusUnlessPopupFocused() {
++  if (!StaticPrefs::widget_wayland_keep_popups_on_focus_transfer() ||
++      !GdkIsWaylandDisplay()) {
++    RollupAllMenus();
++    return;
++  }
++  NS_DelayedDispatchToCurrentThread(
++      NS_NewRunnableFunction(
++          "nsWindow::RollupMenusUnlessPopupFocused",
++          [self = RefPtr{this}]() {
++            if (self->IsDestroyed()) {
++              return;
++            }
++            GtkWidget* shell = self->GetGtkWidget();
++            const bool refocused =
++                shell && GTK_IS_WINDOW(shell) &&
++                gtk_window_has_toplevel_focus(GTK_WINDOW(shell));
++            if (refocused || self->HasFocusedPopup()) {
++              LOG_WIN(self, "RollupMenusUnlessPopupFocused: focus kept");
++              return;
++            }
++            self->RollupAllMenus();
++          }),
++      kFocusTransferDelayMs);
++}
++
++// Some compositors ignore xdg_toplevel.set_fullscreen and never report the
++// state back, which leaves Gecko waiting for a transition that never completes.
++void nsWindow::ScheduleEmulatedFullscreenState(bool aFullScreen) {
++  if (!StaticPrefs::widget_wayland_emulate_fullscreen() ||
++      !GdkIsWaylandDisplay()) {
++    return;
++  }
++  const uint32_t serial = ++mFullscreenEmulationSerial;
++  NS_DelayedDispatchToCurrentThread(
++      NS_NewRunnableFunction("nsWindow::EmulateFullscreenState",
++                             [self = RefPtr{this}, aFullScreen, serial]() {
++                               if (self->mFullscreenEmulationSerial == serial) {
 +                                 self->EmulateFullscreenState(aFullScreen);
-+                               }),
-+        300);
-+  }
++                               }
++                             }),
++      kFullscreenEmulationDelayMs);
++}
 +
-   MOZ_ASSERT(mLastSizeModeBeforeFullscreen != nsSizeMode_Fullscreen);
-   return NS_OK;
- }
- 
 +void nsWindow::EmulateFullscreenState(bool aFullScreen) {
-+  GdkWindow* window = GetToplevelGdkWindow();
-+  if (!window || mIsDestroyed) {
++  GdkWindow* window = mIsDestroyed ? nullptr : GetToplevelGdkWindow();
++  if (!window) {
 +    return;
 +  }
 +  const GdkWindowState state = gdk_window_get_state(window);
@@ -185,27 +334,7 @@ index 1990af109226..ed25fe241152 100644
 +  event.type = GDK_WINDOW_STATE;
 +  event.window = window;
 +  event.changed_mask = GDK_WINDOW_STATE_FULLSCREEN;
-+  event.new_window_state = aFullScreen
-+                               ? GdkWindowState(state | GDK_WINDOW_STATE_FULLSCREEN)
-+                               : state;
++  event.new_window_state =
++      aFullScreen ? GdkWindowState(state | GDK_WINDOW_STATE_FULLSCREEN) : state;
 +  OnWindowStateEvent(GTK_WIDGET(mShell), &event);
 +}
-+
- void nsWindow::SetWindowDecoration(BorderStyle aStyle) {
-   LOG("nsWindow::SetWindowDecoration() Border style %x\n", int(aStyle));
- 
-diff --git a/widget/gtk/nsWindow.h b/widget/gtk/nsWindow.h
-index fa74d62e9071..1c988d392f7a 100644
---- a/widget/gtk/nsWindow.h
-+++ b/widget/gtk/nsWindow.h
-@@ -330,8 +330,10 @@ class nsWindow : public nsIWidget {
- 
-   void OnVisibilityNotifyEvent(GdkVisibilityState aState);
-   void OnWindowStateEvent(GtkWidget* aWidget, GdkEventWindowState* aEvent);
-+  void EmulateFullscreenState(bool aFullScreen);
-   gboolean OnPropertyNotifyEvent(GtkWidget* aWidget, GdkEventProperty* aEvent);
-   gboolean OnTouchEvent(GdkEventTouch* aEvent);
-+  bool RedirectTouchToPopup(GdkEventTouch* aEvent);
-   gboolean OnTouchpadPinchEvent(GdkEventTouchpadPinch* aEvent);
-   void OnTouchpadHoldEvent(GdkTouchpadGesturePhase aPhase, guint aTime,
-                            uint32_t aFingers);

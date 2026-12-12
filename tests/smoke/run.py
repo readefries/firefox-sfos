@@ -61,14 +61,17 @@ class Marionette:
 
 GEOM = """
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const rect = e => { let r = e.getOuterScreenRect(); return {l: r.x, t: r.y, r: r.x + r.width, b: r.y + r.height, w: r.width, h: r.height}; };
+const rect = e => {
+  let r = e.getOuterScreenRect ? e.getOuterScreenRect() : e.getBoundingClientRect();
+  if (!e.getOuterScreenRect) r = {x: r.x + window.mozInnerScreenX, y: r.y + window.mozInnerScreenY, width: r.width, height: r.height};
+  return {l: r.x, t: r.y, r: r.x + r.width, b: r.y + r.height, w: r.width, h: r.height};
+};
 """
 
 # Opens a panel, waits for it to be open and returns its geometry relative to the window and toolbox.
 PANEL = GEOM + """
-const [open, getPanel] = ARGS;
-const panel = () => eval(getPanel);
-await eval(open);
+const panel = () => (GETPANEL);
+await (OPEN);
 for (let i = 0; i < 40 && panel().state != "open"; i++) await sleep(250);
 await sleep(1000);
 let p = panel(), out = {state: p.state, id: p.id};
@@ -95,8 +98,8 @@ TRAY = """return (async () => {
 })()"""
 
 
-def check_panel(m, name, open_js, panel_js, results):
-    script = "const ARGS = %s; return (async () => {%s})();" % (json.dumps([open_js, panel_js]), PANEL)
+def check_panel(m, name, open_js, panel_js, results, phone=True):
+    script = "return (async () => {%s})();" % PANEL.replace("GETPANEL", panel_js).replace("OPEN", open_js)
     try:
         g = m.js(script)
     except Exception as e:
@@ -111,6 +114,8 @@ def check_panel(m, name, open_js, panel_js, results):
     results.append((name + " opens", True, g["id"]))
     results.append((name + " inside window", inside, "panel x %d..%d y %d..%d, window x %d..%d y %d..%d" % (
         p["l"], p["r"], p["t"], p["b"], w["l"], w["r"], w["t"], w["b"])))
+    if not phone:
+        return
     results.append((name + " above toolbox", p["b"] <= t["t"] + tol, "panel bottom %d, toolbox top %d" % (p["b"], t["t"])))
     ratio = p["w"] / w["w"]
     results.append((name + " width ~ window", 0.9 <= ratio <= 1.01, "%.2f of window width" % ratio))
@@ -157,7 +162,7 @@ def desktop_checks(m, results):
     results.append(("desktop: extensions button visible", lay["ext"], ""))
     results.append(("desktop: sidebar button visible", lay["sidebar"], ""))
     results.append(("desktop: all-tabs button visible", lay["alltabs"], ""))
-    check_panel(m, "desktop appMenu", "PanelUI.show()", "document.getElementById('appMenu-popup')", results)
+    check_panel(m, "desktop appMenu", "PanelUI.show()", "document.getElementById('appMenu-popup')", results, phone=False)
 
 
 class Device:

@@ -39,3 +39,9 @@ pref("ui.mouse.radius.reposition", true);
 // Long-press must not fire contextmenu (accidental right clicks); it still selects text.
 pref("apz.longtap_contextmenu.enabled", false);
 pref("ui.click_hold_context_menus", false);
+// lipstick delivers touches on an open popup to its parent surface, focuses a tapped popup, ignores xdg_toplevel.set_fullscreen.
+pref("widget.wayland.redirect-touch-to-popup", true);
+pref("widget.wayland.keep-popups-on-focus-transfer", true);
+pref("widget.wayland.emulate-fullscreen", true);
+// about:/chrome/moz-extension pages lay out at the window width.
+pref("dom.meta-viewport.ignore-in-internal-pages", true);

@@ -1,5 +1,5 @@
 diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
-index d3dbc3a90ee8..467def2818c1 100644
+index d3dbc3a90ee828e09e11f45f0ffe6113b3284f08..467def2818c1c9b9f60a2e6b25ce68d2900d414b 100644
 --- a/browser/base/content/appmenu-viewcache.inc.xhtml
 +++ b/browser/base/content/appmenu-viewcache.inc.xhtml
 @@ -6,6 +6,9 @@
@@ -12,74 +12,41 @@ index d3dbc3a90ee8..467def2818c1 100644
        <vbox id="appMenu-addon-banners"/>
        <toolbarbutton id="appMenu-update-banner" class="panel-banner-item subviewbutton"
                       wrap="true"
-diff --git a/browser/base/content/browser-addons.js b/browser/base/content/browser-addons.js
-index d380089ca59a..e538256320cf 100644
---- a/browser/base/content/browser-addons.js
-+++ b/browser/base/content/browser-addons.js
-@@ -2801,8 +2801,21 @@ var gUnifiedExtensions = {
-         panel.hidden = false;
-         this.recordButtonTelemetry(reason || "extensions_panel_showing");
-         this.ensureButtonShownBeforeAttachingPanel(panel);
--        PanelMultiView.openPopup(panel, this._button, {
--          position: "bottomright topright",
-+        let anchor = this._button;
-+        let position = "bottomright topright";
-+        if (Services.prefs.getBoolPref("browser.window.phone-layout", false)) {
-+          // The panel spans the window width, so it hangs off the whole
-+          // toolbox rather than off the button.
-+          anchor = document.getElementById("navigator-toolbox");
-+          position = Services.prefs.getBoolPref(
-+            "browser.phone-layout.bottom-toolbar",
-+            false
-+          )
-+            ? "before_start"
-+            : "after_start";
-+        }
-+        PanelMultiView.openPopup(panel, anchor, {
-+          position,
-           triggerEvent: aEvent,
-         });
-       }
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e9e..31a890a36544 100644
+index 0463fafb8e9ee9db493c0acef9055de043a3b115..1de8dc4d831cb104f77c9d59a8b530c5d4bf19c0 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
-@@ -811,6 +811,7 @@ var gBrowserInit = {
+@@ -811,6 +811,9 @@ var gBrowserInit = {
  
      Referrals.maybeLockPref();
  
-+    gBrowser.tabContainer.updateTabCountBadge();
++    ChromeUtils.importESModule(
++      "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs"
++    ).PhoneLayout.updateTabCountBadge(window);
      this.delayedStartupFinished = true;
      _resolveDelayedStartup();
      Services.obs.notifyObservers(window, "browser-delayed-startup-finished");
-@@ -1125,6 +1126,19 @@ var gBrowserInit = {
+@@ -1125,6 +1128,10 @@ var gBrowserInit = {
    },
  
    onUnload() {
-+    if (
-+      Services.prefs.getBoolPref("browser.window.phone-layout", false) &&
-+      window.toolbar.visible
-+    ) {
-+      // Extension pop-out windows would otherwise keep the app, and its
-+      // profile lock, alive after the main window is closed.
-+      for (let win of Services.wm.getEnumerator("navigator:browser")) {
-+        if (win != window && !win.toolbar.visible && !win.closed) {
-+          win.close();
-+        }
-+      }
-+    }
++    ChromeUtils.importESModule(
++      "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs"
++    ).PhoneLayout.closePopoutWindows(window);
 +
      BrowserUtils.callModulesFromCategory(
        { categoryName: "browser-window-unload-begin", jsGlobal: globalThis },
        window
-diff --git a/browser/components/aboutlogins/content/aboutLogins.css b/browser/components/aboutlogins/content/aboutLogins.css
-index 24881b6215d0..0aa3e703e349 100644
---- a/browser/components/aboutlogins/content/aboutLogins.css
-+++ b/browser/components/aboutlogins/content/aboutLogins.css
-@@ -58,6 +58,28 @@ login-list {
-   grid-row: 1/4;
- }
- 
+diff --git a/browser/components/aboutlogins/content/aboutLogins-phone.css b/browser/components/aboutlogins/content/aboutLogins-phone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..41881980fa619ea62f580b56b9633c7894aef501
+--- /dev/null
++++ b/browser/components/aboutlogins/content/aboutLogins-phone.css
+@@ -0,0 +1,25 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
 +@media (max-width: 480px) {
 +  body {
 +    --sidebar-width: 100%;
@@ -101,18 +68,35 @@ index 24881b6215d0..0aa3e703e349 100644
 +    grid-row: auto;
 +  }
 +}
-+
- :root:not(.initialized) login-intro,
- :root:not(.initialized) login-item,
- :root.empty-search login-intro,
-diff --git a/browser/components/aboutlogins/content/components/login-item.css b/browser/components/aboutlogins/content/components/login-item.css
-index 4b5f3e4f6e34..1846bb6775e2 100644
---- a/browser/components/aboutlogins/content/components/login-item.css
-+++ b/browser/components/aboutlogins/content/components/login-item.css
-@@ -325,3 +325,15 @@ login-command-button {
-   flex-direction: row;
-   column-gap: var(--space-small);
- }
+diff --git a/browser/components/aboutlogins/content/aboutLogins.html b/browser/components/aboutlogins/content/aboutLogins.html
+index 9bbf5e69b17139d5063977334a869db090af3de1..3264c578ac78c847ddaf1ff848bd83bf183817b4 100644
+--- a/browser/components/aboutlogins/content/aboutLogins.html
++++ b/browser/components/aboutlogins/content/aboutLogins.html
+@@ -29,6 +29,7 @@
+     <script type="module" src="chrome://browser/content/aboutlogins/aboutLogins.mjs"></script>
+     <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
+     <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins.css">
++    <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins-phone.css">
+     <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
+     <link rel="icon" href="chrome://branding/content/icon32.png">
+   </head>
+@@ -266,6 +267,7 @@
+       <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
+       <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
+       <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item.css">
++      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item-phone.css">
+       <div class="container">
+         <div class="column">
+           <div class="error-message">
+diff --git a/browser/components/aboutlogins/content/components/login-item-phone.css b/browser/components/aboutlogins/content/components/login-item-phone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..78bb64c1aee32b47ca6fe1aecc7ff000ac76cb6d
+--- /dev/null
++++ b/browser/components/aboutlogins/content/components/login-item-phone.css
+@@ -0,0 +1,15 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 +
 +@media (max-width: 480px) {
 +  .container {
@@ -125,88 +109,187 @@ index 4b5f3e4f6e34..1846bb6775e2 100644
 +    margin-block-end: var(--space-large);
 +  }
 +}
+diff --git a/browser/components/aboutlogins/jar.mn b/browser/components/aboutlogins/jar.mn
+index 1db18ccaeb1a71bfc31f0999869fc4e8bb00cf2d..6b1ad6c575627f02e393db1c604ff34bde70260a 100644
+--- a/browser/components/aboutlogins/jar.mn
++++ b/browser/components/aboutlogins/jar.mn
+@@ -25,6 +25,7 @@ browser.jar:
+   content/browser/aboutlogins/components/login-intro.css                 (content/components/login-intro.css)
+   content/browser/aboutlogins/components/login-intro.mjs                  (content/components/login-intro.mjs)
+   content/browser/aboutlogins/components/login-item.css                  (content/components/login-item.css)
++  content/browser/aboutlogins/components/login-item-phone.css            (content/components/login-item-phone.css)
+   content/browser/aboutlogins/components/login-item.mjs                   (content/components/login-item.mjs)
+   content/browser/aboutlogins/components/login-list.css                  (content/components/login-list.css)
+   content/browser/aboutlogins/components/login-list.mjs                   (content/components/login-list.mjs)
+@@ -41,6 +42,7 @@ browser.jar:
+   content/browser/aboutlogins/icons/breached-website.svg                 (content/icons/breached-website.svg)
+   content/browser/aboutlogins/icons/vulnerable-password.svg              (content/icons/vulnerable-password.svg)
+   content/browser/aboutlogins/aboutLogins.css                            (content/aboutLogins.css)
++  content/browser/aboutlogins/aboutLogins-phone.css                      (content/aboutLogins-phone.css)
+   content/browser/aboutlogins/aboutLogins.mjs                             (content/aboutLogins.mjs)
+   content/browser/aboutlogins/aboutLogins.html                           (content/aboutLogins.html)
+   content/browser/aboutlogins/aboutLoginsImportReport.css                (content/aboutLoginsImportReport.css)
 diff --git a/browser/components/customizableui/PanelMultiView.sys.mjs b/browser/components/customizableui/PanelMultiView.sys.mjs
-index a3c4c73e8571..9825b5276c79 100644
+index a3c4c73e8571c6ed498b91bdd8377018231a1f9e..019fe7d695a729e491316642b48f2b8c48f213b9 100644
 --- a/browser/components/customizableui/PanelMultiView.sys.mjs
 +++ b/browser/components/customizableui/PanelMultiView.sys.mjs
-@@ -641,6 +641,37 @@ export var PanelMultiView = class extends AssociatedToNode {
-    *   Rejects if an exception is thrown at any point in the process before the
-    *   request to display the panel is sent.
-    */
-+  // In the phone layout the main panels span the window width, so they hang
-+  // off the whole toolbox instead of off the button that opened them.
-+  #phoneLayoutPlacement(anchor, options) {
-+    const PHONE_PANELS = [
-+      "appMenu-popup",
-+      "customizationui-widget-panel",
-+      "pageActionPanel",
-+      "widget-overflow",
-+      "unified-extensions-panel",
-+    ];
-+    let doc = this.#panel.ownerDocument;
-+    let toolbox = doc.getElementById("navigator-toolbox");
-+    if (
-+      !PHONE_PANELS.includes(this.#panel.id) ||
-+      !toolbox ||
-+      !Services.prefs.getBoolPref("browser.window.phone-layout", false)
-+    ) {
-+      return { anchor, options };
-+    }
-+    let position = Services.prefs.getBoolPref(
-+      "browser.phone-layout.bottom-toolbar",
-+      false
-+    )
-+      ? "before_start"
-+      : "after_start";
-+    if (typeof options == "string") {
-+      return { anchor: toolbox, options: position };
-+    }
-+    return { anchor: toolbox, options: { ...options, position } };
-+  }
-+
-   async openPopup(anchor, options, ...args) {
-     // Set up the function that allows hidePopup or a second call to showPopup
-     // to cancel the specific panel opening operation that we're starting below.
-@@ -713,6 +744,7 @@ export var PanelMultiView = class extends AssociatedToNode {
+@@ -8,6 +8,8 @@ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   CustomizableUI:
+     "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+ });
+ 
+ ChromeUtils.defineLazyGetter(lazy, "gBundle", function () {
+@@ -713,6 +715,11 @@ export var PanelMultiView = class extends AssociatedToNode {
        // "popuphidden" event even if canCancel was set to false.
        try {
          canCancel = false;
-+        ({ anchor, options } = this.#phoneLayoutPlacement(anchor, options));
++        ({ anchor, options } = lazy.PhoneLayout.panelPlacement(
++          this.#panel,
++          anchor,
++          options
++        ));
          this.#panel.openPopup(anchor, options, ...args);
          if (cancelCallback == this._openPopupCancelCallback) {
            // If still current, let go of the cancel callback since it will
-diff --git a/browser/components/customizableui/content/panelUI.js b/browser/components/customizableui/content/panelUI.js
-index 9ed81ba9c381..64b90fdb39b6 100644
---- a/browser/components/customizableui/content/panelUI.js
-+++ b/browser/components/customizableui/content/panelUI.js
-@@ -702,9 +702,23 @@ const PanelUI = {
-         anchor.setAttribute("consumeanchor", aAnchor.id);
-       }
+diff --git a/browser/components/customizableui/moz.build b/browser/components/customizableui/moz.build
+index 7c92ecc9ca9f8d78bc9cc1f672750b13f7a87f34..80819e7b9ededf077bbe99354cfcbc00f28fad88 100644
+--- a/browser/components/customizableui/moz.build
++++ b/browser/components/customizableui/moz.build
+@@ -26,6 +26,7 @@ MOZ_SRC_FILES += [
+     "CustomizeMode.sys.mjs",
+     "DragPositionManager.sys.mjs",
+     "PanelMultiView.sys.mjs",
++    "PhoneLayout.sys.mjs",
+     "SearchWidgetTracker.sys.mjs",
+     "ToolbarContextMenu.sys.mjs",
+     "ToolbarDropHandler.sys.mjs",
+diff --git a/browser/components/customizableui/test/browser.toml b/browser/components/customizableui/test/browser.toml
+index c0b46c5b8643f44824e11e8f8f72003e3a028629..da68c9b36d0634b8eb33c33de256239525f9fe86 100644
+--- a/browser/components/customizableui/test/browser.toml
++++ b/browser/components/customizableui/test/browser.toml
+@@ -351,6 +351,8 @@ tags = "fullscreen"
  
-+      let position = "bottomright topright";
-+      let popupAnchor = anchor;
-+      if (Services.prefs.getBoolPref("browser.window.phone-layout", false)) {
-+        // The panel spans the window width, so it hangs off the whole
-+        // toolbox rather than off the button.
-+        popupAnchor = document.getElementById("navigator-toolbox");
-+        position = Services.prefs.getBoolPref(
-+          "browser.phone-layout.bottom-toolbar",
-+          false
-+        )
-+          ? "before_start"
-+          : "after_start";
-+      }
+ ["browser_panel_toggle.js"]
+ 
++["browser_phone_layout_placement.js"]
 +
-       try {
--        viewShown = await PanelMultiView.openPopup(tempPanel, anchor, {
--          position: "bottomright topright",
-+        viewShown = await PanelMultiView.openPopup(tempPanel, popupAnchor, {
-+          position,
-           triggerEvent: aEvent,
-         });
-       } catch (ex) {
+ ["browser_proton_moreTools_panel.js"]
+ 
+ ["browser_proton_toolbar_hide_toolbarbuttons.js"]
+diff --git a/browser/components/customizableui/test/browser_phone_layout_placement.js b/browser/components/customizableui/test/browser_phone_layout_placement.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2e052fe7c0ed4578dc9460cc4148fa56339fac7
+--- /dev/null
++++ b/browser/components/customizableui/test/browser_phone_layout_placement.js
+@@ -0,0 +1,77 @@
++/* Any copyright is dedicated to the Public Domain.
++ * http://creativecommons.org/publicdomain/zero/1.0/ */
++
++"use strict";
++
++const { PhoneLayout } = ChromeUtils.importESModule(
++  "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs"
++);
++
++async function openAndGetAnchor(openFn, panel) {
++  let shown = BrowserTestUtils.waitForEvent(panel, "popupshown");
++  openFn();
++  await shown;
++  let anchor = panel.anchorNode;
++  let hidden = BrowserTestUtils.waitForEvent(panel, "popuphidden");
++  panel.hidePopup();
++  await hidden;
++  return anchor;
++}
++
++add_task(async function test_panelPlacement() {
++  let panel = document.getElementById("appMenu-popup");
++  let button = document.getElementById("PanelUI-menu-button");
++  let toolbox = document.getElementById("navigator-toolbox");
++
++  for (let bottom of [false, true]) {
++    await SpecialPowers.pushPrefEnv({
++      set: [
++        ["browser.window.phone-layout", true],
++        ["browser.phone-layout.bottom-toolbar", bottom],
++      ],
++    });
++    let position = bottom ? "before_start" : "after_start";
++    Assert.deepEqual(
++      PhoneLayout.panelPlacement(panel, button, "bottomright topright"),
++      { anchor: toolbox, options: position },
++      "String position replaced"
++    );
++    Assert.deepEqual(
++      PhoneLayout.panelPlacement(panel, button, { triggerEvent: null }),
++      { anchor: toolbox, options: { triggerEvent: null, position } },
++      "Option position replaced"
++    );
++    let other = document.createXULElement("panel");
++    Assert.equal(
++      PhoneLayout.panelPlacement(other, button, "x").anchor,
++      button,
++      "Other panels are left alone"
++    );
++    await SpecialPowers.popPrefEnv();
++  }
++});
++
++add_task(async function test_appMenuAnchoredToToolbox() {
++  let panel = document.getElementById("appMenu-popup");
++  let button = document.getElementById("PanelUI-menu-button");
++  let toolbox = document.getElementById("navigator-toolbox");
++
++  await SpecialPowers.pushPrefEnv({
++    set: [["browser.window.phone-layout", true]],
++  });
++  let anchor = await openAndGetAnchor(() => PanelUI.show(), panel);
++  Assert.equal(anchor, toolbox, "Panel hangs off the toolbox");
++  await SpecialPowers.popPrefEnv();
++
++  await SpecialPowers.pushPrefEnv({
++    set: [["browser.window.phone-layout", false]],
++  });
++  Assert.deepEqual(
++    PhoneLayout.panelPlacement(panel, button, "bottomright topright"),
++    { anchor: button, options: "bottomright topright" },
++    "Pref off leaves the placement unchanged"
++  );
++  anchor = await openAndGetAnchor(() => PanelUI.show(), panel);
++  Assert.notEqual(anchor, toolbox, "Pref off keeps default anchoring");
++  await SpecialPowers.popPrefEnv();
++});
+diff --git a/browser/components/extensions/ExtensionPopups.sys.mjs b/browser/components/extensions/ExtensionPopups.sys.mjs
+index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051cab281b61e 100644
+--- a/browser/components/extensions/ExtensionPopups.sys.mjs
++++ b/browser/components/extensions/ExtensionPopups.sys.mjs
+@@ -10,6 +10,8 @@ const lazy = XPCOMUtils.declareLazy({
+   CustomizableUI:
+     "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+   ExtensionParent: "resource://gre/modules/ExtensionParent.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+   setTimeout: "resource://gre/modules/Timer.sys.mjs",
+ 
+   // Delay defaults to 500 ms via modules/libpref/init/all.js, for all builds:
+@@ -689,10 +691,10 @@ export class ViewPopup extends BasePopup {
+       // sub-views smaller than the initial height of the menu.
+       this.viewHeight = viewNode.getBoundingClientRect().height;
+ 
+-      this.extraHeight = {
++      this.extraHeight = lazy.PhoneLayout.clampExtraHeight(win, panel, {
+         bottom: Math.max(0, screenBottom - popupBottom),
+         top: Math.max(0, popupTop - win.screen.availTop),
+-      };
++      });
+     });
+ 
+     // Create a new browser in the real popup.
 diff --git a/browser/components/tabbrowser/content/all-tabs-menu.mjs b/browser/components/tabbrowser/content/all-tabs-menu.mjs
-index d593b385a188..70637036a132 100644
+index d593b385a1880ba17ea177311436b6e126202270..70637036a1326d0233fc5d6460094c0827c4fa7c 100644
 --- a/browser/components/tabbrowser/content/all-tabs-menu.mjs
 +++ b/browser/components/tabbrowser/content/all-tabs-menu.mjs
 @@ -2,7 +2,7 @@
@@ -243,7 +326,7 @@ index d593b385a188..70637036a132 100644
            PanelUI.showSubView(this.kElements.containerTabsView, target);
            break;
 diff --git a/browser/components/tabbrowser/content/browser-allTabsMenu.inc.xhtml b/browser/components/tabbrowser/content/browser-allTabsMenu.inc.xhtml
-index 9a07481b8791..3151ebc6964d 100644
+index 9a07481b8791f5740eaa2e664af8c499482bfb1e..3151ebc6964dd51bec6609719f0d47bc2bba0575 100644
 --- a/browser/components/tabbrowser/content/browser-allTabsMenu.inc.xhtml
 +++ b/browser/components/tabbrowser/content/browser-allTabsMenu.inc.xhtml
 @@ -5,6 +5,14 @@
@@ -262,7 +345,7 @@ index 9a07481b8791..3151ebc6964d 100644
                       class="subviewbutton"
                       data-l10n-id="all-tabs-menu-search-all-tabs"
 diff --git a/browser/extensions/newtab/content-src/components/Base/_Grid.scss b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
-index 571d86fa957c..66a57df95ec0 100644
+index 571d86fa957cd0e37615d3164af923d45da1f88c..66a57df95ec0565bee2be1c82b1485bf5149cde2 100644
 --- a/browser/extensions/newtab/content-src/components/Base/_Grid.scss
 +++ b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
 @@ -420,6 +420,28 @@
@@ -295,7 +378,7 @@ index 571d86fa957c..66a57df95ec0 100644
  .nova-enabled .col-1 {
    grid-column: span 1;
 diff --git a/browser/extensions/newtab/content-src/styles/nova/_TopSites.scss b/browser/extensions/newtab/content-src/styles/nova/_TopSites.scss
-index ed8e0e1f4d50..129941700ed2 100644
+index ed8e0e1f4d50a79ac60eb7e4677f093f409e69e7..129941700ed26ac453dba3a803705e09881cea2d 100644
 --- a/browser/extensions/newtab/content-src/styles/nova/_TopSites.scss
 +++ b/browser/extensions/newtab/content-src/styles/nova/_TopSites.scss
 @@ -29,6 +29,11 @@
@@ -311,7 +394,7 @@ index ed8e0e1f4d50..129941700ed2 100644
      grid-template-columns: repeat(8, auto);
  
 diff --git a/browser/locales/en-US/browser/allTabsMenu.ftl b/browser/locales/en-US/browser/allTabsMenu.ftl
-index 78b159bb6a67..1b9745d8b757 100644
+index 78b159bb6a67bd0360dd72063fd048865b24add8..1b9745d8b75750a7a850b2986e2a33e095be2c2f 100644
 --- a/browser/locales/en-US/browser/allTabsMenu.ftl
 +++ b/browser/locales/en-US/browser/allTabsMenu.ftl
 @@ -6,6 +6,14 @@
@@ -330,7 +413,7 @@ index 78b159bb6a67..1b9745d8b757 100644
    .label = New Container Tab
  
 diff --git a/browser/locales/en-US/browser/appmenu.ftl b/browser/locales/en-US/browser/appmenu.ftl
-index d812fff2c924..3babff833905 100644
+index d812fff2c924063fc251f0e3b45c69870e2d5be4..3babff833905e482e21b017b323398befecacc6e 100644
 --- a/browser/locales/en-US/browser/appmenu.ftl
 +++ b/browser/locales/en-US/browser/appmenu.ftl
 @@ -64,6 +64,8 @@ appmenuitem-more-tools =
@@ -342,14 +425,174 @@ index d812fff2c924..3babff833905 100644
  appmenuitem-exit2 =
      .label =
          { PLATFORM() ->
-diff --git a/browser/themes/shared/customizableui/panelUI-shared.css b/browser/themes/shared/customizableui/panelUI-shared.css
-index d2450ee85ce2..ae0e92e164b0 100644
---- a/browser/themes/shared/customizableui/panelUI-shared.css
-+++ b/browser/themes/shared/customizableui/panelUI-shared.css
-@@ -662,6 +662,43 @@ menupopup[emptyplacesresult] > .hide-if-empty-places-result {
-   min-width: calc(var(--menu-panel-width) + 32px);
- }
- 
+diff --git a/browser/themes/shared/jar.inc.mn b/browser/themes/shared/jar.inc.mn
+index b39fd636379b20580a37ff2980c5a0ecd152ac36..2aed383b1bd010cc08bcc3028a6f91ca3e88af3a 100644
+--- a/browser/themes/shared/jar.inc.mn
++++ b/browser/themes/shared/jar.inc.mn
+@@ -20,6 +20,7 @@
+   skin/classic/browser/blockedSite.css                         (../shared/blockedSite.css)
+   skin/classic/browser/browser-colors.css                      (../shared/browser-colors.css)
+   skin/classic/browser/browser-shared.css                      (../shared/browser-shared.css)
++  skin/classic/browser/phone-layout.css                        (../shared/phone-layout.css)
+   skin/classic/browser/formautofill-notification.css           (../shared/formautofill-notification.css)
+   skin/classic/browser/identity-credential-notification.css    (../shared/identity-credential-notification.css)
+   skin/classic/browser/menupanel.css                           (../shared/menupanel.css)
+diff --git a/browser/themes/shared/phone-layout.css b/browser/themes/shared/phone-layout.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..3996dfe7db80af485cc7ea1e4f14fbc54cb8a6b4
+--- /dev/null
++++ b/browser/themes/shared/phone-layout.css
+@@ -0,0 +1,223 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++/* stylelint-disable stylelint-plugin-mozilla/use-design-tokens, stylelint-plugin-mozilla/no-has-selector */
++
++/* Phone layout of the browser chrome. Every rule is gated on
++ * browser.window.phone-layout. */
++
++#appMenu-close-menu-button {
++  display: none;
++}
++
++.all-tabs-phone-only {
++  display: none;
++}
++
++@media -moz-pref("browser.window.phone-layout") {
++  #sidebar-button,
++  #forward-button,
++  #fxa-toolbar-menu-button,
++  #vertical-spacer,
++  .titlebar-buttonbox-container {
++    display: none;
++  }
++
++  /* Tabs are switched, closed and opened from the nav bar's all-tabs and
++   * new-tab buttons instead of the strip. */
++  #TabsToolbar {
++    display: none;
++  }
++
++  /* Let the urlbar shrink so the added tab buttons stay out of overflow. */
++  #urlbar-container {
++    --urlbar-container-min-width: 40px;
++  }
++
++  #nav-bar-customization-target > toolbarspring {
++    display: none;
++  }
++
++  /* Pinned extension buttons don't fit; they stay reachable through the
++   * extensions button. */
++  #nav-bar-customization-target > .webextension-browser-action,
++  #nav-bar-customization-target > :has(> .webextension-browser-action) {
++    display: none;
++  }
++
++  #alltabs-button {
++    position: relative;
++
++    &[tabcount]::after {
++      content: attr(tabcount);
++      position: absolute;
++      inset-block-start: 6px;
++      inset-inline-end: 8px;
++      min-width: 16px;
++      box-sizing: border-box;
++      text-align: center;
++      font-size: 11px;
++      font-weight: bold;
++      line-height: 1;
++      padding: 2px 4px;
++      border-radius: 8px;
++      background: var(--toolbarbutton-icon-fill-attention, currentColor);
++      color: var(--toolbar-bgcolor, Canvas);
++      pointer-events: none;
++    }
++  }
++}
++
++@media -moz-pref("browser.window.phone-layout") and -moz-pref("browser.phone-layout.bottom-toolbar") {
++  #navigator-toolbox {
++    order: 1;
++  }
++
++  #nav-bar {
++    order: 1;
++  }
++
++  .urlbarView:popover-open {
++    position-area: block-start span-all;
++  }
++}
++
++/* Fenix-style two-row toolbar: full-width address bar, then evenly spread
++ * 48px actions. */
++@media -moz-pref("browser.window.phone-layout") {
++  #nav-bar {
++    flex-wrap: wrap;
++  }
++
++  #nav-bar-customization-target {
++    display: contents;
++  }
++
++  #urlbar-container {
++    order: -1;
++    flex: 1 1 100%;
++    min-width: 0;
++    box-sizing: border-box;
++  }
++
++  #nav-bar-customization-target > toolbarbutton,
++  #PanelUI-button {
++    flex: 1 1 0;
++    min-width: 48px;
++    min-height: 48px;
++    margin: 0;
++    justify-content: center;
++  }
++
++  #stop-reload-button {
++    display: none;
++  }
++
++  #urlbar .searchmode-switcher,
++  #trust-icon-container,
++  #tracking-protection-icon-container {
++    display: none;
++  }
++}
++
++@media -moz-pref("browser.window.phone-layout") {
++  #appMenu-close-menu-button {
++    display: flex;
++    min-height: 48px;
++    font-weight: bold;
++  }
++
++  #appMenu-new-window-button2,
++  #appMenu-tab-groups-button,
++  #appMenu-save-file-button2,
++  #appMenu-print-button2,
++  #appMenu-zoom-controls,
++  #appMenu-fullscreen-button2,
++  #appMenu-report-broken-site-button,
++  #appMenu-help-button2 {
++    display: none;
++  }
++
++  #appMenu-mainView .subviewbutton {
++    min-height: 48px;
++  }
++
++  #appMenu-popup panelview {
++    max-height: 75vh;
++  }
++}
++
 +/* Panels span the window width less a margin on each side, and sit a margin
 + * away from their anchor. Windows are not transparent on the phone, so the
 + * shadow margin and rounded corners would show the opaque window background
@@ -374,7 +617,6 @@ index d2450ee85ce2..ae0e92e164b0 100644
 +  :root #appMenu-libraryView,
 +  :root #unified-extensions-view {
 +    /* The panel's width less its own borders. */
-+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
 +    width: calc(100vw - 2 * var(--phone-panel-margin) - 2px);
 +    min-width: 0;
 +    max-width: 100%;
@@ -385,48 +627,6 @@ index d2450ee85ce2..ae0e92e164b0 100644
 +    width: 100% !important;
 +    min-width: 100% !important;
 +  }
-+}
-+
- .toolbaritem-combined-buttons:is(:not([cui-areatype="toolbar"]), [overflowedItem="true"]) > toolbarbutton > .toolbarbutton-icon {
-   min-width: 0;
-   min-height: 0;
-diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
-index 2b904664872a..ac04710f9b6c 100644
---- a/browser/themes/shared/preferences/preferences.css
-+++ b/browser/themes/shared/preferences/preferences.css
-@@ -71,6 +71,10 @@
-   @media (max-width: 950px) {
-     width: auto;
-   }
-+
-+  @media (max-width: 480px) {
-+    --page-nav-margin-inline-start: var(--space-xsmall);
-+  }
- }
- 
- #search-container {
-@@ -111,6 +115,10 @@
-   @media (max-width: 950px) {
-     padding-inline: var(--space-medium);
-   }
-+
-+  @media (max-width: 480px) {
-+    padding-inline: var(--space-small);
-+  }
- }
- 
- .pane-container {
-diff --git a/browser/themes/shared/tabbrowser/tabs.css b/browser/themes/shared/tabbrowser/tabs.css
-index d378e37a8e65..c11bddcd3b3a 100644
---- a/browser/themes/shared/tabbrowser/tabs.css
-+++ b/browser/themes/shared/tabbrowser/tabs.css
-@@ -3653,3 +3653,45 @@ toolbar:not(#TabsToolbar) #firefox-view-button {
-   white-space: nowrap;
-   width: 100%;
- }
-+
-+.all-tabs-phone-only {
-+  display: none;
 +}
 +
 +@media -moz-pref("browser.window.phone-layout") {
@@ -466,8 +666,34 @@ index d378e37a8e65..c11bddcd3b3a 100644
 +    opacity: 1;
 +  }
 +}
+diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
+index 2b904664872aaebb2aa9b5fd29646b921c9413c8..ac04710f9b6c4908d3e116975a87eee818785013 100644
+--- a/browser/themes/shared/preferences/preferences.css
++++ b/browser/themes/shared/preferences/preferences.css
+@@ -71,6 +71,10 @@
+   @media (max-width: 950px) {
+     width: auto;
+   }
++
++  @media (max-width: 480px) {
++    --page-nav-margin-inline-start: var(--space-xsmall);
++  }
+ }
+ 
+ #search-container {
+@@ -111,6 +115,10 @@
+   @media (max-width: 950px) {
+     padding-inline: var(--space-medium);
+   }
++
++  @media (max-width: 480px) {
++    padding-inline: var(--space-small);
++  }
+ }
+ 
+ .pane-container {
 diff --git a/gfx/layers/apz/util/APZEventState.cpp b/gfx/layers/apz/util/APZEventState.cpp
-index 84bf69103770..acc0cca477f4 100644
+index 84bf69103770664813dcba94b334c5968a92ac8e..acc0cca477f4f8ad0e57c303e58dd2b71306c9d8 100644
 --- a/gfx/layers/apz/util/APZEventState.cpp
 +++ b/gfx/layers/apz/util/APZEventState.cpp
 @@ -17,6 +17,7 @@
@@ -505,7 +731,7 @@ index 84bf69103770..acc0cca477f4 100644
  #endif
    // Assuming that contextmenuOpen=true here means a context menu was opened, it
 diff --git a/layout/xul/nsMenuPopupFrame.cpp b/layout/xul/nsMenuPopupFrame.cpp
-index 1aeaa244b067..96682c06354a 100644
+index 1aeaa244b0671480254c89534dcb64f7898d624b..96682c06354aa5b4eab648b210cdd743e881f0ec 100644
 --- a/layout/xul/nsMenuPopupFrame.cpp
 +++ b/layout/xul/nsMenuPopupFrame.cpp
 @@ -24,6 +24,7 @@
@@ -527,7 +753,7 @@ index 1aeaa244b067..96682c06354a 100644
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index a56b6958aa89..ea8a3e6b2a72 100644
+index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832fe3adcbd0 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -544,7 +770,21 @@ index a56b6958aa89..ea8a3e6b2a72 100644
  - name: apz.max_tap_time
    type: RelaxedAtomicInt32
    value: 300
-@@ -21884,6 +21891,14 @@
+@@ -4159,6 +4166,13 @@
+   value: false
+   mirror: always
+ 
++# Lay out chrome, about: and moz-extension: documents at the window width,
++# ignoring any meta viewport.
++- name: dom.meta-viewport.ignore-in-internal-pages
++  type: bool
++  value: false
++  mirror: always
++
+ # Timeout clamp in ms for timeouts we clamp.
+ - name: dom.min_timeout_value
+   type: RelaxedAtomicInt32
+@@ -21884,6 +21898,35 @@
    value: true
    mirror: always
  
@@ -556,11 +796,32 @@ index a56b6958aa89..ea8a3e6b2a72 100644
 +  value: false
 +  mirror: always
 +
++# Replay touches landing on an open popup as pointer events on the popup, for
++# compositors that deliver them to the popup's parent surface instead.
++- name: widget.wayland.redirect-touch-to-popup
++  type: bool
++  value: false
++  mirror: always
++
++# Keep menus open when the toplevel loses focus to one of the open popups,
++# for compositors that focus a popup as soon as it is tapped.
++- name: widget.wayland.keep-popups-on-focus-transfer
++  type: bool
++  value: false
++  mirror: always
++
++# Complete fullscreen transitions ourselves when the compositor ignores
++# xdg_toplevel.set_fullscreen and never reports the state back.
++- name: widget.wayland.emulate-fullscreen
++  type: bool
++  value: false
++  mirror: always
++
  #ifdef MOZ_WAYLAND
  - name: widget.wayland.fractional-scale.enabled
    type: bool
 diff --git a/toolkit/themes/shared/aboutReader.css b/toolkit/themes/shared/aboutReader.css
-index 9e5ee5fae99b..b699f26da343 100644
+index 9e5ee5fae99b3f204570a6e96d2e2d887e88bb1d..b699f26da343260a707db17cb036febdb4619318 100644
 --- a/toolkit/themes/shared/aboutReader.css
 +++ b/toolkit/themes/shared/aboutReader.css
 @@ -596,7 +596,7 @@ body.hcm .color-scheme-buttons {

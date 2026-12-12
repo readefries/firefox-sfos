@@ -1,5 +1,5 @@
 diff --git a/browser/app/nsBrowserApp.cpp b/browser/app/nsBrowserApp.cpp
-index 127225f7727d..fd7abd6aae05 100644
+index 127225f7727de8ff61c0c8aacf408d33f77c1143..fd7abd6aae0525b2a57ddb8b8de6735a6921d09d 100644
 --- a/browser/app/nsBrowserApp.cpp
 +++ b/browser/app/nsBrowserApp.cpp
 @@ -104,6 +104,15 @@ using namespace mozilla;
@@ -19,7 +19,7 @@ index 127225f7727d..fd7abd6aae05 100644
  // whether to pop up a message box.
  #if defined(MOZ_BACKGROUNDTASKS) && defined(XP_WIN) && !MOZ_WINCONSOLE
 diff --git a/security/sandbox/linux/SandboxFilter.cpp b/security/sandbox/linux/SandboxFilter.cpp
-index cb5ce6947bbc..35981ea52457 100644
+index cb5ce6947bbc5eb04a58b6b228ea76e8a2aaba0f..35981ea52457ce71779d5248e45ad6d57c3322b7 100644
 --- a/security/sandbox/linux/SandboxFilter.cpp
 +++ b/security/sandbox/linux/SandboxFilter.cpp
 @@ -131,6 +131,8 @@ static_assert(MADV_GUARD_REMOVE == 103);
@@ -32,7 +32,7 @@ index cb5ce6947bbc..35981ea52457 100644
  #  define MFD_HUGE_SHIFT MAP_HUGE_SHIFT
  #else
 diff --git a/toolkit/xre/gfxtest/glxtest.cpp b/toolkit/xre/gfxtest/glxtest.cpp
-index 17709c0e9a3a..923d60c30b7e 100644
+index 17709c0e9a3a5d8b93c941903c47bd26fd9ea2e2..923d60c30b7ea6e1434df8288e8199a9ead52303 100644
 --- a/toolkit/xre/gfxtest/glxtest.cpp
 +++ b/toolkit/xre/gfxtest/glxtest.cpp
 @@ -504,7 +504,7 @@ static bool get_egl_gl_status(EGLDisplay dpy,

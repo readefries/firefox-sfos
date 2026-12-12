@@ -1,5 +1,5 @@
 diff --git a/widget/gtk/WaylandSurface.cpp b/widget/gtk/WaylandSurface.cpp
-index 73616294b764..83ee4b6a3ffc 100644
+index 73616294b7641929d5cebfb20c9eb6c658e537b3..83ee4b6a3ffc3314695e8ad12c0d738290ea104d 100644
 --- a/widget/gtk/WaylandSurface.cpp
 +++ b/widget/gtk/WaylandSurface.cpp
 @@ -1268,6 +1268,17 @@ void WaylandSurface::ApplyEGLWindowSize(LayoutDeviceIntSize aEGLWindowSize) {
@@ -38,20 +38,10 @@ index 73616294b764..83ee4b6a3ffc 100644
  }
  
 diff --git a/widget/gtk/nsWaylandDisplay.cpp b/widget/gtk/nsWaylandDisplay.cpp
-index cf13513be6d2..1b0f10c129e3 100644
+index cf13513be6d2fa9a1d635c3a7a10e038454caba0..f48a859c0974970e6276eaa45707b9a0382d4963 100644
 --- a/widget/gtk/nsWaylandDisplay.cpp
 +++ b/widget/gtk/nsWaylandDisplay.cpp
-@@ -330,6 +330,9 @@ void nsWaylandDisplay::RemovePointer() {
-   mPointer = nullptr;
- }
- 
-+static bool sSeatHasSingleDeviceResource = false;
-+static bool sKeymapFetched = false;
-+
- static void seat_handle_capabilities(void* data, struct wl_seat* seat,
-                                      unsigned int caps) {
-   auto* display = static_cast<nsWaylandDisplay*>(data);
-@@ -337,6 +340,21 @@ static void seat_handle_capabilities(void* data, struct wl_seat* seat,
+@@ -337,6 +337,20 @@ static void seat_handle_capabilities(void* data, struct wl_seat* seat,
      return;
    }
  
@@ -59,12 +49,11 @@ index cf13513be6d2..1b0f10c129e3 100644
 +  // input only to the most recently created wl_pointer/wl_keyboard/wl_touch of
 +  // a client. Creating ours here would starve GDK's devices of all input, so
 +  // only fetch the keymap and release the keyboard again.
-+  sSeatHasSingleDeviceResource =
-+      wl_proxy_get_version((struct wl_proxy*)seat) < 4;
-+  if (sSeatHasSingleDeviceResource) {
++  display->SetSeatHasSingleDeviceResource(
++      wl_proxy_get_version((struct wl_proxy*)seat) < 4);
++  if (display->SeatHasSingleDeviceResource()) {
 +    if ((caps & WL_SEAT_CAPABILITY_KEYBOARD) && !display->GetKeyboard() &&
-+        !sKeymapFetched) {
-+      sKeymapFetched = true;
++        display->TakeKeymapFetchRequest()) {
 +      display->SetKeyboard(wl_seat_get_keyboard(seat));
 +    }
 +    return;
@@ -73,17 +62,18 @@ index cf13513be6d2..1b0f10c129e3 100644
    if ((caps & WL_SEAT_CAPABILITY_POINTER) && !display->GetPointer()) {
      display->SetPointer(wl_seat_get_pointer(seat));
    } else if (!(caps & WL_SEAT_CAPABILITY_POINTER) && display->GetPointer()) {
-@@ -386,6 +404,9 @@ void nsWaylandDisplay::RemoveSeat(int aSeatId) {
+@@ -386,6 +400,10 @@ void nsWaylandDisplay::RemoveSeat(int aSeatId) {
  static void keyboard_handle_keymap(void* data, struct wl_keyboard* wl_keyboard,
                                     uint32_t format, int fd, uint32_t size) {
    KeymapWrapper::HandleKeymap(format, fd, size);
-+  if (data && sSeatHasSingleDeviceResource) {
-+    static_cast<nsWaylandDisplay*>(data)->ReleaseKeyboardKeepKeymap();
++  auto* display = static_cast<nsWaylandDisplay*>(data);
++  if (display && display->SeatHasSingleDeviceResource()) {
++    display->ReleaseKeyboardKeepKeymap();
 +  }
  }
  
  static void keyboard_handle_enter(void* data, struct wl_keyboard* keyboard,
-@@ -430,7 +451,7 @@ void nsWaylandDisplay::SetKeyboard(wl_keyboard* aKeyboard) {
+@@ -430,7 +448,7 @@ void nsWaylandDisplay::SetKeyboard(wl_keyboard* aKeyboard) {
    MOZ_ASSERT(aKeyboard);
    MOZ_DIAGNOSTIC_ASSERT(!mKeyboard);
    mKeyboard = aKeyboard;
@@ -92,7 +82,7 @@ index cf13513be6d2..1b0f10c129e3 100644
  }
  
  void nsWaylandDisplay::ClearKeyboard() {
-@@ -441,6 +462,13 @@ void nsWaylandDisplay::ClearKeyboard() {
+@@ -441,6 +459,13 @@ void nsWaylandDisplay::ClearKeyboard() {
    }
  }
  
@@ -106,7 +96,7 @@ index cf13513be6d2..1b0f10c129e3 100644
  static void touch_handle_down(void* data, struct wl_touch* touch,
                                uint32_t serial, uint32_t time,
                                struct wl_surface* surface, int32_t id,
-@@ -897,11 +925,12 @@ static void global_registry_handler(void* data, wl_registry* registry,
+@@ -897,11 +922,12 @@ static void global_registry_handler(void* data, wl_registry* registry,
      auto* pointer_constraints = WaylandRegistryBind<zwp_pointer_constraints_v1>(
          registry, id, &zwp_pointer_constraints_v1_interface, 1);
      display->SetPointerConstraints(pointer_constraints);
@@ -123,14 +113,31 @@ index cf13513be6d2..1b0f10c129e3 100644
    } else if (iface.EqualsLiteral("wl_subcompositor")) {
      auto* subcompositor = WaylandRegistryBind<wl_subcompositor>(
 diff --git a/widget/gtk/nsWaylandDisplay.h b/widget/gtk/nsWaylandDisplay.h
-index 9aec8c9b45f7..829aa94ec934 100644
+index 9aec8c9b45f7bf58479b9cb4edaa42f3cc2ff660..59eeb37e3314a529b96412bb059505db4cfedb31 100644
 --- a/widget/gtk/nsWaylandDisplay.h
 +++ b/widget/gtk/nsWaylandDisplay.h
-@@ -105,6 +105,7 @@ class nsWaylandDisplay {
+@@ -105,6 +105,14 @@ class nsWaylandDisplay {
    void SetKeyboard(wl_keyboard* aKeyboard);
    wl_keyboard* GetKeyboard() { return mKeyboard; }
    void ClearKeyboard();
 +  void ReleaseKeyboardKeepKeymap();
++  bool SeatHasSingleDeviceResource() const {
++    return mSeatHasSingleDeviceResource;
++  }
++  void SetSeatHasSingleDeviceResource(bool aValue) {
++    mSeatHasSingleDeviceResource = aValue;
++  }
++  bool TakeKeymapFetchRequest() { return !std::exchange(mKeymapFetched, true); }
  
    wl_touch* GetTouch() { return mTouch; }
    void SetTouch(wl_touch* aTouch);
+@@ -230,6 +238,9 @@ class nsWaylandDisplay {
+   wl_seat* mSeat = nullptr;
+   int mSeatId = -1;
+   wl_keyboard* mKeyboard = nullptr;
++  // wl_seat < v4 compositors route input to the newest device resource only.
++  bool mSeatHasSingleDeviceResource = false;
++  bool mKeymapFetched = false;
+   wl_pointer* mPointer = nullptr;
+   wl_touch* mTouch = nullptr;
+   gtk_primary_selection_device_manager* mPrimarySelectionDeviceManagerGtk =

@@ -19,11 +19,11 @@ Nothing here has been filed or pushed.
 | 9 | 4 | [05-wayland-popup-focus-transfer](05-wayland-popup-focus-transfer/README.md) | Core::Widget: Gtk | Same bug as 04 (second patch) | low | 04 | ok | 1508608: different bug; ours: unverified (phone locked) |
 | 10 | 4 | [06-wayland-constrain-popups-to-window](06-wayland-constrain-popups-to-window/README.md) | Core::XUL | Only if a failing case is found | medium | - | ok | 1941237: different bug; ours: **not needed on lipstick** (compositor applies constraint adjustment) |
 | 11 | 5 | [11-about-logins-narrow](11-about-logins-narrow/README.md) | Firefox::about:logins | File new after back-navigation design | low | - | ok | 1626892/1576599 FIXED earlier; ours: **verified on device**; r?#credential-management-reviewers, #desktop-theme-reviewers |
-| 12 | 5 | [12-newtab-narrow-grid](12-newtab-narrow-grid/README.md) | Firefox::New Tab Page | Check with newtab team first | low | - | ok | - |
+| 12 | 5 | [12-newtab-narrow-grid](12-newtab-narrow-grid/README.md) | Firefox::New Tab Page | Check with newtab team first | low | - | ok | 2027520 INVALID (500px min); ours: **corrected, verified on device** (679 vs 361); r?#home-newtab-reviewers-rotation, #firefox-desktop-core-reviewers |
 | 13 | 6 | [07-apz-longtap-contextmenu-pref](07-apz-longtap-contextmenu-pref/README.md) | Core::Panning and Zooming | Hold: design discussion | low | - | ok | 1902949: different bug; ours: unverified (phone locked) |
-| 14 | 7 | [14-wayland-compositor-v3-damage](14-wayland-compositor-v3-damage/README.md) | Core::Widget: Gtk | Hold: downstream (1644312 WONTFIX) | low | - | ok | 1644312: same bug (by code reading; not reproduced) |
-| 15 | 7 | [15-wayland-seat-single-device-resource](15-wayland-seat-single-device-resource/README.md) | Core::Widget: Gtk | Hold: downstream | low | - | ok | - |
-| 16 | 7 | [16-hybris-tls-guard](16-hybris-tls-guard/README.md) | Firefox::General | Never: libhybris bug | n/a | - | ok | - |
+| 14 | 7 | [14-wayland-compositor-v3-damage](14-wayland-compositor-v3-damage/README.md) | Core::Widget: Gtk | Hold: downstream (1644312 WONTFIX) | low | - | ok | 1644312: same bug (code reading; lipstick advertises wl_compositor v3); r?#gtk-reviewers, stransky |
+| 15 | 7 | [15-wayland-seat-single-device-resource](15-wayland-seat-single-device-resource/README.md) | Core::Widget: Gtk | Hold: downstream | low | - | ok | earlier device evidence only (unverified today); r?#gtk-reviewers, stransky |
+| 16 | 7 | [16-hybris-tls-guard](16-hybris-tls-guard/README.md) | Firefox::General | Never: libhybris bug | n/a | - | ok | unverifiable (not reproduced on device) |
 | 17 | 7 | [17-phone-layout-design-note](17-phone-layout-design-note/README.md) | Firefox::Theme | Never: design note | n/a | - | n/a | 1660674: not applicable |
 
 Waves: 1 trivial/independent; 2 small, needs one open question answered; 3 CSS-only, need screenshots; 4 compositor-specific, need device verification;
@@ -31,7 +31,7 @@ Waves: 1 trivial/independent; 2 small, needs one open question answered; 3 CSS-o
 
 ## Reproduction of related bugs: summary
 
-Chunks 01-08 were re-verified on 2026-12-12 (phone reachable; dev copy libxul built 2026-12-12 09:39, older than the pref-gated live tree, so 03/04/05/08 run ungated and cannot be toggled off; the phone was locked, so touch injection for 04/05/07 was impossible). Chunks 09-17 still carry the earlier no-device note. Verdicts:
+Chunks 01-08 were re-verified on 2026-12-12 (phone reachable; dev copy libxul built 2026-12-12 09:39, older than the pref-gated live tree, so 03/04/05/08 run ungated and cannot be toggled off; the phone was locked, so touch injection for 04/05/07 was impossible). Chunks 09-13 were verified on the phone dev copy on 2026-12-12 (headless 361px, CSS on/off, `evidence/device-2026-12-12/`, probes `tools/probe_narrow.py`, `tools/probe_reader.py`); 14-17 by code reading and earlier evidence. 10, 12, 13 were corrected (see READMEs). Upstream's stance (bug 2027520): windows below ~500px unsupported; argue from zoom/accessibility. **Chunks 09-17 were also hand-edited on 2026-12-12 (reviewers/verdicts); those edits supersede gen.py/chunks.py.** Verdicts:
 - **Reproduced on device (01 fix off/on; 03 root cause; 06 shows the fix is not needed; 08 symptom)**: see each chunk's `evidence/`. **Unverified**: 04, 05, 07 (phone locked).
 - **Reproduced**: chunk 02 (build failure) on the host with the SFOS sysroot, see `02-sandbox-mfd-huge-mask/evidence/compile.log`. No related bug exists.
 - **Same bug (by code reading only)**: 1644312 (wl_compositor v3) - closed WONTFIX; 1727815 (fullscreen refusal) is the same mechanism, *cannot reproduce here* (needs a refusing compositor).
