@@ -14,7 +14,7 @@ on:
 # Actions are pinned to commit SHAs (tags can move); the comment names the release.
 jobs:
   rpm:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ${{ vars.SFOS_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 600
     permissions:
@@ -24,10 +24,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
-      - name: Checkout Firefox
-        run: |
-          [ -d ../firefox ] || git clone --depth 1 https://github.com/mozilla-firefox/firefox.git ../firefox
-          git -C ../firefox reset --hard && git -C ../firefox fetch --depth 1 origin main && git -C ../firefox checkout -f FETCH_HEAD
+      - name: Checkout Firefox (latest main, else the last known-good commit) and apply the patches
+        id: firefox
+        run: ./fetch-firefox.sh ../firefox
       - name: SDK image with the extra -devel packages and GTK3 (cached as a registry image)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,9 +85,6 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
           key: toolchains-${{ steps.week.outputs.week }}
-      - run: ./apply-patches.sh ../firefox
-      - name: Record the upstream commit being built
-        run: git -C ../firefox rev-parse HEAD > patches/firefox/BASE
       - name: Build Firefox
         env:
           SFOS_CCACHE: 1
@@ -101,6 +97,16 @@ jobs:
           ccache -z
           cd ../firefox && SFOS_JOBS=$(nproc) MOZCONFIG=$GITHUB_WORKSPACE/mozconfig-sfos ./mach build
           ccache -s
+      - name: Remember this upstream commit as the last known-good base
+        if: steps.firefox.outputs.base == 'latest' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ steps.firefox.outputs.rev }}" > patches/firefox/LAST_GOOD
+          git add patches/firefox/LAST_GOOD
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+              commit -m "Record last known-good Firefox base ${{ steps.firefox.outputs.rev }}" &&
+              git push origin HEAD:main || echo "::warning::could not record LAST_GOOD"
+          fi
       - name: Save ccache
         if: always()
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

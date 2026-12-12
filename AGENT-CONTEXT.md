@@ -18,3 +18,4 @@
 - Sysroot/toolchain: firefox-sfos/sysroot/{target,cross}; SDK container `sfos-fx` (via `distrobox-host-exec podman exec sfos-fx ...`).
 - Phone prefs default file: firefox-sfos/rpm/sfos.js (ends up in defaults/pref/). Launch env: firefox-sfos/rpm/launcher.sh and ~/ffsfos/run.sh on the phone.
 - Write findings/changes to firefox-sfos/notes/<yourtag>.md (what changed, what was verified, what could not be). Keep in-tree changes minimal and clean (they should be upstream-quality; add no comments unless non-trivial).
+- CI patch drift: `fetch-firefox.sh` (used by .github/workflows/build.yml) builds on upstream main and falls back to patches/firefox/LAST_GOOD (else BASE) when `apply-patches.sh` fails; rebase-check reports drift. BASE stays "the commit export-patches.sh was run on"; CI never rewrites it.

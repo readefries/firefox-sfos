@@ -1,17 +1,53 @@
 name: rebase-check
+# nightly-build follows after this workflow and tracks upstream main, falling back to the last known-good
+# commit (patches/firefox/LAST_GOOD) when the patches drift. These jobs make the drift visible.
 on:
   schedule: [{cron: "0 2 * * *"}]
   workflow_dispatch:
   push:
-    paths: ["patches/**", "apply-patches.sh", "export-patches.sh"]
+    paths: ["patches/**", "apply-patches.sh", "fetch-firefox.sh", "export-patches.sh", ".github/workflows/rebase-check.yml"]
 jobs:
-  apply:
+  # Red when the patches do not apply to upstream main (the build then uses the fallback); lists every failing patch and hunk.
+  latest:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Fetch latest Firefox
         run: git clone --depth 1 https://github.com/mozilla-firefox/firefox.git ../firefox
-      - name: Do the patches still apply?
+      - name: Do the patches still apply to upstream main?
+        run: |
+          git -C ../firefox config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git -C ../firefox config user.name "${{ github.actor }}"
+          real="$GITHUB_STEP_SUMMARY"; rc=0
+          GITHUB_STEP_SUMMARY="$RUNNER_TEMP/drift.md" ./apply-patches.sh --all ../firefox || rc=$?
+          [ -f "$RUNNER_TEMP/drift.md" ] && cat "$RUNNER_TEMP/drift.md" >> "$real"
+          exit $rc
+      - name: Open or refresh a drift issue
+        if: failure() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Patches no longer apply to upstream Firefox main"
+          body="$(cat "$RUNNER_TEMP/drift.md" 2>/dev/null)
+          Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          n=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+  # Blocking sanity check of the fallback: the series must apply to the last known-good commit.
+  last-good:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the last known-good Firefox commit
+        run: |
+          rev="$(cat patches/firefox/LAST_GOOD 2>/dev/null || cat patches/firefox/BASE)"
+          git init -q ../firefox
+          git -C ../firefox remote add origin https://github.com/mozilla-firefox/firefox.git
+          git -C ../firefox fetch --depth 1 origin "$rev"
+          git -C ../firefox checkout -q --detach FETCH_HEAD
+      - name: Do the patches apply to it?
         run: |
           git -C ../firefox config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
           git -C ../firefox config user.name "${{ github.actor }}"

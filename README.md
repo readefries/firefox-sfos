@@ -126,7 +126,14 @@ It prints a PASS/FAIL table and exits non-zero on any failure. Run `./deploy.sh`
 
 ### Continuous integration
 
-- `rebase-check` runs daily and checks that the patches still apply to the latest upstream Firefox.
+- `nightly-build` tracks upstream `main`: `fetch-firefox.sh` checks it out and applies the patches. If they no longer apply
+  (patch drift) it falls back to the last known-good upstream commit (`patches/firefox/LAST_GOOD`, else `BASE`), warns in the
+  job summary that the base is stale and lists the failing patch, file and hunk. A successful build on latest `main`
+  records its upstream commit in `LAST_GOOD` with a bot commit (`GITHUB_TOKEN`, no extra secrets).
+- `rebase-check` runs daily and on patch changes, before `nightly-build`: `latest` is red when the patches drift from
+  upstream `main` (it lists every failing patch, and opens or refreshes a "Patches no longer apply" issue on scheduled runs),
+  `last-good` is red when the fallback itself is broken. Fix drift by resolving in `../firefox` and running `./export-patches.sh`.
+  `./apply-patches.sh [--all]` does the same locally (`--all` keeps going and reverts failed patches: throwaway checkouts only).
 - `nightly-build` builds the RPM inside the `coderus/sailfishos-platform-sdk` container (the prepared SDK image is cached in ghcr.io as `sfos-fx:<hash>`; toolchains and ccache use the Actions cache) and publishes it as a `nightly-YYYYMMDD` prerelease. The last 7 nightlies are kept. A full Firefox build is heavy; set the repository variable
   `SFOS_RUNNER` to a larger runner label if `ubuntu-latest` is too small.
 

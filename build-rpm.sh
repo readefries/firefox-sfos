@@ -4,13 +4,14 @@ set -e
 cd "$(dirname "$0")"
 PE="${PE:-distrobox-host-exec podman}"
 FXVER=$(cat ../firefox/browser/config/version.txt)
-FXREV=$(cut -c1-12 patches/firefox/BASE)
+FXFULL=$(git -C ../firefox rev-parse HEAD 2>/dev/null || cat patches/firefox/BASE)
+FXREV=$(echo "$FXFULL" | cut -c1-12)
 SFOSREV=$(git rev-list --count HEAD)
 PATCHSUM=$(cat patches/firefox/*.patch | sha256sum | cut -c1-12)
 RPMFILE=firefox-sfos-$FXVER-1.sfos$SFOSREV.g$FXREV.aarch64.rpm
 {
   echo "upstream-version: $FXVER"
-  echo "upstream-commit: $(cat patches/firefox/BASE)"
+  echo "upstream-commit: $FXFULL"
   echo "sfos-repo-commit: $(git rev-parse HEAD)$(git diff --quiet HEAD -- . || echo -dirty)"
   echo "patches-sha256: $PATCHSUM"
 } > stage/firefox/UPSTREAM

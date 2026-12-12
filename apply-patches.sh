@@ -1,8 +1,12 @@
 #!/bin/sh
-# Apply patches/firefox/*.patch onto a Firefox checkout: ./apply-patches.sh [path-to-firefox]
-# Stops at the first patch that no longer applies and reports which patch, which files and which hunks
-# failed (also to the GitHub job summary when run in CI).
+# Apply patches/firefox/*.patch onto a Firefox checkout: ./apply-patches.sh [--all] [path-to-firefox]
+# Each patch is tried with --3way, then with reduced context (-C1, i.e. fuzz). A patch that still fails is
+# reported with its files and conflicting hunks (GitHub annotations and job summary when run in CI).
+# Stops at the first failure; --all reverts the failed patch and carries on, to list every drifted patch
+# (only use it on a throwaway checkout).
 set -e
+KEEP_GOING=
+if [ "$1" = "--all" ]; then KEEP_GOING=1; shift; fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
 FX="${1:-$HERE/../firefox}"
 BASE="$(cat "$HERE/patches/firefox/BASE")"
@@ -26,27 +30,53 @@ if ! git -C "$FX" cat-file -e "$BASE^{commit}" 2>/dev/null; then
   fi
 fi
 
-for p in "$HERE"/patches/firefox/*.patch; do
-  name="$(basename "$p")"
-  if git -C "$FX" apply $MODE "$p" >"$LOG" 2>&1; then
-    cat "$LOG"; echo "applied $name"
-    continue
-  fi
-  cat "$LOG" >&2
-  echo "CONFLICT in $name: resolve in $FX, then regenerate with ./export-patches.sh" >&2
+# Conflicting hunks: those left with markers in unmerged files, plus git's own error lines.
+report() {
+  name="$1"; p="$2"
+  unmerged="$(git -C "$FX" diff --name-only --diff-filter=U)"
+  for f in $unmerged; do
+    for n in $(grep -n '^<<<<<<<' "$FX/$f" | cut -d: -f1); do
+      echo "::error file=$f,line=$n,title=$name::hunk does not apply (conflict markers from here)" >&2
+    done
+  done
+  grep -E '^error: ' "$LOG" | sed "s/^error: /::error title=$name::/" >&2 || true
   {
     echo "### Patch failed: \`$name\`"
     echo
     echo "Files in the patch: $(grep -c '^diff --git' "$p")"
     echo
     echo '```'
-    grep -E '^(error|Applied patch .* with conflicts|U |Falling back)' "$LOG" | sort -u
-    git -C "$FX" diff --name-only --diff-filter=U | sed 's/^/conflict: /'
+    grep -E '^(error|Applied patch .* with conflicts|U )' "$LOG" | sort -u
+    for f in $unmerged; do
+      echo "conflict: $f (hunks at lines $(grep -n '^<<<<<<<' "$FX/$f" | cut -d: -f1 | tr '\n' ' '))"
+    done
     echo '```'
     echo
-    echo "Hunks that cannot be placed can be listed with: \`git -C <firefox> apply --reject $name\`"
+    echo "Hunks that cannot be placed can be listed with: \`git -C <firefox> apply --reject patches/firefox/$name\`"
   } > "$LOG.summary"
   summary "$(cat "$LOG.summary")"
   rm -f "$LOG.summary"
-  exit 1
+}
+
+FAILED=
+for p in "$HERE"/patches/firefox/*.patch; do
+  name="$(basename "$p")"
+  ok=
+  for opts in "$MODE" "$MODE -C1"; do
+    if git -C "$FX" apply $opts "$p" >"$LOG" 2>&1; then ok=1; break; fi
+    # A conflicted 3-way apply leaves markers behind; retrying on top of them would be wrong.
+    [ -n "$(git -C "$FX" diff --name-only --diff-filter=U)" ] && break
+  done
+  if [ -n "$ok" ]; then
+    cat "$LOG"; echo "applied $name"
+    continue
+  fi
+  cat "$LOG" >&2
+  echo "CONFLICT in $name: resolve in $FX, then regenerate with ./export-patches.sh" >&2
+  report "$name" "$p"
+  FAILED="$FAILED $name"
+  [ -z "$KEEP_GOING" ] && exit 1
+  files="$(git -C "$FX" diff --name-only --diff-filter=U)"
+  [ -n "$files" ] && { git -C "$FX" reset -q -- $files; git -C "$FX" checkout -- $files; }
 done
+if [ -n "$FAILED" ]; then echo "patches that no longer apply:$FAILED" >&2; exit 1; fi
