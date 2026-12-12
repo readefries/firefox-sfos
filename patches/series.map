@@ -5,6 +5,13 @@
 0001-wayland-wl_seat-compositor-fallbacks.patch widget/gtk/nsWaylandDisplay.cpp
 0001-wayland-wl_seat-compositor-fallbacks.patch widget/gtk/nsWaylandDisplay.h
 
+0007-sailfish-app-cover.patch widget/nsISailfishCover.idl
+0007-sailfish-app-cover.patch widget/moz.build
+0007-sailfish-app-cover.patch widget/gtk/SailfishCover.cpp
+0007-sailfish-app-cover.patch widget/gtk/SailfishCover.h
+0007-sailfish-app-cover.patch widget/gtk/components.conf
+0007-sailfish-app-cover.patch widget/gtk/wayland/*
+0007-sailfish-app-cover.patch browser/components/customizableui/PhoneCover.sys.mjs
 0002-gtk-fullscreen-popup-touch-focus.patch widget/gtk/nsWindow.cpp
 0002-gtk-fullscreen-popup-touch-focus.patch widget/gtk/nsWindow.h
 0002-gtk-fullscreen-popup-touch-focus.patch widget/gtk/nsWindowWaylandWorkarounds.cpp

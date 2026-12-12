@@ -54,23 +54,20 @@ widget/gtk that
 A first spike should confirm on device that lipstick accepts the cover role on xdg_toplevel;
 fallback is to create the cover surface as `wl_shell_surface` (wl_shell is exposed by lipstick).
 
+## Status: implemented (`patches/firefox/0007-sailfish-app-cover.patch`)
+Verified on the device with the dev copy in `~/ffsfos`: lipstick shows our cover on the card
+(tab count, favicon grid, `+` button), updates it live, the real tap on `+` opens a new tab and
+raises the window, and the cover goes away on quit. See `notes/app-cover.md` for how it works,
+the findings and what is untested. Evidence screenshots were taken in `logs/` (not committed).
+
 ## Prototype / evidence in this repo
 `tools-ft/cover/`:
 - `wlproxy.py`: Wayland MITM that decodes `qt_extended_surface` properties (used with real
   Silica apps to get the ground truth above).
 - `wlcover.py`: raw-protocol Python client creating a main + cover window
-  (`--shell/--cover-shell wl|xdg`, `--mode plus|grid`).
+  (`--shell/--cover-shell wl|xdg`, `--mode plus|grid`). Its wl_shell mode proved lipstick
+  renders a non-Qt client's cover (screenshot in `logs/`, not committed); its xdg mode has a bug.
 - `run-on-phone.sh`: starts the client, backgrounds it by launching jolla-clock, screenshots
   the switcher via `sg privileged -c "dbus-send ... org.nemomobile.lipstick
   /org/nemomobile/lipstick/screenshot saveScreenshot string:<path>"`.
-
-Result: lipstick accepts a non-Qt client's cover window (it sent `configure 284x454` and
-`onscreen_visibility` events for it), but the switcher screenshots were inconclusive about
-whether the card visibly rendered the custom cover (my test card was not located in the
-switcher). Not yet tested: xdg_toplevel cover, `_APP_COVER_ACTION`, and any Firefox-side code.
-No Firefox tree changes were made, so no patches were exported.
-
-## Left to do
-- Re-run the wlcover test properly (identify the card, test xdg and wl covers).
-- Test `_APP_COVER_ACTION` with a real D-Bus name (needs GDBus; phone Python lacks bindings).
-- Implement option 1/3 in widget/gtk behind a pref; export patches; test on dev copy.
+- `qt-surface-extension.xml`: the protocol the generated sources in `widget/gtk/wayland` come from.

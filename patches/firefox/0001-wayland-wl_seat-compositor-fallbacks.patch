@@ -113,10 +113,10 @@ index cf13513be6d2fa9a1d635c3a7a10e038454caba0..f48a859c0974970e6276eaa45707b9a0
    } else if (iface.EqualsLiteral("wl_subcompositor")) {
      auto* subcompositor = WaylandRegistryBind<wl_subcompositor>(
 diff --git a/widget/gtk/nsWaylandDisplay.h b/widget/gtk/nsWaylandDisplay.h
-index f18e92a20ffb9b399557fd9a1cfaf8338fc83b32..3be23799b5be6821869d250cddc500a2ab105569 100644
+index 9aec8c9b45f7bf58479b9cb4edaa42f3cc2ff660..59eeb37e3314a529b96412bb059505db4cfedb31 100644
 --- a/widget/gtk/nsWaylandDisplay.h
 +++ b/widget/gtk/nsWaylandDisplay.h
-@@ -104,6 +104,14 @@ class nsWaylandDisplay {
+@@ -105,6 +105,14 @@ class nsWaylandDisplay {
    void SetKeyboard(wl_keyboard* aKeyboard);
    wl_keyboard* GetKeyboard() { return mKeyboard; }
    void ClearKeyboard();
@@ -131,7 +131,7 @@ index f18e92a20ffb9b399557fd9a1cfaf8338fc83b32..3be23799b5be6821869d250cddc500a2
  
    wl_touch* GetTouch() { return mTouch; }
    void SetTouch(wl_touch* aTouch);
-@@ -229,6 +237,9 @@ class nsWaylandDisplay {
+@@ -230,6 +238,9 @@ class nsWaylandDisplay {
    wl_seat* mSeat = nullptr;
    int mSeatId = -1;
    wl_keyboard* mKeyboard = nullptr;

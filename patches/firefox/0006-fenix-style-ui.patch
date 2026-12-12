@@ -317,26 +317,32 @@ index 0f33b500f848a06ea61449bcd52e296f8bc7424c..c2ff011f3f45c557d3ce4fe1bfae9121
              return;
            }
 diff --git a/browser/base/content/browser-init.js b/browser/base/content/browser-init.js
-index 0463fafb8e9ee9db493c0acef9055de043a3b115..1de8dc4d831cb104f77c9d59a8b530c5d4bf19c0 100644
+index 0463fafb8e9ee9db493c0acef9055de043a3b115..d6201f67cc753457ababa84a1d61df95c267cd07 100644
 --- a/browser/base/content/browser-init.js
 +++ b/browser/base/content/browser-init.js
-@@ -811,6 +811,9 @@ var gBrowserInit = {
+@@ -811,6 +811,12 @@ var gBrowserInit = {
  
      Referrals.maybeLockPref();
  
 +    ChromeUtils.importESModule(
 +      "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs"
 +    ).PhoneLayout.updateTabCountBadge(window);
++    ChromeUtils.importESModule(
++      "moz-src:///browser/components/customizableui/PhoneCover.sys.mjs"
++    ).PhoneCover.init(window);
      this.delayedStartupFinished = true;
      _resolveDelayedStartup();
      Services.obs.notifyObservers(window, "browser-delayed-startup-finished");
-@@ -1125,6 +1128,10 @@ var gBrowserInit = {
+@@ -1125,6 +1131,13 @@ var gBrowserInit = {
    },
  
    onUnload() {
 +    ChromeUtils.importESModule(
 +      "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs"
 +    ).PhoneLayout.closePopoutWindows(window);
++    ChromeUtils.importESModule(
++      "moz-src:///browser/components/customizableui/PhoneCover.sys.mjs"
++    ).PhoneCover.uninit(window);
 +
      BrowserUtils.callModulesFromCategory(
        { categoryName: "browser-window-unload-begin", jsGlobal: globalThis },
@@ -440,7 +446,7 @@ index 0000000000000000000000000000000000000000..41881980fa619ea62f580b56b9633c78
 +  }
 +}
 diff --git a/browser/components/aboutlogins/content/aboutLogins.html b/browser/components/aboutlogins/content/aboutLogins.html
-index c4fc902197c36552e53b6c9a629f2152a773351a..3b0f8f50f72765f3aec901d297dd7baaf4ee4ddd 100644
+index 9bbf5e69b17139d5063977334a869db090af3de1..3264c578ac78c847ddaf1ff848bd83bf183817b4 100644
 --- a/browser/components/aboutlogins/content/aboutLogins.html
 +++ b/browser/components/aboutlogins/content/aboutLogins.html
 @@ -29,6 +29,7 @@
@@ -448,12 +454,12 @@ index c4fc902197c36552e53b6c9a629f2152a773351a..3b0f8f50f72765f3aec901d297dd7baa
      <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins.css">
 +    <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins-phone.css">
+     <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
      <link rel="icon" href="chrome://branding/content/icon32.png">
    </head>
-   <body>
-@@ -259,6 +260,7 @@
-       <script type="module" src="chrome://browser/content/aboutlogins/components/login-message-popup.mjs"></script>
+@@ -266,6 +267,7 @@
        <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
+       <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
        <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item.css">
 +      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item-phone.css">
        <div class="container">
@@ -481,7 +487,7 @@ index 0000000000000000000000000000000000000000..78bb64c1aee32b47ca6fe1aecc7ff000
 +  }
 +}
 diff --git a/browser/components/aboutlogins/jar.mn b/browser/components/aboutlogins/jar.mn
-index d5c01ef4c1d3b8e86c57d32ac0a40dafa6e52adb..9e027f6b956b597e50ac36298a6a1ad2c39e7e87 100644
+index 1db18ccaeb1a71bfc31f0999869fc4e8bb00cf2d..6b1ad6c575627f02e393db1c604ff34bde70260a 100644
 --- a/browser/components/aboutlogins/jar.mn
 +++ b/browser/components/aboutlogins/jar.mn
 @@ -25,6 +25,7 @@ browser.jar:
@@ -526,13 +532,14 @@ index a3c4c73e8571c6ed498b91bdd8377018231a1f9e..019fe7d695a729e491316642b48f2b8c
          if (cancelCallback == this._openPopupCancelCallback) {
            // If still current, let go of the cancel callback since it will
 diff --git a/browser/components/customizableui/moz.build b/browser/components/customizableui/moz.build
-index 7c92ecc9ca9f8d78bc9cc1f672750b13f7a87f34..80819e7b9ededf077bbe99354cfcbc00f28fad88 100644
+index 7c92ecc9ca9f8d78bc9cc1f672750b13f7a87f34..65b042e706b5ed9325f2552268a7fcf7ab1caead 100644
 --- a/browser/components/customizableui/moz.build
 +++ b/browser/components/customizableui/moz.build
-@@ -26,6 +26,7 @@ MOZ_SRC_FILES += [
+@@ -26,6 +26,8 @@ MOZ_SRC_FILES += [
      "CustomizeMode.sys.mjs",
      "DragPositionManager.sys.mjs",
      "PanelMultiView.sys.mjs",
++    "PhoneCover.sys.mjs",
 +    "PhoneLayout.sys.mjs",
      "SearchWidgetTracker.sys.mjs",
      "ToolbarContextMenu.sys.mjs",
@@ -734,10 +741,10 @@ index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051ca
  
      // Create a new browser in the real popup.
 diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-index 0f9e7b9b487432c2a3d6e9768635b0b131a712cd..910523185aaa7666e9dc18c43d394cf711951d74 100644
+index be93a60a3361a874a0b4705c62c55a938a2f0947..5e44c711d5a6528b9f71b0ebb76c1f26bd0c3618 100644
 --- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
 +++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-@@ -39,6 +39,8 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -35,6 +35,8 @@ const lazy = XPCOMUtils.declareLazy({
    PictureInPicture:
      "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
    PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
@@ -746,7 +753,7 @@ index 0f9e7b9b487432c2a3d6e9768635b0b131a712cd..910523185aaa7666e9dc18c43d394cf7
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ReducedProtectionNotification:
      "resource:///modules/ReducedProtectionNotification.sys.mjs",
-@@ -8569,6 +8571,13 @@ export class Tabbrowser {
+@@ -8490,6 +8492,13 @@ export class Tabbrowser {
      aTab,
      { replaceLastTab = false, extraOptions = null, ...features } = {}
    ) {
@@ -1239,7 +1246,7 @@ index 0000000000000000000000000000000000000000..46ab573f7252d62d696ca4c4fa88388e
 +  }
 +}
 diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
-index 827f2323e5ffe664422bcd6eebfad90045e12b94..afa329a8c18e395e7c699a06041f4f9e62f56064 100644
+index 2b904664872aaebb2aa9b5fd29646b921c9413c8..ac04710f9b6c4908d3e116975a87eee818785013 100644
 --- a/browser/themes/shared/preferences/preferences.css
 +++ b/browser/themes/shared/preferences/preferences.css
 @@ -71,6 +71,10 @@
@@ -1325,7 +1332,7 @@ index 1aeaa244b0671480254c89534dcb64f7898d624b..96682c06354aa5b4eab648b210cdd743
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index fb87510c203dfc2ebc8059039d56ff7ae09f7c83..3e2be077456a5eb3c5fc059af3a1e90a42fe9a9b 100644
+index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832fe3adcbd0 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -1342,7 +1349,7 @@ index fb87510c203dfc2ebc8059039d56ff7ae09f7c83..3e2be077456a5eb3c5fc059af3a1e90a
  - name: apz.max_tap_time
    type: RelaxedAtomicInt32
    value: 300
-@@ -4170,6 +4177,13 @@
+@@ -4159,6 +4166,13 @@
    value: false
    mirror: always
  
@@ -1356,7 +1363,7 @@ index fb87510c203dfc2ebc8059039d56ff7ae09f7c83..3e2be077456a5eb3c5fc059af3a1e90a
  # Timeout clamp in ms for timeouts we clamp.
  - name: dom.min_timeout_value
    type: RelaxedAtomicInt32
-@@ -21899,6 +21913,35 @@
+@@ -21884,6 +21898,35 @@
    value: true
    mirror: always
  

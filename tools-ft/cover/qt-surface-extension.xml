@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="qt_surface_extension">
+  <copyright>
+    Copyright (C) 2015 The Qt Company Ltd.
+    SPDX-License-Identifier: BSD-3-Clause
+  </copyright>
+
+  <interface name="qt_surface_extension" version="1">
+    <request name="get_extended_surface">
+      <arg name="id" type="new_id" interface="qt_extended_surface"/>
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+  </interface>
+
+  <interface name="qt_extended_surface" version="1">
+    <request name="update_generic_property">
+      <arg name="name" type="string"/>
+      <arg name="value" type="array"/>
+    </request>
+
+    <request name="set_content_orientation">
+      <arg name="orientation" type="int"/>
+    </request>
+
+    <request name="set_window_flags">
+      <arg name="flags" type="int"/>
+    </request>
+
+    <request name="raise"/>
+    <request name="lower"/>
+
+    <event name="onscreen_visibility">
+      <arg name="visible" type="int"/>
+    </event>
+
+    <event name="set_generic_property">
+      <arg name="name" type="string"/>
+      <arg name="value" type="array"/>
+    </event>
+
+    <event name="close"/>
+  </interface>
+</protocol>

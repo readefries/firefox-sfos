@@ -19,6 +19,8 @@ pref("browser.link.open_newwindow", 3);
 pref("browser.link.open_newwindow.restriction", 0);
 pref("widget.transparent-windows", false);
 pref("browser.phone-layout.bottom-toolbar", true);
+// The card in the home screen switcher shows a tab grid and a new tab button (needs lipstick).
+pref("browser.window.phone-layout.cover", true);
 pref("ui.prefersReducedMotion", 1);
 pref("toolkit.cosmeticAnimations.enabled", false);
 // lipstick ignores xdg_positioner constraint adjustment, so layout must flip popups inside the window.

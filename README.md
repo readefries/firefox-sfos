@@ -78,6 +78,7 @@ Native workarounds are off upstream and enabled in `rpm/sfos.js`:
 | `widget.wayland.emulate-fullscreen` | Complete fullscreen transitions locally when the compositor ignores `set_fullscreen`. |
 | `widget.wayland.constrain-popups-to-window` | Flip/constrain popups to the window in layout. |
 | `apz.longtap_contextmenu.enabled` | Long tap fires a contextmenu event (set false to only select text). |
+| `browser.window.phone-layout.cover` | App cover: a card in the home screen switcher with the tab count, tab favicons and a new tab button (needs the phone layout). See `notes/app-cover.md`. |
 | `dom.meta-viewport.ignore-in-internal-pages` | Chrome, about: and moz-extension: documents lay out at the window width. |
 
 ## Build

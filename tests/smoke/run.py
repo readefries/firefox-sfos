@@ -211,6 +211,16 @@ def phone_checks(m, results):
     window_checks(m, results)
     m.js("for (let w of [...Services.wm.getEnumerator('navigator:browser')]) if (w != window) w.close(); return 1;")
     results.append(("phone layout pref on", m.js("return Services.prefs.getBoolPref('browser.window.phone-layout', false)") is True, ""))
+    cover = m.js("""
+        let {PhoneCover} = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/PhoneCover.sys.mjs");
+        let on = PhoneCover.isEnabled();
+        Services.prefs.setBoolPref("browser.window.phone-layout.cover", false);
+        let off = PhoneCover.isEnabled();
+        Services.prefs.clearUserPref("browser.window.phone-layout.cover");
+        return {on, off, service: "@mozilla.org/widget/sailfishcover;1" in Cc};
+    """)
+    results.append(("app cover on by default, off with its pref, service registered",
+                    cover["on"] is True and cover["off"] is False and cover["service"], str(cover)))
     lay = m.js(GEOM + """
         let w = rect(document.documentElement), n = rect(document.getElementById("nav-bar"));
         return {navMid: (n.t + n.b) / 2 - w.t, winH: w.h};""")
