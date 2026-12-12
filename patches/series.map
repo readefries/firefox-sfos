@@ -1,0 +1,37 @@
+# File -> patch assignment used by export-patches.sh. "<patch> <glob>", first match wins.
+# Every changed or new file in the Firefox tree must match a line, otherwise the export fails.
+# Patches are applied in the order they first appear here.
+0001-wayland-wl_seat-compositor-fallbacks.patch widget/gtk/WaylandSurface.cpp
+0001-wayland-wl_seat-compositor-fallbacks.patch widget/gtk/nsWaylandDisplay.cpp
+0001-wayland-wl_seat-compositor-fallbacks.patch widget/gtk/nsWaylandDisplay.h
+
+0002-gtk-fullscreen-popup-touch-focus.patch widget/gtk/nsWindow.cpp
+0002-gtk-fullscreen-popup-touch-focus.patch widget/gtk/nsWindow.h
+0002-gtk-fullscreen-popup-touch-focus.patch widget/gtk/nsWindowWaylandWorkarounds.cpp
+0002-gtk-fullscreen-popup-touch-focus.patch widget/gtk/moz.build
+0002-gtk-fullscreen-popup-touch-focus.patch widget/gtk/*
+
+0003-build-sandbox-glxtest-fixes.patch browser/app/nsBrowserApp.cpp
+0003-build-sandbox-glxtest-fixes.patch security/sandbox/linux/SandboxFilter.cpp
+0003-build-sandbox-glxtest-fixes.patch toolkit/xre/gfxtest/glxtest.cpp
+
+0004-phone-layout-ui.patch browser/app/profile/firefox.js
+0004-phone-layout-ui.patch browser/components/customizableui/CustomizableUI.sys.mjs
+0004-phone-layout-ui.patch browser/components/customizableui/PhoneLayout.sys.mjs
+0004-phone-layout-ui.patch browser/components/tabbrowser/content/tabs.mjs
+0004-phone-layout-ui.patch browser/themes/shared/browser-shared.css
+
+0005-viewport-and-addons-page.patch dom/base/Document.cpp
+0005-viewport-and-addons-page.patch toolkit/mozapps/extensions/*
+0005-viewport-and-addons-page.patch dom/base/*
+
+0006-fenix-style-ui.patch browser/base/content/*
+0006-fenix-style-ui.patch browser/components/*
+0006-fenix-style-ui.patch browser/extensions/newtab/*
+0006-fenix-style-ui.patch browser/locales/en-US/browser/allTabsMenu.ftl
+0006-fenix-style-ui.patch browser/locales/en-US/browser/appmenu.ftl
+0006-fenix-style-ui.patch browser/themes/shared/*
+0006-fenix-style-ui.patch gfx/layers/apz/*
+0006-fenix-style-ui.patch layout/xul/*
+0006-fenix-style-ui.patch modules/libpref/init/StaticPrefList.yaml
+0006-fenix-style-ui.patch toolkit/themes/*
