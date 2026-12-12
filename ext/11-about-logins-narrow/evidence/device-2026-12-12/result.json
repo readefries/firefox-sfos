@@ -1,0 +1,68 @@
+{
+ "logins": {
+  "nav": {
+   "value": 1
+  },
+  "on": {
+   "value": {
+    "sheets": [
+     "common.css",
+     "aboutLogins.css",
+     "common.css"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [],
+    "login-list": [
+     0,
+     361
+    ],
+    "login-item": [
+     0,
+     361
+    ]
+   }
+  },
+  "stripped": {
+   "value": [
+    1,
+    [
+     "logins override sheets"
+    ]
+   ]
+  },
+  "off": {
+   "value": {
+    "sheets": [
+     "common.css",
+     "aboutLogins.css",
+     "common.css"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [
+     "header. L270 R510",
+     "fxaccounts-button. L304 R437",
+     "div.logged-out-view L304 R437",
+     "button.fxaccounts-enable-button L313 R447",
+     "menu-button. L455 R487",
+     "button.menu-button ghost-button L455 R487",
+     "login-item. L270 R510",
+     "div.container L270 R510",
+     "div.column L290 R490",
+     "form. L290 R490",
+     "div.header L290 R486",
+     "h2.title L326 R480"
+    ],
+    "login-list": [
+     0,
+     270
+    ],
+    "login-item": [
+     270,
+     240
+    ]
+   }
+  }
+ }
+}

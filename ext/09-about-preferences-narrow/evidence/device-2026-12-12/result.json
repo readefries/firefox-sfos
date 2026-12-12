@@ -1,0 +1,178 @@
+{
+ "preferences": {
+  "nav": {
+   "value": 1
+  },
+  "on": {
+   "value": {
+    "sheets": [
+     "global.css",
+     "common.css",
+     "preferences.css",
+     "usercontext.css",
+     "setting-group.css",
+     "setting-pane.css",
+     "setting-control.css",
+     "vpn-site-rules-list.css"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [],
+    "mainPadding": [
+     "7.5px",
+     "7.5px"
+    ],
+    "mainContentBox": 298,
+    "catMargin": "0.25rem",
+    ".main-content": [
+     48,
+     313
+    ],
+    "#categories": [
+     4,
+     45
+    ],
+    "moz-page-nav": [
+     4,
+     45
+    ]
+   }
+  },
+  "stripped": {
+   "value": [
+    6,
+    [
+     "preferences.css:.main-content>(max-width: 480px)",
+     "preferences.css:#categories>(max-width: 480px)",
+     "preferences.css:.main-content>(max-width: 480px)",
+     "preferences.css:#categories>(max-width: 480px)",
+     "preferences.css:.main-content>(max-width: 480px)",
+     "preferences.css:#categories>(max-width: 480px)"
+    ]
+   ]
+  },
+  "off": {
+   "value": {
+    "sheets": [
+     "global.css",
+     "common.css",
+     "preferences.css",
+     "usercontext.css",
+     "setting-group.css",
+     "setting-pane.css",
+     "setting-control.css",
+     "vpn-site-rules-list.css"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [],
+    "mainPadding": [
+     "11.25px",
+     "11.25px"
+    ],
+    "mainContentBox": 254,
+    "catMargin": "40px",
+    ".main-content": [
+     85,
+     277
+    ],
+    "#categories": [
+     40,
+     45
+    ],
+    "moz-page-nav": [
+     40,
+     45
+    ]
+   }
+  }
+ },
+ "preferences#privacy": {
+  "nav": {
+   "value": 1
+  },
+  "on": {
+   "value": {
+    "sheets": [
+     "global.css",
+     "common.css",
+     "preferences.css",
+     "usercontext.css",
+     "setting-group.css",
+     "setting-pane.css",
+     "setting-control.css",
+     "vpn-site-rules-list.css"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [],
+    "mainPadding": [
+     "7.5px",
+     "7.5px"
+    ],
+    "mainContentBox": 298,
+    "catMargin": "0.25rem",
+    ".main-content": [
+     48,
+     313
+    ],
+    "#categories": [
+     4,
+     45
+    ],
+    "moz-page-nav": [
+     4,
+     45
+    ]
+   }
+  },
+  "stripped": {
+   "value": [
+    6,
+    [
+     "preferences.css:.main-content>(max-width: 480px)",
+     "preferences.css:#categories>(max-width: 480px)",
+     "preferences.css:.main-content>(max-width: 480px)",
+     "preferences.css:#categories>(max-width: 480px)",
+     "preferences.css:.main-content>(max-width: 480px)",
+     "preferences.css:#categories>(max-width: 480px)"
+    ]
+   ]
+  },
+  "off": {
+   "value": {
+    "sheets": [
+     "global.css",
+     "common.css",
+     "preferences.css",
+     "usercontext.css",
+     "setting-group.css",
+     "setting-pane.css",
+     "setting-control.css",
+     "vpn-site-rules-list.css"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [],
+    "mainPadding": [
+     "11.25px",
+     "11.25px"
+    ],
+    "mainContentBox": 254,
+    "catMargin": "40px",
+    ".main-content": [
+     85,
+     277
+    ],
+    "#categories": [
+     40,
+     45
+    ],
+    "moz-page-nav": [
+     40,
+     45
+    ]
+   }
+  }
+ }
+}

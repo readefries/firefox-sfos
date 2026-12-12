@@ -59,7 +59,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 
 ## Suggested reviewers
 
-n/a
+n/a (never file; libhybris bug). If ever needed: `r?#firefox-desktop-core-reviewers`, Firefox::General.
+
+**Verified 2026-12-12: patch applies to HEAD and `origin/main`; `gHybrisTlsGuard` present in `nsBrowserApp.cpp`. The aarch64 executable-TLS claim is plausible but not reproduced on device: unverifiable.**
 
 ## Before filing checklist
 

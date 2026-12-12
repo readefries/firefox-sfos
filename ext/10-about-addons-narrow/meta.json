@@ -57,5 +57,9 @@
       "evidence": "evidence/notes-fenix-aboutpages.md"
     }
   ],
-  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+  "reviewers": ["#extension-reviewers", "#desktop-theme-reviewers"],
+  "verified": true,
+  "verified_date": "2026-12-12",
+  "verdict": "corrected (BASE has no 480px block; 103/228px before; patch does not apply to origin/main)",
+  "tested_build": "dev copy ~/ffsfos libxul.so built 2026-12-12 09:39, headless 361px"
 }

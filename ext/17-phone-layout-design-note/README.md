@@ -63,7 +63,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 
 ## Suggested reviewers
 
-n/a
+n/a (design note, never file). Chunks 09-13 carry the actual reviewers.
+
+**2026-12-12:** note's claims for the narrow about: pages were checked on device (see chunks 09-13); upstream's stated minimum window width is ~500px (bug 2027520).
 
 ## Before filing checklist
 

@@ -31,5 +31,9 @@
       "evidence": "evidence/notes-gpu.md"
     }
   ],
-  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+  "reviewers": [],
+  "verified": false,
+  "verified_date": "2026-12-12",
+  "verdict": "unverifiable (never file; libhybris bug); patch applies",
+  "tested_build": "none"
 }

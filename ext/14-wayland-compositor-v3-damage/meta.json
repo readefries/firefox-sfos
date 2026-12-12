@@ -32,5 +32,9 @@
       "evidence": "widget/gtk/nsWaylandDisplay.cpp"
     }
   ],
-  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+  "reviewers": ["#gtk-reviewers", "stransky"],
+  "verified": true,
+  "verified_date": "2026-12-12",
+  "verdict": "verified by code reading and lipstick wl_compositor v3; hold (1644312 WONTFIX)",
+  "tested_build": "none; code reading, patch applies to origin/main"
 }

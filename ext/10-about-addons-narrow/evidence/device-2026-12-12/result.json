@@ -1,0 +1,65 @@
+{
+ "addons": {
+  "nav": {
+   "value": 1
+  },
+  "on": {
+   "value": {
+    "sheets": [
+     "common.css",
+     "aboutaddons.css",
+     "shortcuts.css",
+     "addon-mlmodel-details.css"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [],
+    "#main": [
+     56,
+     298
+    ],
+    "moz-page-nav": [
+     4,
+     44
+    ],
+    "#sidebar": [
+     0,
+     48
+    ]
+   }
+  },
+  "stripped": {
+   "value": [
+    1,
+    [
+     "aboutaddons.css:top>(max-width: 480px)"
+    ]
+   ]
+  },
+  "off": {
+   "value": {
+    "sheets": [
+     "common.css",
+     "aboutaddons.css",
+     "shortcuts.css",
+     "addon-mlmodel-details.css"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [],
+    "#main": [
+     118,
+     228
+    ],
+    "moz-page-nav": [
+     40,
+     63
+    ],
+    "#sidebar": [
+     0,
+     103
+    ]
+   }
+  }
+ }
+}

@@ -57,6 +57,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 
 stransky
 
+**Verified 2026-12-12 (code reading + existing device evidence): verified, hold.** `global_registry_handler` binds `wl_compositor` only at version >= 4 (BASE and `origin/main`); the only v4-only request is `wl_surface_damage_buffer` in `WaylandSurface.cpp`. lipstick advertises `wl_compositor` v3 (wl.log). Patch applies to `origin/main`. Bug 1644312 is WONTFIX (comment 11: needs v4), so do not file; 1633989 is NEW (popup tracker).
+**Reviewers (file-info, Herald):** primary `r?#gtk-reviewers`; alternate `r?stransky`. Component: Core::Widget: Gtk.
+
 ## Before filing checklist
 
 - [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.

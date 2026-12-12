@@ -1,0 +1,83 @@
+{
+ "home": {
+  "nav": {
+   "value": 1
+  },
+  "on": {
+   "value": {
+    "sheets": [
+     "tokens-brand.css",
+     "activity-stream.css",
+     "urlbar.css",
+     "inline",
+     "inline"
+    ],
+    "iw": 361,
+    "sw": 361,
+    "over": [
+     "span.text L316 R397",
+     "dialog.customize-menu nova-enabled L376 R794",
+     "div.customize-menu-content L376 R794",
+     "div.close-button-wrapper L376 R794",
+     "moz-button#close-button. L747 R779",
+     "button#main-button. L747 R779",
+     "span. button-background  L747 R779",
+     "img. L755 R771",
+     "div.home-section L376 R794",
+     "div.appearance-section section L399 R772",
+     "h2. L399 R772",
+     "theme-picker. L399 R772"
+    ],
+    "body": "46:20:21799",
+    ".nova-enabled": [
+     0,
+     361
+    ]
+   }
+  },
+  "href": "chrome://newtab/content/css/activity-stream.css",
+  "stripped": {
+   "value": [
+    2,
+    [
+     "362:@media (width < 510px) {\n  .nova-enabled.container {\n    display: flex;\n    flex-direction: column;\n    padding-inline: var(--space-medium);\n  }\n  .nova-enabled",
+     "129:@media (width < 510px) {\n  .nova-enabled .top-sites-list {\n    grid-template-columns: repeat(4, 1fr);\n    margin-inline: 0;\n  }\n}"
+    ],
+    "chrome://newtab/content/css/activity-stream.css"
+   ]
+  },
+  "off": {
+   "value": {
+    "sheets": [
+     "tokens-brand.css",
+     "activity-stream.css",
+     "urlbar.css",
+     "inline",
+     "inline",
+     "inline"
+    ],
+    "iw": 361,
+    "sw": 679,
+    "over": [
+     "aside.sidebar-inline-end L529 R679",
+     "div.content L184 R518",
+     "h1.logo-and-wordmark-wrapper L184 R518",
+     "div.logo-and-wordmark L319 R383",
+     "div.logo L319 R383",
+     "div.sticky-search-sentinel L184 R518",
+     "div.search-wrapper L184 R518",
+     "div.search-inner-wrapper L217 R484",
+     "moz-urlbar.urlbar L217 R484",
+     "div.urlbar-background L217 R484",
+     "div.urlbar-input-container L217 R484",
+     "div.urlbar-input-box L286 R467"
+    ],
+    "body": "46:20:21799",
+    ".nova-enabled": [
+     0,
+     361
+    ]
+   }
+  }
+ }
+}

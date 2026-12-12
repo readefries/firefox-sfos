@@ -11,7 +11,7 @@
 
 ## Description
 
-**Problem.** `#text-layout-controls` is a fixed 340px and `#color-controls` 400px wide, wider than a 361 CSS px viewport; long `pre` lines are clipped.
+**Problem.** `#text-layout-controls` is a fixed 340px and `#color-controls` 400px wide, wider than a 361 CSS px viewport. (Corrected 2026-12-12) `pre` already has `white-space: pre-wrap`; `overflow-x: auto` only matters for unbreakable runs (a 300-char run gave page scrollWidth 3674 without the patch vs 361 with it). Device: panels 374/402px wide without the patch, 295/299px with.
 
 **Fix.** `width: min(340px, calc(100vw - 100px))`, `width: min(400px, calc(100vw - 64px))`, and `overflow-x: auto` on `.moz-reader-content pre`.
 
@@ -61,6 +61,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 ## Suggested reviewers
 
 (Reader Mode reviewers; verify)
+
+**Verified 2026-12-12 on device (`evidence/device-2026-12-12/`): corrected (the `pre` claim, see Problem).** Panels 374/402px (clipped) vs 295/299px. Related open bugs: 1905290 (content-width slider in half-width window), 1646084; 1132656 FIXED.
+**Reviewers (file-info, Herald):** primary `r?#desktop-theme-reviewers-rotation`; alternate `r?#desktop-theme-reviewers`. Component: Toolkit::Reader Mode (file-info says Toolkit::Themes for aboutReader.css).
 
 ## Before filing checklist
 

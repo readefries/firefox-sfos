@@ -63,6 +63,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 
 (about:logins reviewers; verify)
 
+**Verified 2026-12-12 on device (`evidence/device-2026-12-12/`): verified.** With the patch list/detail stack and Edit/Remove fit; with the old values `login-item` sits at L270-R510 and header/buttons overflow beyond 361px. Related FIXED bugs: 1626892 (login-item cropped when narrowed), 1576599 (small-width copy buttons). Same 500px caveat.
+**Reviewers (file-info, Herald):** primary `r?#credential-management-reviewers`; alternate `r?#desktop-theme-reviewers`. Component: Firefox::about:logins.
+
 ## Before filing checklist
 
 - [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.

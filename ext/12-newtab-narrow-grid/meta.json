@@ -45,5 +45,9 @@
       "evidence": "evidence/notes-fenix-home.md"
     }
   ],
-  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+  "reviewers": ["#home-newtab-reviewers-rotation", "#firefox-desktop-core-reviewers"],
+  "verified": true,
+  "verified_date": "2026-12-12",
+  "verdict": "corrected (bundle not checked in; breakpoint 510px)",
+  "tested_build": "dev copy ~/ffsfos libxul.so built 2026-12-12 09:39, headless 361px"
 }

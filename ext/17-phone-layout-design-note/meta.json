@@ -45,5 +45,9 @@
       "evidence": "-"
     }
   ],
-  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+  "reviewers": [],
+  "verified": true,
+  "verified_date": "2026-12-12",
+  "verdict": "design note; no patch",
+  "tested_build": "none"
 }

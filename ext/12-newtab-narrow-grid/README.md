@@ -14,7 +14,7 @@
 **Problem.** The nova grid (two 148px sidebars + >=334px content) cannot fit in 361 CSS px: `scrollWidth` 679 vs 361.
 
 **Fix.** Below `$break-point-small` stack sidebars and content and use a 4-column top-sites grid.
-**Note:** newtab ships a prebuilt bundle generated from these SCSS files; the patch changes sources only. Rebuild the bundle per newtab's docs before submitting.
+**Note:** (Corrected 2026-12-12) the newtab bundle is NOT checked in; the build generates it into the objdir (`./mach newtab bundle` is optional, see `browser/extensions/newtab/AGENTS.md`). The breakpoint is `$break-point-small` = 510px and `browser.nova.enabled` is true and locked in BASE. Device: scrollWidth 361 with the patch, 679 without (`aside.sidebar-inline-end` at L529-R679).
 
 ## Environment / repro steps
 
@@ -27,7 +27,7 @@ Steps: build/run the fork on the device and perform the action in the Problem se
 ## Risks
 
 - CSS only; widths above the breakpoint are unaffected.
-- Generated bundles must be rebuilt; product team may own the design.
+- Product team may own the design; bug 2027520 (customize panel below 432px) was closed INVALID because "we don't allow resizing the window below 500px wide".
 
 ## Testing done / not done
 
@@ -63,6 +63,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 ## Suggested reviewers
 
 (New Tab Page team; verify)
+
+**Verified 2026-12-12 on device (`evidence/device-2026-12-12/`): corrected (bundle/breakpoint, see Note).** Harness gotcha: Marionette needs `browser.newtabpage.activity-stream.testing.shouldInitializeFeeds=true` and `marionette.prefs.recommended=false`, else about:home is empty. Related: 1497683 FIXED (removed smallest breakpoint), 1979799 FIXED, 1089610/1410442/1200878 WONTFIX, 2027520 INVALID (500px minimum). Expect pushback; ask the newtab team first.
+**Reviewers (file-info, Herald):** primary `r?#home-newtab-reviewers-rotation` (blocking Herald group; `#home-newtab-reviewers` also exists); alternate `r?#firefox-desktop-core-reviewers`. Component: Firefox::New Tab Page.
 
 ## Before filing checklist
 

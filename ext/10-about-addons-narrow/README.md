@@ -11,7 +11,7 @@
 
 ## Description
 
-**Problem.** The existing `max-width: 480px` block keeps a 72px sidebar and desktop margins, leaving ~274px for the list at 361 CSS px.
+**Problem.** (Corrected 2026-12-12) BASE only has a `@media (max-width: 950px)` block (narrow sidebar variable) and no 480px block; the patch adds one. At 361 CSS px BASE measures sidebar 103px, #main 228px, moz-page-nav x=40; with the patch 48px / 298px / x=4 (`evidence/device-2026-12-12/`). The older "72px / 274px" numbers came from the fork's phone-copy sheet and are not BASE.
 
 **Fix.** `--sidebar-width: 48px`, small main margins and a smaller `moz-page-nav` margin at <=480px. The committed fork patch (0005) edits `aboutaddons.css` in place;
 the live tree moved it to `aboutaddons-phone.css` (needs `jar.mn` + `<link>`), which upstream would not want: file the in-place variant.
@@ -69,6 +69,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 ## Suggested reviewers
 
 (Add-ons Manager reviewers; verify)
+
+**Verified 2026-12-12 on device (`evidence/device-2026-12-12/`): corrected (see Problem).** The patch applies to HEAD but NOT to `origin/main` (context line `*|*[hidden]{display:none!important}` removed upstream): rebase before filing. Related: 1660674 (WONTFIX, "not outside a bigger redesign"), 1610086 WORKSFORME, 1703487/837008 FIXED. Same 500px-minimum caveat as chunk 09.
+**Reviewers (file-info, Herald):** primary `r?#extension-reviewers`; alternate `r?#desktop-theme-reviewers`. Component: Toolkit::Add-ons Manager.
 
 ## Before filing checklist
 

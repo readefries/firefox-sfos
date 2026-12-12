@@ -62,6 +62,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 
 (Settings reviewers; verify with find-reviewer)
 
+**Verified 2026-12-12 (device, dev copy libxul built 2026-12-12 09:39; headless 361px, CSS on/off, `evidence/device-2026-12-12/`):** `.main-content` 298 vs 254px, nav margin 0.25rem vs 40px, no overflow; same on `#privacy`. **Verdict: verified.** No existing bug found for this. Upstream stance (bug 2027520): windows below ~500px are not supported; argue from zoom (300% on 1280px is ~427 CSS px) and accessibility.
+**Reviewers (file-info, Herald):** primary `r?#settings-reviewers`; alternates `r?#desktop-theme-reviewers`. Component: Firefox::Settings (file-info says Firefox::Theme for the CSS file).
+
 ## Before filing checklist
 
 - [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.

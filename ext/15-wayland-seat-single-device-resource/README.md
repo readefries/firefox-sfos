@@ -66,6 +66,9 @@ Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreacha
 
 stransky
 
+**Verified 2026-12-12: patch applies to HEAD and `origin/main`; behaviour verified earlier on device (`evidence/notes-focus-touch.md`: `wl_keyboard.release()` after keymap, GDK gets `enter`/focus). Not re-run today. Caveat: the live tree has since refactored this into `nsWaylandDisplay` members (`SeatHasSingleDeviceResource`, `TakeKeymapFetchRequest`); `evidence/live-snapshot.diff` is that version. Hold (downstream compositor quirk).**
+**Reviewers (file-info, Herald):** primary `r?#gtk-reviewers`; alternate `r?stransky`. Component: Core::Widget: Gtk.
+
 ## Before filing checklist
 
 - [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.

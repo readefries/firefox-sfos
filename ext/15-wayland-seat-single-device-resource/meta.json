@@ -39,5 +39,9 @@
       "evidence": "evidence/notes-focus-touch.md"
     }
   ],
-  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+  "reviewers": ["#gtk-reviewers", "stransky"],
+  "verified": false,
+  "verified_date": "2026-12-12",
+  "verdict": "unverifiable today (earlier device evidence only); patch applies to origin/main; live tree refactored",
+  "tested_build": "none; earlier device evidence notes-focus-touch.md"
 }
