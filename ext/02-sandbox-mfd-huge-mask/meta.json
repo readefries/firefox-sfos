@@ -37,5 +37,12 @@
   "verified_date": "2026-12-12",
   "component_checked": "./mach file-info bugzilla-component, 2026-12-12",
   "verification_notes": "Correction: the earlier verification was a reduced repro; it is now confirmed on the real unified translation unit. The failure needs sysroot glibc `bits/mman-shared.h` (defines MFD_HUGETLB) with kernel headers lacking MFD_HUGE_*.",
-  "blocks": []
+  "blocks": [],
+  "filed_bug": 2104821,
+  "filed_date": "2026-12-12",
+  "attachments": [
+    9703789,
+    9703790,
+    9703791
+  ]
 }
