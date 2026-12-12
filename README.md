@@ -25,6 +25,20 @@ devel-su rpm -Uvh --force --nodeps firefox-sfos-*.aarch64.rpm
 Start **Firefox** from the launcher. It runs in a sailjail sandbox using `FirefoxSfos.permission`.
 Logs go to `~/.cache/firefox-sfos.log`.
 
+### Default browser
+
+Sailfish OS has no default-browser setting or "open with" chooser. `libcontentaction` opens http(s) links and HTML files with the
+handler in `~/.config/mimeapps.list`, and only falls back to the first entry of `mimeinfo.cache` when none is set there.
+`firefox-sfos.desktop` is registered for those types, but an existing entry (for example a `userapp-*.desktop` or the stock browser)
+keeps winning until you change it, as `defaultuser`:
+
+```
+xdg-mime default firefox-sfos.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml
+xdg-mime query default x-scheme-handler/https
+```
+
+To go back, run the same with `sailfish-browser.desktop`.
+
 Which upstream Firefox an RPM was built from is recorded in the RPM version and release
 (`<firefox version>-1.sfos<N>.g<upstream commit>`) and in `/opt/firefox-sfos/UPSTREAM`.
 
