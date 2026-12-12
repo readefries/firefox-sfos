@@ -22,8 +22,6 @@ tar -xf %{SOURCE0}
 mkdir -p %{buildroot}%{_sysconfdir}/sailjail/permissions %{buildroot}/opt/%{name} %{buildroot}%{_bindir} %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/icons/hicolor/128x128/apps
 cp -a firefox/. %{buildroot}/opt/%{name}/
 install -m 755 launcher %{buildroot}%{_bindir}/%{name}
-%{_bindir}/%{name}-openurl
-%{_bindir}/%{name}-set-default
 install -m 755 openurl %{buildroot}%{_bindir}/%{name}-openurl
 install -m 755 firefox-sfos-set-default %{buildroot}%{_bindir}/%{name}-set-default
 install -m 644 FirefoxSfos.permission %{buildroot}%{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
