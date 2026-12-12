@@ -27,17 +27,18 @@ Logs go to `~/.cache/firefox-sfos.log`.
 
 ### Default browser
 
-Sailfish OS has no default-browser setting or "open with" chooser. `libcontentaction` opens http(s) links and HTML files with the
-handler in `~/.config/mimeapps.list`, and only falls back to the first entry of `mimeinfo.cache` when none is set there.
-`firefox-sfos.desktop` is registered for those types, but an existing entry (for example a `userapp-*.desktop` or the stock browser)
-keeps winning until you change it, as `defaultuser`:
+Sailfish OS has no default-browser setting or "open with" chooser. Links tapped in other apps go through `libcontentaction`, which reads
+`$XDG_DATA_HOME/applications/mimeapps.list` (`~/.local/share/applications/mimeapps.list`) and the system lists, **not**
+`~/.config/mimeapps.list` that `xdg-mime default` writes. With no entry there it takes the first `mimeinfo.cache` entry (currently Atlantic).
+Set the default with `lca-tool`, as `defaultuser`:
 
 ```
-xdg-mime default firefox-sfos.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml
-xdg-mime query default x-scheme-handler/https
+for m in x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml; do lca-tool --setmimedefault $m firefox-sfos; done
+lca-tool --scheme --printdefault https://example.com
 ```
 
-To go back, run the same with `sailfish-browser.desktop`.
+To go back, run `lca-tool --resetmimedefault <mime>` for each type. `xdg-open` and `gio open` use `~/.config/mimeapps.list`, so
+`xdg-mime default firefox-sfos.desktop x-scheme-handler/http x-scheme-handler/https text/html` makes them agree.
 
 Which upstream Firefox an RPM was built from is recorded in the RPM version and release
 (`<firefox version>-1.sfos<N>.g<upstream commit>`) and in `/opt/firefox-sfos/UPSTREAM`.
