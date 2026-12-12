@@ -1,4 +1,5 @@
 /* ELF launcher: sailjail refuses to start shell scripts, so this replaces launcher.sh. */
+#include <dbus/dbus.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,6 +8,24 @@
 #include <unistd.h>
 
 #define D "/opt/firefox-sfos"
+
+/* Lipstick only raises a window on request of a process in the privileged group, which a sandboxed
+ * Firefox is not: ask the openurl helper (rpm/openurl.c) to do it, as single-instance does for stock apps. */
+static void raise_existing_window(void) {
+  DBusConnection* c = dbus_bus_get_private(DBUS_BUS_SESSION, NULL);
+  if (!c) return;
+  dbus_connection_set_exit_on_disconnect(c, 0);
+  DBusMessage* m = dbus_message_new_method_call("nl.readefries.FirefoxSfos", "/",
+                                                "nl.readefries.FirefoxSfos", "Raise");
+  if (m) {
+    dbus_message_set_no_reply(m, 1);
+    dbus_connection_send(c, m, NULL);
+    dbus_connection_flush(c);
+    dbus_message_unref(m);
+  }
+  dbus_connection_close(c);
+  dbus_connection_unref(c);
+}
 
 int main(int argc, char** argv) {
   char buf[512];
@@ -29,6 +48,8 @@ int main(int argc, char** argv) {
   snprintf(buf, sizeof buf, "unix:path=%s/dbus/user_bus_socket", run);
   setenv("DBUS_SESSION_BUS_ADDRESS", buf, 0);
 
+  raise_existing_window();
+
   const char* cache = getenv("XDG_CACHE_HOME");
   const char* home = getenv("HOME");
   if (cache || home) {
@@ -37,7 +58,12 @@ int main(int argc, char** argv) {
     } else {
       snprintf(buf, sizeof buf, "%s/.cache/firefox-sfos.log", home);
     }
-    int fd = open(buf, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+    /* Append: a second launch (which hands over to the running Firefox) must not truncate its log. */
+    int fd = open(buf, O_WRONLY | O_CREAT | O_APPEND, 0600);
+    struct stat ls;
+    if (fd >= 0 && !fstat(fd, &ls) && ls.st_size > (4 << 20)) {
+      if (ftruncate(fd, 0)) perror("ftruncate");
+    }
     if (fd >= 0) {
       dup2(fd, 1);
       dup2(fd, 2);

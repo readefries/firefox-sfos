@@ -15,3 +15,4 @@ maliit-im/*.o
 notes/**/*.ja
 .env.secrets
 rpm/openurl
+rpm/raise

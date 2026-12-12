@@ -19,11 +19,15 @@ the GTK3 stack that Sailfish OS does not ship.
 tar -xf %{SOURCE0}
 
 %install
-mkdir -p %{buildroot}%{_sysconfdir}/sailjail/permissions %{buildroot}/opt/%{name} %{buildroot}%{_bindir} %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/icons/hicolor/128x128/apps
+mkdir -p %{buildroot}%{_libexecdir} %{buildroot}%{_datadir}/dbus-1/services %{buildroot}%{_sysconfdir}/sailjail/permissions %{buildroot}/opt/%{name} %{buildroot}%{_bindir} %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/icons/hicolor/128x128/apps
 cp -a firefox/. %{buildroot}/opt/%{name}/
 install -m 755 launcher %{buildroot}%{_bindir}/%{name}
 install -m 755 openurl %{buildroot}%{_bindir}/%{name}-openurl
+install -m 2755 raise %{buildroot}%{_libexecdir}/%{name}-raise
+install -m 644 nl.readefries.FirefoxSfos.service %{buildroot}%{_datadir}/dbus-1/services/
 install -m 755 firefox-sfos-set-default %{buildroot}%{_bindir}/%{name}-set-default
+%attr(2755,root,privileged) %{_libexecdir}/%{name}-raise
+%{_datadir}/dbus-1/services/nl.readefries.FirefoxSfos.service
 install -m 644 FirefoxSfos.permission %{buildroot}%{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
 install -m 644 %{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -m 644 %{name}.png %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/%{name}.png

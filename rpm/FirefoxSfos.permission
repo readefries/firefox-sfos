@@ -12,3 +12,5 @@ seccomp !chroot
 # Firefox's own single-instance remote (org.mozilla.<dbus app name>.<profile>) on the filtered session bus
 dbus-user.own org.mozilla.firefox_sfos.*
 dbus-user.talk org.mozilla.firefox_sfos.*
+# Window raise service (rpm/openurl.c), called by the launcher so a second launch brings the running window to the front
+dbus-user.talk nl.readefries.FirefoxSfos

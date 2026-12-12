@@ -40,6 +40,16 @@ lca-tool --scheme --printdefault https://example.com
 To go back, run `lca-tool --resetmimedefault <mime>` for each type. `xdg-open` and `gio open` use `~/.config/mimeapps.list`, so
 `xdg-mime default firefox-sfos.desktop x-scheme-handler/http x-scheme-handler/https text/html` makes them agree.
 
+#### Raising the window on a link
+
+A link from another app starts a second `firefox-sfos` (lipstick launches the desktop entry, or `firefox-sfos-openurl` runs it). That
+process hands the URL to the running Firefox and exits, so lipstick is left with a launch card and a spinner and nothing raises the
+existing window (GTK's `present()` does nothing: lipstick has no xdg-activation). Lipstick raises a window only for callers in the
+`privileged` group (`WindowModel.raiseProcessWindow`, what `single-instance` calls for stock apps). The launcher therefore calls
+`nl.readefries.FirefoxSfos.Raise` on every start (allowed by `dbus-user.talk` in `FirefoxSfos.permission`); the D-Bus-activated
+`firefox-sfos-openurl --raise` runs `/usr/libexec/firefox-sfos-raise`, a setgid `privileged` binary that does only that call.
+The launcher log is appended to (it used to be truncated by the second launch).
+
 Which upstream Firefox an RPM was built from is recorded in the RPM version and release
 (`<firefox version>-1.sfos<N>.g<upstream commit>`) and in `/opt/firefox-sfos/UPSTREAM`.
 
