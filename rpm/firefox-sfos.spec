@@ -22,6 +22,10 @@ tar -xf %{SOURCE0}
 mkdir -p %{buildroot}%{_sysconfdir}/sailjail/permissions %{buildroot}/opt/%{name} %{buildroot}%{_bindir} %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/icons/hicolor/128x128/apps
 cp -a firefox/. %{buildroot}/opt/%{name}/
 install -m 755 launcher %{buildroot}%{_bindir}/%{name}
+%{_bindir}/%{name}-openurl
+%{_bindir}/%{name}-set-default
+install -m 755 openurl %{buildroot}%{_bindir}/%{name}-openurl
+install -m 755 firefox-sfos-set-default %{buildroot}%{_bindir}/%{name}-set-default
 install -m 644 FirefoxSfos.permission %{buildroot}%{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
 install -m 644 %{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -m 644 %{name}.png %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/%{name}.png
@@ -36,6 +40,8 @@ update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
 %defattr(-,root,root,-)
 /opt/%{name}
 %{_bindir}/%{name}
+%{_bindir}/%{name}-openurl
+%{_bindir}/%{name}-set-default
 %{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/128x128/apps/%{name}.png

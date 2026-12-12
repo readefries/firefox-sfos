@@ -155,3 +155,17 @@ It prints a PASS/FAIL table and exits non-zero on any failure. Run `./deploy.sh`
 ## License
 
 Firefox is licensed under the MPL 2.0. See the upstream repository for details.
+
+### Apps that call the Sailfish Browser directly
+
+Many native apps skip mimeapps and call `openUrl(as)` on the D-Bus name
+`org.sailfishos.browser.ui` (path `/ui`). The RPM ships `firefox-sfos-openurl`,
+a small helper that claims that name (and `org.sailfishos.browser`) and starts
+Firefox with the URLs. Enable it per user with:
+
+    firefox-sfos-set-default          # undo with --undo
+
+This writes D-Bus service overrides to `~/.local/share/dbus-1/services/` and
+sets the lca defaults. A running Sailfish Browser keeps owning the names, so
+log out or reboot (ideally after removing sailfish-browser). The helper exits
+after a few idle seconds.

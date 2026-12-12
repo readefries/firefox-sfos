@@ -14,3 +14,4 @@ maliit-im/out/
 maliit-im/*.o
 notes/**/*.ja
 .env.secrets
+rpm/openurl
