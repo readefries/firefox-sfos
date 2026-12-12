@@ -26,14 +26,19 @@ install -m 755 openurl %{buildroot}%{_bindir}/%{name}-openurl
 install -m 2755 raise %{buildroot}%{_libexecdir}/%{name}-raise
 install -m 644 nl.readefries.FirefoxSfos.service %{buildroot}%{_datadir}/dbus-1/services/
 install -m 755 firefox-sfos-set-default %{buildroot}%{_bindir}/%{name}-set-default
-install -m 644 FirefoxSfos.permission %{buildroot}%{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
+mkdir -p %{buildroot}%{_sysconfdir}/dconf/db/nemo.d
+install -m 644 90-firefox-sfos-rotation.txt %{buildroot}%{_sysconfdir}/dconf/db/nemo.d/
+install -m 644 FirefoxSfos.permission %{buildroot}%{_sysconfdir}/dconf/db/nemo.d/90-firefox-sfos-rotation.txt
+%{_sysconfdir}/sailjail/permissions/FirefoxSfos.permission
 install -m 644 %{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -m 644 %{name}.png %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/%{name}.png
 
 %post
+dconf update >/dev/null 2>&1 || :
 update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
 
 %postun
+dconf update >/dev/null 2>&1 || :
 update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
 
 %files

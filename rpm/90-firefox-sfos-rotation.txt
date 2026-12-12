@@ -1,0 +1,2 @@
+[desktop/lipstick-jolla-home]
+xdg_window_rotation=true

@@ -84,7 +84,9 @@ Native workarounds are off upstream and enabled in `rpm/sfos.js`:
 ### Rotation
 
 Firefox needs no code to rotate: lipstick itself rotates xdg-shell windows and sends a
-swapped-size configure, but only when the hidden setting is on (off by default, no UI):
+swapped-size configure, but only when the hidden setting is on (off by default, no UI). The RPM
+ships it as a system dconf default (`/etc/dconf/db/nemo.d/90-firefox-sfos-rotation.txt`, applied by
+`dconf update` in `%post`), which affects all xdg-shell windows. Manually:
 
     dconf write /desktop/lipstick-jolla-home/xdg_window_rotation true
 
