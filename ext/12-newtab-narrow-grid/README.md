@@ -1,0 +1,74 @@
+# New Tab (nova grid): single column and 4-column top sites below the small breakpoint
+
+- **Suggested Product::Component:** Firefox :: New Tab Page (derive/confirm with `./mach file-info bugzilla-component browser/extensions/newtab/content-src/components/Base/_Grid.scss`)
+- **Summary (bug title):** New Tab page overflows horizontally at 361 CSS px (three-column nova grid)
+- **Type / severity guess:** enhancement / S4
+- **Status:** front-end in flux; verify against current newtab before filing  (readiness: low)
+- **Depends on:** none
+- **Filing advice:** File one bug per page, See Also 1579348. Attach before/after screenshots at 361 CSS px.
+- **Files:** `browser/extensions/newtab/content-src/components/Base/_Grid.scss`, `browser/extensions/newtab/content-src/styles/nova/_TopSites.scss`
+- `patch.diff` is a minimal diff against BASE (**snapshot**: the live tree is being refactored)
+
+## Description
+
+**Problem.** The nova grid (two 148px sidebars + >=334px content) cannot fit in 361 CSS px: `scrollWidth` 679 vs 361.
+
+**Fix.** Below `$break-point-small` stack sidebars and content and use a 4-column top-sites grid.
+**Note:** newtab ships a prebuilt bundle generated from these SCSS files; the patch changes sources only. Rebuild the bundle per newtab's docs before submitting.
+
+## Environment / repro steps
+
+- Device: Jolla phone, Sailfish OS 5.2.0.22 (aarch64), 1032x2272 panel (~397 dpi), touch only.
+- Compositor: lipstick (Qt-based Wayland). Globals seen: `wl_compositor` v3, `wl_seat` v3 (pointer, keyboard, touch), `wl_subcompositor`, `wl_shm`, `xdg_wm_base` v6, `wp_viewporter`, `wp_fractional_scale_manager_v1`, `qt_*` extensions, `android_wlegl` (libhybris); no text-input protocol.
+- Firefox: 164.0a1 at upstream commit `bf2ea7000c1c2e28e75b0c9935a78f24705d3150` (BASE of the fork), cross-compiled for aarch64, GTK3 (Wayland only), run inside sailjail. Software WebRender unless stated otherwise.
+
+Steps: build/run the fork on the device and perform the action in the Problem section. Expected: the normal desktop-Firefox behaviour. Actual: as in Problem.
+
+## Risks
+
+- CSS only; widths above the breakpoint are unaffected.
+- Generated bundles must be rebuilt; product team may own the design.
+
+## Testing done / not done
+
+Not re-verified in this session; the front-end agent is refactoring this concurrently, so the snapshot may be stale.
+
+## Tests upstream would want
+
+No upstream tests for narrow layouts; offer before/after screenshots at 361 and 480 CSS px.
+
+## Related bugs
+
+| Bug | Title | Status (checked via Bugzilla) | Relation |
+|---|---|---|---|
+| [1579348](https://bugzilla.mozilla.org/show_bug.cgi?id=1579348) | [meta] Firefox for Librem 5, PinePhone & other Linux phones support tracker | UNCONFIRMED (meta) | tracker for narrow/phone layouts |
+| [1579392](https://bugzilla.mozilla.org/show_bug.cgi?id=1579392) | [meta] improve experience for mobile touch screens | RESOLVED INACTIVE | older tracker |
+
+## Reproduction of related bugs
+
+Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+
+### Bug 1579348
+- Steps: Tracker.
+- Observed: -
+- Verdict: **not applicable**
+- Evidence: -
+
+### Our own failure
+- Steps: 361px window, about:home with nova.
+- Observed: scrollWidth 679 vs innerWidth 361.
+- Verdict: **reproduced earlier on device (not today)**
+- Evidence: evidence/notes-fenix-home.md
+
+## Suggested reviewers
+
+(New Tab Page team; verify)
+
+## Before filing checklist
+
+- [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.
+- [ ] Rebase `patch.diff` onto current `main` (it is a snapshot against BASE; widget/gtk, apz, Document.cpp, themes and front-end JS are being refactored concurrently).
+- [ ] Keep Sailfish/lipstick only as the example environment; the summary should state the generic mechanism.
+- [ ] Re-check Bugzilla for duplicates (searches in this README were done on the day the chunk was written).
+- [ ] Run `./mach format` and `./mach lint` on the touched files; build on desktop Linux (x86_64), not only the cross build.
+- [ ] Do not attach `evidence/` files with device paths or user names; they are internal.

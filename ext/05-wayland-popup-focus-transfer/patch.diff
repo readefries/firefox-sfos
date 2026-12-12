@@ -1,0 +1,19 @@
+diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
+index 1990af109226..ed25fe241152 100644
+--- a/widget/gtk/nsWindow.cpp
++++ b/widget/gtk/nsWindow.cpp
+@@ -3118,7 +3118,13 @@ void nsWindow::OnContainerFocusOutEvent(GdkEventFocus* aEvent) {
+       return !sourceNode;
+     }();
+ 
+-    if (shouldRollupMenus) {
++    // Sailfish OS's compositor moves keyboard focus to a popup as soon as it is
++    // tapped, which would close the menu before the tap reaches it.
++    const bool popupHasFocus = GdkIsWaylandDisplay() &&
++                               GetActiveRollupListener() &&
++                               GetActiveRollupListener()->GetRollupWidget();
++
++    if (shouldRollupMenus && !popupHasFocus) {
+       RollupAllMenus();
+     }
+ 

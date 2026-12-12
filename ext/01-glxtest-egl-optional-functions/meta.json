@@ -1,0 +1,55 @@
+{
+  "slug": "01-glxtest-egl-optional-functions",
+  "component": "Core::Widget: Gtk",
+  "summary": "WebRender is blocked (GLXTEST_FAILED) on EGL implementations without eglQueryDeviceStringEXT",
+  "type": "defect",
+  "severity": "S3",
+  "related_bugs": [
+    {
+      "id": 1640053,
+      "title": "Implement full EGL support for glxtest",
+      "status": "RESOLVED FIXED (Core::Graphics: Layers)",
+      "relation": "origin of the code path"
+    },
+    {
+      "id": 1751238,
+      "title": "UBSan build of firefox crashing under rr (eglQueryDeviceStringEXT returning nullptr)",
+      "status": "RESOLVED FIXED (Core::Graphics)",
+      "relation": "same function family, different trigger"
+    }
+  ],
+  "files": [
+    "toolkit/xre/gfxtest/glxtest.cpp"
+  ],
+  "status": "ready (small, self-contained)",
+  "readiness": "high",
+  "depends_on": [],
+  "snapshot": false,
+  "base": "bf2ea7000c1c2e28e75b0c9935a78f24705d3150",
+  "patch": "patch.diff",
+  "enter_bug_url": "https://bugzilla.mozilla.org/enter_bug.cgi?product=Core&component=Widget%3A+Gtk&bug_type=defect&short_desc=WebRender+is+blocked+%28GLXTEST_FAILED%29+on+EGL+implementations+without+eglQueryDeviceStringEXT&comment=%2A%2AProblem.%2A%2A+%60get_egl_gl_status%28%29%60+in+%60toolkit%2Fxre%2Fgfxtest%2Fglxtest.cpp%60+bails+out+with%0A%60libEGL+missing+methods+for+GL+test%60+when+%60eglGetProcAddress%28%22eglQueryDeviceStringEXT%22%29%60+returns+null.+The+function+is%0Aonly+needed+at+the+very+end%2C+to+find+out+whether+the+device+is+a+software+device+%28%60EGL_MESA_device_software%60%29+and+to%0Aread+the+DRM+render+node.+EGL+implementations+without+%60EGL_EXT_device_base%60%2F%60EGL_EXT_device_query%60+%28e.g.+Android-style+EGL%0Areached+through+libhybris+on+Sailfish+OS+with+a+Mali+GPU%29+therefore+fail+the+whole+probe%2C+and+%60GfxInfo%60+blocklists+the+hardware%0Afeatures+with+%60FEATURE_FAILURE_GLXTEST_FAILED%60+%28WebRender+falls+back+to+software%29+although+context+creation+and+%60glGetString%60+worked.%0A%0A%2A%2ARoot+cause.%2A%2A+The+device-query+entry+points+are+in+the+mandatory+%22missing+methods%22+check+although+they+are+only+used+inside+one+optional+block.%0A%0A%2A%2AFix.%2A%2A+Drop+%60eglQueryDeviceStringEXT%60+from+the+mandatory+check+and+test+both+function+pointers+before+the+device+block.%0ABehaviour+on+drivers+that+have+the+functions+is+unchanged%3B+without+them+the+software-device+flag+and+render+node+are+simply+not+recorded.%0A%0AEnvironment%3A%0A-+Device%3A+Jolla+phone%2C+Sailfish+OS+5.2.0.22+%28aarch64%29%2C+1032x2272+panel+%28~397+dpi%29%2C+touch+only.%0A-+Compositor%3A+lipstick+%28Qt-based+Wayland%29.+Globals+seen%3A+%60wl_compositor%60+v3%2C+%60wl_seat%60+v3+%28pointer%2C+keyboard%2C+touch%29%2C+%60wl_subcompositor%60%2C+%60wl_shm%60%2C+%60xdg_wm_base%60+v6%2C+%60wp_viewporter%60%2C+%60wp_fractional_scale_manager_v1%60%2C+%60qt_%2A%60+extensions%2C+%60android_wlegl%60+%28libhybris%29%3B+no+text-input+protocol.%0A-+Firefox%3A+164.0a1+at+upstream+commit+%60bf2ea7000c1c2e28e75b0c9935a78f24705d3150%60+%28BASE+of+the+fork%29%2C+cross-compiled+for+aarch64%2C+GTK3+%28Wayland+only%29%2C+run+inside+sailjail.+Software+WebRender+unless+stated+otherwise.%0A&see_also=https%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1640053%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1751238",
+  "repro": [
+    {
+      "bug": 1640053,
+      "verdict": "not applicable",
+      "steps": "Feature bug: implement EGL glxtest on Wayland. Nothing to reproduce.",
+      "observed": "Our tree already has that work; our failure is inside it, so a different problem.",
+      "evidence": "toolkit/xre/gfxtest/glxtest.cpp"
+    },
+    {
+      "bug": 1751238,
+      "verdict": "different bug",
+      "steps": "Needs a UBSan build under rr on x86_64 where the extension string is null; not available here.",
+      "observed": "Not run. Its null-check on the extension string exists in BASE; ours is a null function pointer.",
+      "evidence": "code reading"
+    },
+    {
+      "bug": "ours",
+      "verdict": "reproduced earlier on device (not today)",
+      "steps": "Run the fork build without the fix on the phone; read about:support Graphics.",
+      "observed": "`libEGL missing methods for GL test`, WEBRENDER blocklisted FEATURE_FAILURE_GLXTEST_FAILED (gpu agent, earlier build).",
+      "evidence": "evidence/notes-gpu.md"
+    }
+  ],
+  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+}

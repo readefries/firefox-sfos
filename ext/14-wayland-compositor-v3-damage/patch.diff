@@ -1,0 +1,59 @@
+diff --git a/widget/gtk/WaylandSurface.cpp b/widget/gtk/WaylandSurface.cpp
+index 73616294b764..83ee4b6a3ffc 100644
+--- a/widget/gtk/WaylandSurface.cpp
++++ b/widget/gtk/WaylandSurface.cpp
+@@ -1268,6 +1268,17 @@ void WaylandSurface::ApplyEGLWindowSize(LayoutDeviceIntSize aEGLWindowSize) {
+   }
+ }
+ 
++static void DamageSurface(wl_surface* aSurface, int aX, int aY, int aWidth,
++                          int aHeight) {
++  if (wl_proxy_get_version((wl_proxy*)aSurface) >=
++      WL_SURFACE_DAMAGE_BUFFER_SINCE_VERSION) {
++    wl_surface_damage_buffer(aSurface, aX, aY, aWidth, aHeight);
++  } else {
++    // No buffer coordinates before wl_surface v4, damage everything instead.
++    wl_surface_damage(aSurface, 0, 0, INT32_MAX, INT32_MAX);
++  }
++}
++
+ void WaylandSurface::InvalidateRegionLocked(
+     const WaylandSurfaceLock& aProofOfLock,
+     const gfx::IntRegion& aInvalidRegion) {
+@@ -1276,14 +1287,14 @@ void WaylandSurface::InvalidateRegionLocked(
+ 
+   for (auto iter = aInvalidRegion.RectIter(); !iter.Done(); iter.Next()) {
+     gfx::IntRect r = iter.Get();
+-    wl_surface_damage_buffer(mSurface.get(), r.x, r.y, r.width, r.height);
++    DamageSurface(mSurface.get(), r.x, r.y, r.width, r.height);
+   }
+   mSurfaceNeedsCommit = true;
+ }
+ 
+ void WaylandSurface::InvalidateLocked(const WaylandSurfaceLock& aProofOfLock) {
+   MOZ_DIAGNOSTIC_ASSERT(&aProofOfLock == mSurfaceLock);
+-  wl_surface_damage_buffer(mSurface.get(), 0, 0, INT32_MAX, INT32_MAX);
++  DamageSurface(mSurface.get(), 0, 0, INT32_MAX, INT32_MAX);
+   mSurfaceNeedsCommit = true;
+ }
+ 
+diff --git a/widget/gtk/nsWaylandDisplay.cpp b/widget/gtk/nsWaylandDisplay.cpp
+index cf13513be6d2..1b0f10c129e3 100644
+--- a/widget/gtk/nsWaylandDisplay.cpp
++++ b/widget/gtk/nsWaylandDisplay.cpp
+@@ -897,11 +897,12 @@ static void global_registry_handler(void* data, wl_registry* registry,
+     auto* pointer_constraints = WaylandRegistryBind<zwp_pointer_constraints_v1>(
+         registry, id, &zwp_pointer_constraints_v1_interface, 1);
+     display->SetPointerConstraints(pointer_constraints);
+-  } else if (iface.EqualsLiteral("wl_compositor") &&
+-             version >= WL_SURFACE_DAMAGE_BUFFER_SINCE_VERSION) {
++  } else if (iface.EqualsLiteral("wl_compositor")) {
++    // Older compositors (e.g. Sailfish OS lipstick) only offer version 3,
++    // WaylandSurface falls back to wl_surface_damage() there.
+     auto* compositor = WaylandRegistryBind<wl_compositor>(
+         registry, id, &wl_compositor_interface,
+-        WL_SURFACE_DAMAGE_BUFFER_SINCE_VERSION);
++        MIN(version, WL_SURFACE_DAMAGE_BUFFER_SINCE_VERSION));
+     display->SetCompositor(compositor);
+   } else if (iface.EqualsLiteral("wl_subcompositor")) {
+     auto* subcompositor = WaylandRegistryBind<wl_subcompositor>(

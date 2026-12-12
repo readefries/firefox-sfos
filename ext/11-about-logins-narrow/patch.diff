@@ -1,0 +1,53 @@
+diff --git a/browser/components/aboutlogins/content/aboutLogins.css b/browser/components/aboutlogins/content/aboutLogins.css
+index 24881b6215d0..0aa3e703e349 100644
+--- a/browser/components/aboutlogins/content/aboutLogins.css
++++ b/browser/components/aboutlogins/content/aboutLogins.css
+@@ -58,6 +58,28 @@ login-list {
+   grid-row: 1/4;
+ }
+ 
++@media (max-width: 480px) {
++  body {
++    --sidebar-width: 100%;
++    grid-template-columns: minmax(0, 1fr);
++    grid-template-rows: auto minmax(0, 40%) minmax(0, 1fr);
++  }
++
++  header {
++    padding-inline: var(--space-medium);
++  }
++
++  login-filter {
++    min-width: 0;
++    margin-inline: 0;
++    flex-grow: 1;
++  }
++
++  login-list {
++    grid-row: auto;
++  }
++}
++
+ :root:not(.initialized) login-intro,
+ :root:not(.initialized) login-item,
+ :root.empty-search login-intro,
+diff --git a/browser/components/aboutlogins/content/components/login-item.css b/browser/components/aboutlogins/content/components/login-item.css
+index 4b5f3e4f6e34..1846bb6775e2 100644
+--- a/browser/components/aboutlogins/content/components/login-item.css
++++ b/browser/components/aboutlogins/content/components/login-item.css
+@@ -325,3 +325,15 @@ login-command-button {
+   flex-direction: row;
+   column-gap: var(--space-small);
+ }
++
++@media (max-width: 480px) {
++  .container {
++    padding-inline: var(--space-medium);
++  }
++
++  .header {
++    flex-wrap: wrap;
++    gap: var(--space-medium);
++    margin-block-end: var(--space-large);
++  }
++}

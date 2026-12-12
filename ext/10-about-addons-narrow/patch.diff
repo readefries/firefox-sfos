@@ -1,0 +1,23 @@
+diff --git a/toolkit/mozapps/extensions/content/aboutaddons.css b/toolkit/mozapps/extensions/content/aboutaddons.css
+index 1e1eef0ce3b4..4a19bf33467f 100644
+--- a/toolkit/mozapps/extensions/content/aboutaddons.css
++++ b/toolkit/mozapps/extensions/content/aboutaddons.css
+@@ -44,6 +44,18 @@
+   }
+ }
+ 
++@media (max-width: 480px) {
++  :root {
++    --main-margin-start: var(--space-small);
++    --main-margin-end: var(--space-small);
++    --sidebar-width: 48px;
++  }
++
++  moz-page-nav {
++    --page-nav-margin-inline-start: var(--space-xsmall);
++  }
++}
++
+ *|*[hidden] {
+   display: none !important;
+ }

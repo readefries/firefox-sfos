@@ -1,0 +1,61 @@
+{
+  "slug": "10-about-addons-narrow",
+  "component": "Toolkit::Add-ons Manager",
+  "summary": "about:addons sidebar takes too much width at 480px and narrower",
+  "type": "enhancement",
+  "severity": "S4",
+  "related_bugs": [
+    {
+      "id": 1579348,
+      "title": "[meta] Firefox for Librem 5, PinePhone & other Linux phones support tracker",
+      "status": "UNCONFIRMED (meta)",
+      "relation": "tracker for narrow/phone layouts"
+    },
+    {
+      "id": 1579392,
+      "title": "[meta] improve experience for mobile touch screens",
+      "status": "RESOLVED INACTIVE",
+      "relation": "older tracker"
+    },
+    {
+      "id": 1660674,
+      "title": "Make search bar a button when width is smaller in add-ons manager",
+      "status": "RESOLVED WONTFIX",
+      "relation": "upstream declined narrow-width work outside a redesign"
+    }
+  ],
+  "files": [
+    "toolkit/mozapps/extensions/content/aboutaddons.css"
+  ],
+  "status": "ready after screenshots; CSS-only",
+  "readiness": "medium",
+  "depends_on": [],
+  "snapshot": true,
+  "base": "bf2ea7000c1c2e28e75b0c9935a78f24705d3150",
+  "patch": "patch.diff",
+  "enter_bug_url": "https://bugzilla.mozilla.org/enter_bug.cgi?product=Toolkit&component=Add-ons+Manager&bug_type=enhancement&short_desc=about%3Aaddons+sidebar+takes+too+much+width+at+480px+and+narrower&comment=%2A%2AProblem.%2A%2A+The+existing+%60max-width%3A+480px%60+block+keeps+a+72px+sidebar+and+desktop+margins%2C+leaving+~274px+for+the+list+at+361+CSS+px.%0A%0A%2A%2AFix.%2A%2A+%60--sidebar-width%3A+48px%60%2C+small+main+margins+and+a+smaller+%60moz-page-nav%60+margin+at+%3C%3D480px.+The+committed+fork+patch+%280005%29+edits+%60aboutaddons.css%60+in+place%3B%0Athe+live+tree+moved+it+to+%60aboutaddons-phone.css%60+%28needs+%60jar.mn%60+%2B+%60%3Clink%3E%60%29%2C+which+upstream+would+not+want%3A+file+the+in-place+variant.%0A%0AEnvironment%3A%0A-+Device%3A+Jolla+phone%2C+Sailfish+OS+5.2.0.22+%28aarch64%29%2C+1032x2272+panel+%28~397+dpi%29%2C+touch+only.%0A-+Compositor%3A+lipstick+%28Qt-based+Wayland%29.+Globals+seen%3A+%60wl_compositor%60+v3%2C+%60wl_seat%60+v3+%28pointer%2C+keyboard%2C+touch%29%2C+%60wl_subcompositor%60%2C+%60wl_shm%60%2C+%60xdg_wm_base%60+v6%2C+%60wp_viewporter%60%2C+%60wp_fractional_scale_manager_v1%60%2C+%60qt_%2A%60+extensions%2C+%60android_wlegl%60+%28libhybris%29%3B+no+text-input+protocol.%0A-+Firefox%3A+164.0a1+at+upstream+commit+%60bf2ea7000c1c2e28e75b0c9935a78f24705d3150%60+%28BASE+of+the+fork%29%2C+cross-compiled+for+aarch64%2C+GTK3+%28Wayland+only%29%2C+run+inside+sailjail.+Software+WebRender+unless+stated+otherwise.%0A&see_also=https%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1579348%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1579392%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1660674",
+  "repro": [
+    {
+      "bug": 1579348,
+      "verdict": "not applicable",
+      "steps": "Tracker.",
+      "observed": "-",
+      "evidence": "-"
+    },
+    {
+      "bug": 1660674,
+      "verdict": "different bug",
+      "steps": "Narrow about:addons: search bar should collapse to a button.",
+      "observed": "Not run; our change does not touch the search bar. Closed WONTFIX: expect pushback on redesign, a small margin tweak may be fine.",
+      "evidence": "bug 1660674"
+    },
+    {
+      "bug": "ours",
+      "verdict": "reproduced earlier on device (not today)",
+      "steps": "361px window, about:addons.",
+      "observed": "Sidebar 72px, #main 274px before; 48px / 298px after.",
+      "evidence": "evidence/notes-fenix-aboutpages.md"
+    }
+  ],
+  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+}

@@ -1,0 +1,21 @@
+# BASE guard, SFOS sysroot (#define __GLIBC_MINOR__ 41), unified-TU include order
+ext/02-sandbox-mfd-huge-mask/evidence/guard-repro.cpp:19:15: error: use of undeclared identifier 'MFD_HUGE_MASK'
+   19 | static_assert(MFD_HUGE_MASK == MAP_HUGE_MASK);
+      |               ^~~~~~~~~~~~~
+ext/02-sandbox-mfd-huge-mask/evidence/guard-repro.cpp:20:15: error: use of undeclared identifier 'MFD_HUGE_SHIFT'
+   20 | static_assert(MFD_HUGE_SHIFT == MAP_HUGE_SHIFT);
+      |               ^~~~~~~~~~~~~~
+ext/02-sandbox-mfd-huge-mask/evidence/guard-repro.cpp:35:21: error: use of undeclared identifier 'MFD_HUGE_MASK'
+   35 | int main() { return MFD_HUGE_MASK == 0; }
+      |                     ^~~~~~~~~~~~~
+3 errors generated.
+exit=1
+
+# patched guard
+exit=0
+
+# sysroot headers
+#define _LINUX_MEMFD_H
+#define MFD_CLOEXEC		0x0001U
+#define MFD_ALLOW_SEALING	0x0002U
+33:#  define MFD_HUGETLB 4U

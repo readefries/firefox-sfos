@@ -1,0 +1,76 @@
+# layout: optionally constrain all Wayland popups to the window area
+
+- **Suggested Product::Component:** Core :: XUL (derive/confirm with `./mach file-info bugzilla-component layout/xul/nsMenuPopupFrame.cpp`)
+- **Summary (bug title):** [Wayland] Popups can extend off-screen when the compositor does not apply xdg_positioner constraint adjustment
+- **Type / severity guess:** defect / S3
+- **Status:** need not established on lipstick; reframe or drop  (readiness: medium)
+- **Depends on:** none
+- **Filing advice:** Only if a failing case is found. Then new bug in Widget: Gtk, See Also 1941237, blocking 1633989.
+- **Files:** `layout/xul/nsMenuPopupFrame.cpp`, `modules/libpref/init/StaticPrefList.yaml`
+- `patch.diff` is a minimal diff against BASE (**snapshot**: the live tree is being refactored)
+
+## Description
+
+**Problem.** Bug 1941237 (fixed in 142) makes Wayland tooltips always constrain to the window area in layout. `nsMenuPopupFrame::GetConstraintRect`
+leaves other popups to the compositor's `xdg_positioner` constraint adjustment. A compositor not applying it would let menus extend beyond a narrow window.
+Per notes/mobileui.md lipstick *does* honour it, so the need is not established.
+
+**Fix.** In the Wayland branch of `GetConstraintRect`, also constrain all popups to the window rect when pref
+`widget.wayland.constrain-popups-to-window` is true (default false).
+
+## Environment / repro steps
+
+- Device: Jolla phone, Sailfish OS 5.2.0.22 (aarch64), 1032x2272 panel (~397 dpi), touch only.
+- Compositor: lipstick (Qt-based Wayland). Globals seen: `wl_compositor` v3, `wl_seat` v3 (pointer, keyboard, touch), `wl_subcompositor`, `wl_shm`, `xdg_wm_base` v6, `wp_viewporter`, `wp_fractional_scale_manager_v1`, `qt_*` extensions, `android_wlegl` (libhybris); no text-input protocol.
+- Firefox: 164.0a1 at upstream commit `bf2ea7000c1c2e28e75b0c9935a78f24705d3150` (BASE of the fork), cross-compiled for aarch64, GTK3 (Wayland only), run inside sailjail. Software WebRender unless stated otherwise.
+
+Steps: build/run the fork on the device and perform the action in the Problem section. Expected: the normal desktop-Firefox behaviour. Actual: as in Problem.
+
+## Risks
+
+Changes popup placement for every Wayland user if enabled by default; possible double adjustment with the compositor.
+
+## Testing done / not done
+
+Compiles. At 361 CSS px popups fit without the pref (`evidence/notes-mobileui.md`); the pref path is untested.
+
+## Tests upstream would want
+
+`layout/xul/test` popup position tests with a small Wayland window.
+
+## Related bugs
+
+| Bug | Title | Status (checked via Bugzilla) | Relation |
+|---|---|---|---|
+| [1941237](https://bugzilla.mozilla.org/show_bug.cgi?id=1941237) | [wayland] Tooltips not constrained to screen if another popup is open | VERIFIED FIXED in 142 | precedent for tooltips only |
+| [1974632](https://bugzilla.mozilla.org/show_bug.cgi?id=1974632) | Tooltips outside of screen when menu is open | RESOLVED DUPLICATE of 1941237 | same |
+| [1633989](https://bugzilla.mozilla.org/show_bug.cgi?id=1633989) | [Wayland] Popup issues tracker | NEW | tracker |
+
+## Reproduction of related bugs
+
+Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+
+### Bug 1941237
+- Steps: Hover the hamburger button (tooltip is moved inside the screen); open the menu and hover again: tooltip outside the screen.
+- Observed: Not run: fixed in 142, our tree (164) contains the fix, no Wayland desktop session used here. Our case (non-tooltip popups) is different.
+- Verdict: **different bug**
+- Evidence: bug 1941237
+
+### Our own failure
+- Steps: Open the app menu and context menus at 361 CSS px.
+- Observed: All fit with the compositor's adjustment (notes/mobileui.md).
+- Verdict: **cannot reproduce here (no known failing case)**
+- Evidence: evidence/notes-mobileui.md
+
+## Suggested reviewers
+
+emilio (author of 1941237), stransky
+
+## Before filing checklist
+
+- [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.
+- [ ] Rebase `patch.diff` onto current `main` (it is a snapshot against BASE; widget/gtk, apz, Document.cpp, themes and front-end JS are being refactored concurrently).
+- [ ] Keep Sailfish/lipstick only as the example environment; the summary should state the generic mechanism.
+- [ ] Re-check Bugzilla for duplicates (searches in this README were done on the day the chunk was written).
+- [ ] Run `./mach format` and `./mach lint` on the touched files; build on desktop Linux (x86_64), not only the cross build.
+- [ ] Do not attach `evidence/` files with device paths or user names; they are internal.

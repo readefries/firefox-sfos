@@ -1,0 +1,26 @@
+diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
+index 2b904664872a..ac04710f9b6c 100644
+--- a/browser/themes/shared/preferences/preferences.css
++++ b/browser/themes/shared/preferences/preferences.css
+@@ -71,6 +71,10 @@
+   @media (max-width: 950px) {
+     width: auto;
+   }
++
++  @media (max-width: 480px) {
++    --page-nav-margin-inline-start: var(--space-xsmall);
++  }
+ }
+ 
+ #search-container {
+@@ -111,6 +115,10 @@
+   @media (max-width: 950px) {
+     padding-inline: var(--space-medium);
+   }
++
++  @media (max-width: 480px) {
++    padding-inline: var(--space-small);
++  }
+ }
+ 
+ .pane-container {

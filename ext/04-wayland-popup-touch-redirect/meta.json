@@ -1,0 +1,74 @@
+{
+  "slug": "04-wayland-popup-touch-redirect",
+  "component": "Core::Widget: Gtk",
+  "summary": "[Wayland][touch] Taps on open menus/panels reach the toplevel instead of the popup",
+  "type": "defect",
+  "severity": "S3",
+  "related_bugs": [
+    {
+      "id": 1508608,
+      "title": "[Wayland][touch] Addon popups and context menus do not close when clicked away using touch controls",
+      "status": "RESOLVED FIXED in 91",
+      "relation": "same area, different symptom"
+    },
+    {
+      "id": 1837626,
+      "title": "The Linux ARM64 wayland touch menu compatibility is kind of dire and degrading very fast",
+      "status": "UNCONFIRMED, S3",
+      "relation": "PinePhone/Phosh report of touch+menu bugs"
+    },
+    {
+      "id": 1615383,
+      "title": "[wayland] Popups opened via touch are wrongly positioned and uncloseable",
+      "status": "RESOLVED DUPLICATE of 1508608",
+      "relation": "same family"
+    },
+    {
+      "id": 1664947,
+      "title": "[Wayland] Multiple popups overlaying each other with touchscreen",
+      "status": "RESOLVED WORKSFORME",
+      "relation": "same family"
+    },
+    {
+      "id": 1633989,
+      "title": "[Wayland] Popup issues tracker",
+      "status": "NEW",
+      "relation": "tracker to block"
+    }
+  ],
+  "files": [
+    "widget/gtk/nsWindow.cpp",
+    "widget/gtk/nsWindow.h"
+  ],
+  "status": "not verified on device; compositor-specific; file only after verification",
+  "readiness": "low",
+  "depends_on": [],
+  "snapshot": true,
+  "base": "bf2ea7000c1c2e28e75b0c9935a78f24705d3150",
+  "patch": "patch.diff",
+  "enter_bug_url": "https://bugzilla.mozilla.org/enter_bug.cgi?product=Core&component=Widget%3A+Gtk&bug_type=defect&short_desc=%5BWayland%5D%5Btouch%5D+Taps+on+open+menus%2Fpanels+reach+the+toplevel+instead+of+the+popup&comment=%2A%2AProblem.%2A%2A+On+lipstick+%28wl_seat+v3%29+a+touch+on+an+open+%60xdg_popup%60+is+reported+to+the+popup%27s+parent+with+parent+coordinates%2C+so+Gecko%0Atreats+it+as+a+tap+on+the+page+below%3A+menu+items+cannot+be+tapped+and+the+page+may+receive+clicks+under+the+menu.%0AComparable+symptoms+were+reported+on+Phosh+in+bug+1837626.%0A%0A%2A%2AFix+%28as+shipped%29.%2A%2A+In+%60nsWindow%3A%3AOnTouchEvent%60%2C+for+a+non-popup+Wayland+toplevel%3A+on+%60GDK_TOUCH_BEGIN%60+look+for+an+open+rollup+widget%0A%28%60GetActiveRollupListener%28%29-%3EGetRollupWidget%28%29%60+plus+the+submenu+chain%29+whose+GdkWindow+contains+the+root+coordinates.+If+found%2C+replay+the%0Asequence+as+synthetic+%60GDK_MOTION_NOTIFY%60+%2B+%60GDK_BUTTON_PRESS%2FRELEASE%60+%28button+1%29+on+that+popup.+Popups+also+return+FALSE+from+%60OnTouchEvent%60%0Aso+GTK+synthesises+pointer+events+for+touches+that+do+reach+a+popup.%0A%0A%2A%2AWhy+this+may+not+be+upstreamable.%2A%2A+It+works+around+compositor+behaviour%3B+a+conformant+compositor+never+sends+the+toplevel+a+touch+inside+a+popup.%0A%0AEnvironment%3A%0A-+Device%3A+Jolla+phone%2C+Sailfish+OS+5.2.0.22+%28aarch64%29%2C+1032x2272+panel+%28~397+dpi%29%2C+touch+only.%0A-+Compositor%3A+lipstick+%28Qt-based+Wayland%29.+Globals+seen%3A+%60wl_compositor%60+v3%2C+%60wl_seat%60+v3+%28pointer%2C+keyboard%2C+touch%29%2C+%60wl_subcompositor%60%2C+%60wl_shm%60%2C+%60xdg_wm_base%60+v6%2C+%60wp_viewporter%60%2C+%60wp_fractional_scale_manager_v1%60%2C+%60qt_%2A%60+extensions%2C+%60android_wlegl%60+%28libhybris%29%3B+no+text-input+protocol.%0A-+Firefox%3A+164.0a1+at+upstream+commit+%60bf2ea7000c1c2e28e75b0c9935a78f24705d3150%60+%28BASE+of+the+fork%29%2C+cross-compiled+for+aarch64%2C+GTK3+%28Wayland+only%29%2C+run+inside+sailjail.+Software+WebRender+unless+stated+otherwise.%0A&see_also=https%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1508608%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1837626%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1615383%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1664947%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1633989",
+  "repro": [
+    {
+      "bug": 1508608,
+      "verdict": "different bug",
+      "steps": "Wayland touch session: open an add-on popup or context menu by touch, then touch outside.",
+      "observed": "Not run (no touch Wayland desktop here; fixed upstream in 91). Different symptom from ours (taps never reach the popup).",
+      "evidence": "bug text; TODO.md"
+    },
+    {
+      "bug": 1837626,
+      "verdict": "cannot reproduce here",
+      "steps": "PinePhone + Phosh, Firefox 102 ESR: open menus by touch; the wrong entry is often triggered.",
+      "observed": "Not run (no Phosh device). Possibly the same class, different compositor.",
+      "evidence": "-"
+    },
+    {
+      "bug": "ours",
+      "verdict": "unverified",
+      "steps": "On the phone: tap the app menu, tap an item, with `MOZ_LOG=nsWindow:5`.",
+      "observed": "Not run (phone unreachable).",
+      "evidence": "TODO.md"
+    }
+  ],
+  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+}

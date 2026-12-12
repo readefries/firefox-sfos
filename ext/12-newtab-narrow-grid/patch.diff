@@ -1,0 +1,49 @@
+diff --git a/browser/extensions/newtab/content-src/components/Base/_Grid.scss b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
+index 571d86fa957c..66a57df95ec0 100644
+--- a/browser/extensions/newtab/content-src/components/Base/_Grid.scss
++++ b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
+@@ -420,6 +420,28 @@
+   container-name: component;
+ }
+ 
++// Below the small breakpoint the three-column grid does not fit, so the sidebars
++// and the content stack in a single column.
++@media (width < #{$break-point-small}) {
++  .nova-enabled.container {
++    display: flex;
++    flex-direction: column;
++    padding-inline: var(--space-medium);
++
++    > * {
++      min-inline-size: 0;
++    }
++  }
++
++  .nova-enabled :is(.content, .content-full-width) {
++    align-self: stretch;
++  }
++
++  .nova-enabled .sidebar-inline-end {
++    grid-template-rows: none;
++  }
++}
++
+ // Fixed-width columns - always span the specified number
+ .nova-enabled .col-1 {
+   grid-column: span 1;
+diff --git a/browser/extensions/newtab/content-src/styles/nova/_TopSites.scss b/browser/extensions/newtab/content-src/styles/nova/_TopSites.scss
+index ed8e0e1f4d50..129941700ed2 100644
+--- a/browser/extensions/newtab/content-src/styles/nova/_TopSites.scss
++++ b/browser/extensions/newtab/content-src/styles/nova/_TopSites.scss
+@@ -29,6 +29,11 @@
+     display: none;
+   }
+ 
++  @media (width < #{$break-point-small}) {
++    grid-template-columns: repeat(4, 1fr);
++    margin-inline: 0;
++  }
++
+   @include at-content-cols(8) {
+     grid-template-columns: repeat(8, auto);
+ 

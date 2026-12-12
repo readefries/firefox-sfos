@@ -1,0 +1,55 @@
+{
+  "slug": "06-wayland-constrain-popups-to-window",
+  "component": "Core::XUL",
+  "summary": "[Wayland] Popups can extend off-screen when the compositor does not apply xdg_positioner constraint adjustment",
+  "type": "defect",
+  "severity": "S3",
+  "related_bugs": [
+    {
+      "id": 1941237,
+      "title": "[wayland] Tooltips not constrained to screen if another popup is open",
+      "status": "VERIFIED FIXED in 142",
+      "relation": "precedent for tooltips only"
+    },
+    {
+      "id": 1974632,
+      "title": "Tooltips outside of screen when menu is open",
+      "status": "RESOLVED DUPLICATE of 1941237",
+      "relation": "same"
+    },
+    {
+      "id": 1633989,
+      "title": "[Wayland] Popup issues tracker",
+      "status": "NEW",
+      "relation": "tracker"
+    }
+  ],
+  "files": [
+    "layout/xul/nsMenuPopupFrame.cpp",
+    "modules/libpref/init/StaticPrefList.yaml"
+  ],
+  "status": "need not established on lipstick; reframe or drop",
+  "readiness": "medium",
+  "depends_on": [],
+  "snapshot": true,
+  "base": "bf2ea7000c1c2e28e75b0c9935a78f24705d3150",
+  "patch": "patch.diff",
+  "enter_bug_url": "https://bugzilla.mozilla.org/enter_bug.cgi?product=Core&component=XUL&bug_type=defect&short_desc=%5BWayland%5D+Popups+can+extend+off-screen+when+the+compositor+does+not+apply+xdg_positioner+constraint+adjustment&comment=%2A%2AProblem.%2A%2A+Bug+1941237+%28fixed+in+142%29+makes+Wayland+tooltips+always+constrain+to+the+window+area+in+layout.+%60nsMenuPopupFrame%3A%3AGetConstraintRect%60%0Aleaves+other+popups+to+the+compositor%27s+%60xdg_positioner%60+constraint+adjustment.+A+compositor+not+applying+it+would+let+menus+extend+beyond+a+narrow+window.%0APer+notes%2Fmobileui.md+lipstick+%2Adoes%2A+honour+it%2C+so+the+need+is+not+established.%0A%0A%2A%2AFix.%2A%2A+In+the+Wayland+branch+of+%60GetConstraintRect%60%2C+also+constrain+all+popups+to+the+window+rect+when+pref%0A%60widget.wayland.constrain-popups-to-window%60+is+true+%28default+false%29.%0A%0AEnvironment%3A%0A-+Device%3A+Jolla+phone%2C+Sailfish+OS+5.2.0.22+%28aarch64%29%2C+1032x2272+panel+%28~397+dpi%29%2C+touch+only.%0A-+Compositor%3A+lipstick+%28Qt-based+Wayland%29.+Globals+seen%3A+%60wl_compositor%60+v3%2C+%60wl_seat%60+v3+%28pointer%2C+keyboard%2C+touch%29%2C+%60wl_subcompositor%60%2C+%60wl_shm%60%2C+%60xdg_wm_base%60+v6%2C+%60wp_viewporter%60%2C+%60wp_fractional_scale_manager_v1%60%2C+%60qt_%2A%60+extensions%2C+%60android_wlegl%60+%28libhybris%29%3B+no+text-input+protocol.%0A-+Firefox%3A+164.0a1+at+upstream+commit+%60bf2ea7000c1c2e28e75b0c9935a78f24705d3150%60+%28BASE+of+the+fork%29%2C+cross-compiled+for+aarch64%2C+GTK3+%28Wayland+only%29%2C+run+inside+sailjail.+Software+WebRender+unless+stated+otherwise.%0A&see_also=https%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1941237%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1974632%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1633989",
+  "repro": [
+    {
+      "bug": 1941237,
+      "verdict": "different bug",
+      "steps": "Hover the hamburger button (tooltip is moved inside the screen); open the menu and hover again: tooltip outside the screen.",
+      "observed": "Not run: fixed in 142, our tree (164) contains the fix, no Wayland desktop session used here. Our case (non-tooltip popups) is different.",
+      "evidence": "bug 1941237"
+    },
+    {
+      "bug": "ours",
+      "verdict": "cannot reproduce here (no known failing case)",
+      "steps": "Open the app menu and context menus at 361 CSS px.",
+      "observed": "All fit with the compositor's adjustment (notes/mobileui.md).",
+      "evidence": "evidence/notes-mobileui.md"
+    }
+  ],
+  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+}

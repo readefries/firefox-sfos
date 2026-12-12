@@ -1,0 +1,30 @@
+diff --git a/toolkit/themes/shared/aboutReader.css b/toolkit/themes/shared/aboutReader.css
+index 9e5ee5fae99b..b699f26da343 100644
+--- a/toolkit/themes/shared/aboutReader.css
++++ b/toolkit/themes/shared/aboutReader.css
+@@ -596,7 +596,7 @@ body.hcm .color-scheme-buttons {
+ #text-layout-controls {
+   display: flex;
+   flex-direction: column;
+-  width: 340px;
++  width: min(340px, calc(100vw - 100px));
+   padding: var(--space-small) var(--space-large);
+   max-height: calc(100vh - 7em);
+   overflow-y: auto;
+@@ -817,7 +817,7 @@ label[for="text-alignment-buttons"] {
+ 
+ #color-controls {
+   padding-block: var(--space-small);
+-  width: 400px;
++  width: min(400px, calc(100vw - 64px));
+ }
+ 
+ #about-reader-colors-menu-header {
+@@ -1098,6 +1098,7 @@ pre {
+ 
+ .moz-reader-content pre {
+   white-space: pre-wrap;
++  overflow-x: auto;
+ }
+ 
+ .moz-reader-content blockquote {

@@ -1,0 +1,43 @@
+{
+  "slug": "15-wayland-seat-single-device-resource",
+  "component": "Core::Widget: Gtk",
+  "summary": "Input never reaches GDK on compositors that deliver input only to the newest wl_pointer/wl_keyboard/wl_touch resource",
+  "type": "defect",
+  "severity": "S3",
+  "related_bugs": [
+    {
+      "id": 1633989,
+      "title": "[Wayland] Popup issues tracker",
+      "status": "NEW",
+      "relation": "loosely related tracker"
+    }
+  ],
+  "files": [
+    "widget/gtk/nsWaylandDisplay.cpp",
+    "widget/gtk/nsWaylandDisplay.h"
+  ],
+  "status": "downstream; compositor bug workaround",
+  "readiness": "low",
+  "depends_on": [],
+  "snapshot": true,
+  "base": "bf2ea7000c1c2e28e75b0c9935a78f24705d3150",
+  "patch": "patch.diff",
+  "enter_bug_url": "https://bugzilla.mozilla.org/enter_bug.cgi?product=Core&component=Widget%3A+Gtk&bug_type=defect&short_desc=Input+never+reaches+GDK+on+compositors+that+deliver+input+only+to+the+newest+wl_pointer%2Fwl_keyboard%2Fwl_touch+resource&comment=%2A%2AProblem.%2A%2A+%60nsWaylandDisplay%60+binds+its+own+%60wl_seat%60+and+creates+%60wl_pointer%60%2C+%60wl_keyboard%60%2C+%60wl_touch%60+next+to+GDK%27s.+lipstick+%28wl_seat+v3%29%0Asends+input+to+the+newest+resource+of+a+client%2C+which+is+Firefox%27s+with+no-op+listeners%3A+%60wl_keyboard.enter%60+never+reached+GDK+%28no+focus-in%2C+IME+unusable%29+and+touch+never+reached+GDK.%0A%0A%2A%2AFix.%2A%2A+For+%60wl_seat%60+%3C+v4+skip+pointer%2Ftouch+and%2C+after+fetching+the+keymap+once+%28needed+by+%60KeymapWrapper%60%29%2C+%60wl_keyboard_release%28%29%60+it.%0A%0A%2A%2AWhy+probably+not+upstream.%2A%2A+Spec-compliant+compositors+deliver+to+every+bound+resource%3B+this+works+around+a+compositor+bug+using+a+version+heuristic.%0A%0AEnvironment%3A%0A-+Device%3A+Jolla+phone%2C+Sailfish+OS+5.2.0.22+%28aarch64%29%2C+1032x2272+panel+%28~397+dpi%29%2C+touch+only.%0A-+Compositor%3A+lipstick+%28Qt-based+Wayland%29.+Globals+seen%3A+%60wl_compositor%60+v3%2C+%60wl_seat%60+v3+%28pointer%2C+keyboard%2C+touch%29%2C+%60wl_subcompositor%60%2C+%60wl_shm%60%2C+%60xdg_wm_base%60+v6%2C+%60wp_viewporter%60%2C+%60wp_fractional_scale_manager_v1%60%2C+%60qt_%2A%60+extensions%2C+%60android_wlegl%60+%28libhybris%29%3B+no+text-input+protocol.%0A-+Firefox%3A+164.0a1+at+upstream+commit+%60bf2ea7000c1c2e28e75b0c9935a78f24705d3150%60+%28BASE+of+the+fork%29%2C+cross-compiled+for+aarch64%2C+GTK3+%28Wayland+only%29%2C+run+inside+sailjail.+Software+WebRender+unless+stated+otherwise.%0A&see_also=https%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1633989",
+  "repro": [
+    {
+      "bug": "none found",
+      "verdict": "not applicable",
+      "steps": "Searched Bugzilla for `wl_seat`, `libhybris`, `Sailfish`: only unrelated old bugs.",
+      "observed": "-",
+      "evidence": "-"
+    },
+    {
+      "bug": "ours",
+      "verdict": "reproduced earlier on device (not today)",
+      "steps": "Phone, WAYLAND_DEBUG=1: compare which wl_keyboard/wl_touch id receives `enter`/`down`.",
+      "observed": "Before: Firefox's resource got events, GDK's none; after: GDK's did.",
+      "evidence": "evidence/notes-focus-touch.md"
+    }
+  ],
+  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+}

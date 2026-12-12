@@ -1,0 +1,35 @@
+{
+  "slug": "02-sandbox-mfd-huge-mask",
+  "component": "Core::Security: Process Sandboxing",
+  "summary": "Linux build fails in SandboxFilter.cpp with old kernel headers and a new glibc: use of undeclared identifier MFD_HUGE_MASK",
+  "type": "defect",
+  "severity": "S4",
+  "related_bugs": [],
+  "files": [
+    "security/sandbox/linux/SandboxFilter.cpp"
+  ],
+  "status": "ready (verified on a reduced repro with the SFOS cross sysroot)",
+  "readiness": "high",
+  "depends_on": [],
+  "snapshot": false,
+  "base": "bf2ea7000c1c2e28e75b0c9935a78f24705d3150",
+  "patch": "patch.diff",
+  "enter_bug_url": "https://bugzilla.mozilla.org/enter_bug.cgi?product=Core&component=Security%3A+Process+Sandboxing&bug_type=defect&short_desc=Linux+build+fails+in+SandboxFilter.cpp+with+old+kernel+headers+and+a+new+glibc%3A+use+of+undeclared+identifier+MFD_HUGE_MASK&comment=%2A%2AProblem.%2A%2A+%60SandboxFilter.cpp%60+back-fills+newer+kernel+constants%3A%0A%0A%60%60%60%0A%23ifndef+MFD_HUGETLB%0A%23++define+MFD_HUGETLB+4U%0A%23++define+MFD_HUGE_MASK+MAP_HUGE_MASK%0A%23++define+MFD_HUGE_SHIFT+MAP_HUGE_SHIFT%0A%23else%0Astatic_assert%28MFD_HUGE_MASK+%3D%3D+MAP_HUGE_MASK%29%3B%0A...%0A%60%60%60%0A%0AIt+assumes+%60MFD_HUGETLB%60%2C+%60MFD_HUGE_MASK%60+and+%60MFD_HUGE_SHIFT%60+come+together.+glibc%27s+%60%3Csys%2Fmman.h%3E%60+%28%60bits%2Fmman-shared.h%60%2C+guarded+by%0A%60%23ifndef+MFD_CLOEXEC%60%29+defines+%60MFD_HUGETLB%60+but+not+%60MFD_HUGE_MASK%60%2F%60MFD_HUGE_SHIFT%60%3B+those+come+from+%60%3Clinux%2Fmemfd.h%3E%60+of+kernel+headers+%3E%3D+4.14.%0AWhen+%60%3Csys%2Fmman.h%3E%60+is+included+first+%28true+in+the+unified+source+%60Unified_cpp_sandbox_linux2.cpp%60%29+and+the+kernel+headers+are+older%2C%0Athe+%60%23else%60+branch+is+taken+and+the+%60static_assert%60+fails+with+%60use+of+undeclared+identifier+%27MFD_HUGE_MASK%27%60.%0A%0A%2A%2AFix.%2A%2A+Guard+each+group+on+its+own+macro.+No+behaviour+change+where+headers+are+new+enough.%0A%0AEnvironment%3A%0A-+Device%3A+Jolla+phone%2C+Sailfish+OS+5.2.0.22+%28aarch64%29%2C+1032x2272+panel+%28~397+dpi%29%2C+touch+only.%0A-+Compositor%3A+lipstick+%28Qt-based+Wayland%29.+Globals+seen%3A+%60wl_compositor%60+v3%2C+%60wl_seat%60+v3+%28pointer%2C+keyboard%2C+touch%29%2C+%60wl_subcompositor%60%2C+%60wl_shm%60%2C+%60xdg_wm_base%60+v6%2C+%60wp_viewporter%60%2C+%60wp_fractional_scale_manager_v1%60%2C+%60qt_%2A%60+extensions%2C+%60android_wlegl%60+%28libhybris%29%3B+no+text-input+protocol.%0A-+Firefox%3A+164.0a1+at+upstream+commit+%60bf2ea7000c1c2e28e75b0c9935a78f24705d3150%60+%28BASE+of+the+fork%29%2C+cross-compiled+for+aarch64%2C+GTK3+%28Wayland+only%29%2C+run+inside+sailjail.+Software+WebRender+unless+stated+otherwise.%0A",
+  "repro": [
+    {
+      "bug": "none found",
+      "verdict": "not applicable",
+      "steps": "Searched Bugzilla (summary substrings `MFD_HUGE_MASK`, `sandbox memfd`): no related bug.",
+      "observed": "-",
+      "evidence": "-"
+    },
+    {
+      "bug": "ours",
+      "verdict": "reproduced (host cross toolchain, in this session)",
+      "steps": "`clang++ --target=aarch64-linux-gnu --sysroot=sysroot/target -DUNIFIED=1 -fsyntax-only evidence/guard-repro.cpp`; add `-DGUARD_FIXED=1` for the patched guard.",
+      "observed": "BASE guard: `use of undeclared identifier 'MFD_HUGE_MASK'` (x3); patched guard: compiles.",
+      "evidence": "evidence/compile.log"
+    }
+  ],
+  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+}

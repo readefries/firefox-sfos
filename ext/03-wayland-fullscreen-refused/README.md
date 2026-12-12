@@ -1,0 +1,80 @@
+# GTK/Wayland: complete the fullscreen transition when the compositor never reports it
+
+- **Suggested Product::Component:** Core :: Widget: Gtk (derive/confirm with `./mach file-info bugzilla-component widget/gtk/nsWindow.cpp`)
+- **Summary (bug title):** [Wayland] Firefox waits forever for fullscreen when the compositor ignores xdg_toplevel.set_fullscreen
+- **Type / severity guess:** defect / S3
+- **Status:** comment on existing bug 1727815; do not file separately  (readiness: medium)
+- **Depends on:** none
+- **Filing advice:** Do NOT file new. Comment on bug 1727815 (NEW, good-first-bug) with the approach and offer the patch; the bug's latest direction is `nsWindow::IsFullscreenSupported()`.
+- **Files:** `widget/gtk/nsWindow.cpp`, `widget/gtk/nsWindow.h`
+- `patch.diff` is a minimal diff against BASE (**snapshot**: the live tree is being refactored)
+`evidence/live-snapshot.diff` is the newer, pref-gated form of the same code from the live tree (including the new untracked file).
+
+
+## Description
+
+**Problem.** lipstick accepts `xdg_toplevel.set_fullscreen` but never reports the `fullscreen` state back (bug 1727815 describes the
+same mechanism for compositors that refuse it). `nsWindow::MakeFullScreen()` then leaves the Gecko window in a transitional state: the
+fullscreen request from content (`requestFullscreen()`, video fullscreen button) never completes.
+
+**Fix (as shipped in the fork).** After `MakeFullScreen()` on Wayland, schedule a 300 ms delayed runnable (`nsWindow::EmulateFullscreenState`).
+If GDK still has no `GDK_WINDOW_STATE_FULLSCREEN` and Gecko's size mode does not match the request, synthesise the window-state change
+`OnWindowStateEvent` would have received. This is the timeout approach suggested early in 1727815 (the landed variant was backed out, assertion in `nsGlobalWindowOuter.cpp`).
+
+**Alternative upstream route.** 1727815 comment 20: compositors that cannot fullscreen should say so and `nsWindow::IsFullscreenSupported()` should
+return false. Check whether lipstick (xdg_wm_base v6) sends `xdg_toplevel.wm_capabilities` without `fullscreen`: if so that is the cleaner fix.
+
+## Environment / repro steps
+
+- Device: Jolla phone, Sailfish OS 5.2.0.22 (aarch64), 1032x2272 panel (~397 dpi), touch only.
+- Compositor: lipstick (Qt-based Wayland). Globals seen: `wl_compositor` v3, `wl_seat` v3 (pointer, keyboard, touch), `wl_subcompositor`, `wl_shm`, `xdg_wm_base` v6, `wp_viewporter`, `wp_fractional_scale_manager_v1`, `qt_*` extensions, `android_wlegl` (libhybris); no text-input protocol.
+- Firefox: 164.0a1 at upstream commit `bf2ea7000c1c2e28e75b0c9935a78f24705d3150` (BASE of the fork), cross-compiled for aarch64, GTK3 (Wayland only), run inside sailjail. Software WebRender unless stated otherwise.
+
+Steps: build/run the fork on the device and perform the action in the Problem section. Expected: the normal desktop-Firefox behaviour. Actual: as in Problem.
+
+## Risks
+
+- A synthesised state could desync GDK and Gecko if the compositor honours the request later than 300 ms (the runnable checks GDK's state first).
+- Arbitrary delay; an extra runnable on every Wayland fullscreen toggle.
+- Older attempt tripped an assertion: run fullscreen mochitests on a debug build.
+- The live tree gates this behind a pref in `nsWindowWaylandWorkarounds.cpp` (`evidence/live-snapshot.diff`); upstream will not want a pref.
+
+## Testing done / not done
+
+- Fork build: fullscreen from page JS via Marionette completes (earlier sessions, no log kept). lipstick still does not enlarge the window to the panel (`evidence/notes-mobileui.md`).
+- Not tested: debug build, upstream fullscreen mochitests, other compositors.
+
+## Tests upstream would want
+
+`dom/base/test/fullscreen`, `browser/base/content/test/fullscreen` on Linux; a refusing-compositor test would need a mock compositor.
+
+## Related bugs
+
+| Bug | Title | Status (checked via Bugzilla) | Relation |
+|---|---|---|---|
+| [1727815](https://bugzilla.mozilla.org/show_bug.cgi?id=1727815) | [Wayland] Firefox becomes unresponsive if the wayland compositor refuses a fullscreen request | NEW, S3, good-first-bug, unassigned | same mechanism |
+| [2078254](https://bugzilla.mozilla.org/show_bug.cgi?id=2078254) | [Wayland][KDE-PIP] PiP windows cannot be moved after being double clicked | RESOLVED FIXED | cited in 1727815 as handled via IsFullscreenSupported |
+| [635134](https://bugzilla.mozilla.org/show_bug.cgi?id=635134) | [meta] Firefox Wayland port | NEW | tracker |
+
+## Reproduction of related bugs
+
+Device probe on the day of writing: `ssh sailfish.usb` timed out (phone unreachable), so **no device build was tested** for any entry below; verdicts rely on bug text, code reading and the host toolchain.
+
+### Bug 1727815
+- Steps: 1. Run a Wayland compositor that ignores `xdg_toplevel.set_fullscreen` (Vivarium of 2021, or sway with a refusing patch). 2. Press F11 in Firefox.
+- Observed: Not run: host sway/mutter fullscreen normally, no refusing compositor available, phone unreachable. Mechanism very likely the same, unverified.
+- Verdict: **cannot reproduce here**
+- Evidence: evidence/notes-mobileui.md ('xdg set_fullscreen accepted but no larger configure')
+
+## Suggested reviewers
+
+stransky, emilio, jhorak (candidates; verify)
+
+## Before filing checklist
+
+- [ ] Re-run `./mach file-info bugzilla-component <file>` and the `find-reviewer` skill; the component here was derived from `moz.build` heuristics.
+- [ ] Rebase `patch.diff` onto current `main` (it is a snapshot against BASE; widget/gtk, apz, Document.cpp, themes and front-end JS are being refactored concurrently).
+- [ ] Keep Sailfish/lipstick only as the example environment; the summary should state the generic mechanism.
+- [ ] Re-check Bugzilla for duplicates (searches in this README were done on the day the chunk was written).
+- [ ] Run `./mach format` and `./mach lint` on the touched files; build on desktop Linux (x86_64), not only the cross build.
+- [ ] Do not attach `evidence/` files with device paths or user names; they are internal.

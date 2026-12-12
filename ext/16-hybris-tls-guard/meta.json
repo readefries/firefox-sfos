@@ -1,0 +1,35 @@
+{
+  "slug": "16-hybris-tls-guard",
+  "component": "Firefox::General",
+  "summary": "(downstream) crash in libhybris linker when the executable has static TLS at TPIDR_EL0+0x10",
+  "type": "defect",
+  "severity": "S4",
+  "related_bugs": [],
+  "files": [
+    "browser/app/nsBrowserApp.cpp"
+  ],
+  "status": "downstream only; not for filing",
+  "readiness": "n/a",
+  "depends_on": [],
+  "snapshot": false,
+  "base": "bf2ea7000c1c2e28e75b0c9935a78f24705d3150",
+  "patch": "patch.diff",
+  "enter_bug_url": "https://bugzilla.mozilla.org/enter_bug.cgi?product=Firefox&component=General&bug_type=defect&short_desc=%28downstream%29+crash+in+libhybris+linker+when+the+executable+has+static+TLS+at+TPIDR_EL0%2B0x10&comment=%2A%2AWhat.%2A%2A+On+aarch64+glibc+the+first+static+TLS+slot+of+the+executable+lives+at+TPIDR_EL0%2B0x10.+libhybris%27+Android+linker+%28its+%60__tls_get_addr%60%29+reads+that+word+as+a%0Apointer+and+crashes+when+it+is+non-zero.+Once+glxtest+passes+%28chunk+01%29+the+parent+crashes+in+%60eglInitialize%60+on+the+renderer+thread+%28fault+address+equals+a+thread+id+from+the+first+TLS+variable%29.%0AThe+fork+declares+%60thread_local+uintptr_t+gHybrisTlsGuard+%3D+0%60+in+%60nsBrowserApp.cpp%60+so+it+takes+slot+0.%0A%0A%2A%2AAssessment.%2A%2A+Fragile+%28depends+on+TLS+layout+order%29+and+a+libhybris+bug.+Keep+downstream.%0A%0AEnvironment%3A%0A-+Device%3A+Jolla+phone%2C+Sailfish+OS+5.2.0.22+%28aarch64%29%2C+1032x2272+panel+%28~397+dpi%29%2C+touch+only.%0A-+Compositor%3A+lipstick+%28Qt-based+Wayland%29.+Globals+seen%3A+%60wl_compositor%60+v3%2C+%60wl_seat%60+v3+%28pointer%2C+keyboard%2C+touch%29%2C+%60wl_subcompositor%60%2C+%60wl_shm%60%2C+%60xdg_wm_base%60+v6%2C+%60wp_viewporter%60%2C+%60wp_fractional_scale_manager_v1%60%2C+%60qt_%2A%60+extensions%2C+%60android_wlegl%60+%28libhybris%29%3B+no+text-input+protocol.%0A-+Firefox%3A+164.0a1+at+upstream+commit+%60bf2ea7000c1c2e28e75b0c9935a78f24705d3150%60+%28BASE+of+the+fork%29%2C+cross-compiled+for+aarch64%2C+GTK3+%28Wayland+only%29%2C+run+inside+sailjail.+Software+WebRender+unless+stated+otherwise.%0A",
+  "repro": [
+    {
+      "bug": "none found",
+      "verdict": "not applicable",
+      "steps": "Searched Bugzilla for `libhybris`: nothing relevant.",
+      "observed": "-",
+      "evidence": "-"
+    },
+    {
+      "bug": "ours",
+      "verdict": "reproduced earlier on device (not today)",
+      "steps": "Fork build with chunk 01 but without the guard, EGL init.",
+      "observed": "SIGSEGV in the hybris linker on the Renderer thread (notes/gpu.md).",
+      "evidence": "evidence/notes-gpu.md"
+    }
+  ],
+  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+}

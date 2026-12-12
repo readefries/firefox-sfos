@@ -1,0 +1,49 @@
+{
+  "slug": "17-phone-layout-design-note",
+  "component": "Firefox::Theme",
+  "summary": "(not for filing) Fork-only phone UI: bottom toolbar, trimmed menu, narrow panels",
+  "type": "enhancement",
+  "severity": "S4",
+  "related_bugs": [
+    {
+      "id": 1579348,
+      "title": "[meta] Firefox for Librem 5, PinePhone & other Linux phones support tracker",
+      "status": "UNCONFIRMED (meta)",
+      "relation": "where the discussion lives"
+    },
+    {
+      "id": 1660674,
+      "title": "Make search bar a button when width is smaller in add-ons manager",
+      "status": "RESOLVED WONTFIX",
+      "relation": "indicates upstream stance"
+    }
+  ],
+  "files": [
+    "patches/firefox/0004-phone-layout-ui.patch",
+    "patches/firefox/0006-fenix-style-ui.patch (UI parts)"
+  ],
+  "status": "downstream design; not for filing",
+  "readiness": "n/a",
+  "depends_on": [],
+  "snapshot": false,
+  "base": "bf2ea7000c1c2e28e75b0c9935a78f24705d3150",
+  "patch": null,
+  "enter_bug_url": "https://bugzilla.mozilla.org/enter_bug.cgi?product=Firefox&component=Theme&bug_type=enhancement&short_desc=%28not+for+filing%29+Fork-only+phone+UI%3A+bottom+toolbar%2C+trimmed+menu%2C+narrow+panels&comment=%2A%2AScope.%2A%2A+Pref+%60browser.window.phone-layout%60+%28false+in+%60firefox.js%60%2C+true+in+%60rpm%2Fsfos.js%60%29+switches+desktop+Firefox+to+a+phone+layout%3A+zero+window+min+width%2C%0Ahidden+tab+strip+with+buttons+in+the+nav+bar%2C+hidden+window+buttons%2C+nav+bar+anchored+at+the+bottom%2C+full-width+bottom-sheet+panels.%0A%0A%2A%2AWhere.%2A%2A+%60patches%2Ffirefox%2F0004%60+and+%600006%60%3B+the+live+tree+is+being+restructured+into+%60PhoneLayout.sys.mjs%60+%2B+%60phone-layout.css%60.%0A%0A%2A%2AUpstream+stance.%2A%2A+Bug+1579348+discussion%3A+desktop+UI+is+not+designed+for+phones%3B+a+design+effort+is+needed+first.+Nothing+to+file.%0A%0AEnvironment%3A%0A-+Device%3A+Jolla+phone%2C+Sailfish+OS+5.2.0.22+%28aarch64%29%2C+1032x2272+panel+%28~397+dpi%29%2C+touch+only.%0A-+Compositor%3A+lipstick+%28Qt-based+Wayland%29.+Globals+seen%3A+%60wl_compositor%60+v3%2C+%60wl_seat%60+v3+%28pointer%2C+keyboard%2C+touch%29%2C+%60wl_subcompositor%60%2C+%60wl_shm%60%2C+%60xdg_wm_base%60+v6%2C+%60wp_viewporter%60%2C+%60wp_fractional_scale_manager_v1%60%2C+%60qt_%2A%60+extensions%2C+%60android_wlegl%60+%28libhybris%29%3B+no+text-input+protocol.%0A-+Firefox%3A+164.0a1+at+upstream+commit+%60bf2ea7000c1c2e28e75b0c9935a78f24705d3150%60+%28BASE+of+the+fork%29%2C+cross-compiled+for+aarch64%2C+GTK3+%28Wayland+only%29%2C+run+inside+sailjail.+Software+WebRender+unless+stated+otherwise.%0A&see_also=https%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1579348%2Chttps%3A%2F%2Fbugzilla.mozilla.org%2Fshow_bug.cgi%3Fid%3D1660674",
+  "repro": [
+    {
+      "bug": 1579348,
+      "verdict": "not applicable",
+      "steps": "Tracker.",
+      "observed": "-",
+      "evidence": "-"
+    },
+    {
+      "bug": 1660674,
+      "verdict": "not applicable",
+      "steps": "Narrow add-ons search bar.",
+      "observed": "Not run; WONTFIX.",
+      "evidence": "-"
+    }
+  ],
+  "tested_build": "none (phone unreachable); host cross toolchain only for chunk 02"
+}
