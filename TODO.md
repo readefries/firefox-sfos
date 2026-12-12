@@ -7,7 +7,7 @@
 
 - App card (cover) shows an empty white box: lipstick snapshots the window; needs investigation (a QML cover is not possible for a Wayland client).
 - Taps are often treated as right clicks (long-press): unverified cause; needs a real-tap log (MOZ_LOG=nsWindow:5,apz.gesture:5). Touch injection via /dev/input/event5 works only while the phone is unlocked (tools-ft/tap.py).
-- Hamburger/popup menu items did not react to taps: fix attempted via nsWindow::RedirectTouchToPopup, unverified on device.
+- Popup/menu taps landing on the page below: toplevel OnTouchEvent now replays touches inside an open popup as pointer events on it (nsWindow::RedirectTouchToPopup, assumes lipstick sends them to the parent surface). Compiled but NOT verified on device (phone unreachable); check with MOZ_LOG=nsWindow:5 whether OnTouchEvent fires on the toplevel when tapping a menu.
 
 ## Phone-UI ideas borrowed from Fenix (CSS/prefs only)
 - Bottom-placed toolbar (thumb reach), full-width bottom sheets for menus and extension popups.

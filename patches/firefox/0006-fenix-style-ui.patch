@@ -416,6 +416,44 @@ index d378e37a8e65..c11bddcd3b3a 100644
 +    opacity: 1;
 +  }
 +}
+diff --git a/gfx/layers/apz/util/APZEventState.cpp b/gfx/layers/apz/util/APZEventState.cpp
+index 84bf69103770..acc0cca477f4 100644
+--- a/gfx/layers/apz/util/APZEventState.cpp
++++ b/gfx/layers/apz/util/APZEventState.cpp
+@@ -17,6 +17,7 @@
+ #include "mozilla/Preferences.h"
+ #include "mozilla/PresShell.h"
+ #include "mozilla/ScrollContainerFrame.h"
++#include "mozilla/StaticPrefs_apz.h"
+ #include "mozilla/StaticPrefs_dom.h"
+ #include "mozilla/StaticPrefs_ui.h"
+ #include "mozilla/ToString.h"
+@@ -113,10 +114,13 @@ PreventDefaultResult APZEventState::FireContextmenuEvents(
+       eMouseMove, aPoint * aScale, aPointerId, aModifiers, 0 /* clickCount */,
+       mPrecedingPointerDownState, aWidget, aSynthesizeForTests);
+ 
+-  PreventDefaultResult preventDefaultResult =
+-      APZCCallbackHelper::DispatchSynthesizedContextmenuEvent(
+-          aPoint * aScale, aPointerId, aModifiers, aWidget,
+-          aSynthesizeForTests);
++  PreventDefaultResult preventDefaultResult = PreventDefaultResult::No;
++  if (StaticPrefs::apz_longtap_contextmenu_enabled()) {
++    preventDefaultResult =
++        APZCCallbackHelper::DispatchSynthesizedContextmenuEvent(
++            aPoint * aScale, aPointerId, aModifiers, aWidget,
++            aSynthesizeForTests);
++  }
+ 
+   APZES_LOG("Contextmenu event %s\n", ToString(preventDefaultResult).c_str());
+   if (preventDefaultResult != PreventDefaultResult::No) {
+@@ -182,6 +186,7 @@ void APZEventState::ProcessLongTap(PresShell* aPresShell,
+       // can be opened anywhere even if, for example, there's no link under the
+       // touch point. So we can assume that "not preventDefault" means a context
+       // menu is open.
++      StaticPrefs::apz_longtap_contextmenu_enabled() &&
+       preventDefaultResult == PreventDefaultResult::No;
+ #endif
+   // Assuming that contextmenuOpen=true here means a context menu was opened, it
 diff --git a/layout/xul/nsMenuPopupFrame.cpp b/layout/xul/nsMenuPopupFrame.cpp
 index 1aeaa244b067..96682c06354a 100644
 --- a/layout/xul/nsMenuPopupFrame.cpp
@@ -439,10 +477,24 @@ index 1aeaa244b067..96682c06354a 100644
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index a56b6958aa89..18ede0a6d440 100644
+index a56b6958aa89..ea8a3e6b2a72 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
-@@ -21884,6 +21884,14 @@
+@@ -716,6 +716,13 @@
+   value: false
+   mirror: always
+ 
++# Whether a long tap fires a contextmenu event. When disabled, the long tap
++# only fires eMouseLongTap (e.g. text selection).
++- name: apz.longtap_contextmenu.enabled
++  type: RelaxedAtomicBool
++  value: true
++  mirror: always
++
+ - name: apz.max_tap_time
+   type: RelaxedAtomicInt32
+   value: 300
+@@ -21884,6 +21891,14 @@
    value: true
    mirror: always
  

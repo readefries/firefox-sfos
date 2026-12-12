@@ -1,5 +1,5 @@
 diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
-index 1990af109226..685015a391c8 100644
+index 1990af109226..72b4e994e37a 100644
 --- a/widget/gtk/nsWindow.cpp
 +++ b/widget/gtk/nsWindow.cpp
 @@ -3118,7 +3118,13 @@ void nsWindow::OnContainerFocusOutEvent(GdkEventFocus* aEvent) {
@@ -17,7 +17,123 @@ index 1990af109226..685015a391c8 100644
        RollupAllMenus();
      }
  
-@@ -3908,6 +3914,12 @@ gboolean nsWindow::OnTouchEvent(GdkEventTouch* aEvent) {
+@@ -3890,9 +3896,115 @@ void nsWindow::OnTouchpadHoldEvent(GdkTouchpadGesturePhase aPhase, guint aTime,
+   DispatchPanGesture(panEvent);
+ }
+ 
++static GdkEventSequence* sRedirectedTouchSequence = nullptr;
++static GdkWindow* sRedirectedTouchWindow = nullptr;
++
++// Some Wayland compositors (e.g. Sailfish OS lipstick) deliver touches that
++// land on an open popup to the popup's parent surface. Replay them as pointer
++// events on the popup so that menus and panels can be tapped.
++bool nsWindow::RedirectTouchToPopup(GdkEventTouch* aEvent) {
++  GdkWindow* target = nullptr;
++  if (aEvent->type == GDK_TOUCH_BEGIN) {
++    nsIRollupListener* listener = GetActiveRollupListener();
++    nsCOMPtr<nsIWidget> rollupWidget =
++        listener ? listener->GetRollupWidget() : nullptr;
++    if (!rollupWidget) {
++      return false;
++    }
++    AutoTArray<nsIWidget*, 5> widgets;
++    listener->GetSubmenuWidgetChain(&widgets);
++    widgets.InsertElementAt(0, rollupWidget.get());
++    for (nsIWidget* widget : widgets) {
++      auto* window = (GdkWindow*)widget->GetNativeData(NS_NATIVE_WINDOW);
++      if (window && window != GetToplevelGdkWindow() &&
++          is_mouse_in_window(window, aEvent->x_root, aEvent->y_root)) {
++        target = window;
++        break;
++      }
++    }
++    if (!target) {
++      return false;
++    }
++    sRedirectedTouchSequence = aEvent->sequence;
++    sRedirectedTouchWindow = target;
++  } else {
++    if (!sRedirectedTouchSequence ||
++        sRedirectedTouchSequence != aEvent->sequence) {
++      return false;
++    }
++    target = sRedirectedTouchWindow;
++    if (aEvent->type == GDK_TOUCH_END || aEvent->type == GDK_TOUCH_CANCEL) {
++      sRedirectedTouchSequence = nullptr;
++      sRedirectedTouchWindow = nullptr;
++    }
++  }
++
++  RefPtr<nsWindow> popup = nsWindow::FromGdkWindow(target);
++  if (!popup) {
++    sRedirectedTouchSequence = nullptr;
++    sRedirectedTouchWindow = nullptr;
++    return true;
++  }
++
++  gint originX = 0;
++  gint originY = 0;
++  gdk_window_get_position(target, &originX, &originY);
++  const double x = aEvent->x_root - originX;
++  const double y = aEvent->y_root - originY;
++  GdkDevice* device = gdk_event_get_device((GdkEvent*)aEvent);
++  const guint state = aEvent->state;
++
++  auto fill = [&](GdkEvent* aEv, GdkEventType aType, guint aState) {
++    aEv->any.type = aType;
++    aEv->any.window = (GdkWindow*)g_object_ref(target);
++    aEv->any.send_event = TRUE;
++    gdk_event_set_device(aEv, device);
++    gdk_event_set_source_device(aEv, gdk_event_get_source_device(
++                                         (GdkEvent*)aEvent));
++    aEv->button.time = aEvent->time;
++    aEv->button.x = x;
++    aEv->button.y = y;
++    aEv->button.x_root = aEvent->x_root;
++    aEv->button.y_root = aEvent->y_root;
++    aEv->button.state = aState;
++  };
++  auto sendMotion = [&](guint aState) {
++    GUniquePtr<GdkEvent> ev(gdk_event_new(GDK_MOTION_NOTIFY));
++    fill(ev.get(), GDK_MOTION_NOTIFY, aState);
++    popup->OnMotionNotifyEvent(&ev->motion);
++  };
++
++  switch (aEvent->type) {
++    case GDK_TOUCH_BEGIN: {
++      sendMotion(state);
++      GUniquePtr<GdkEvent> ev(gdk_event_new(GDK_BUTTON_PRESS));
++      fill(ev.get(), GDK_BUTTON_PRESS, state);
++      ev->button.button = 1;
++      popup->OnButtonPressEvent(&ev->button);
++      break;
++    }
++    case GDK_TOUCH_UPDATE:
++      sendMotion(state | GDK_BUTTON1_MASK);
++      break;
++    case GDK_TOUCH_END: {
++      GUniquePtr<GdkEvent> ev(gdk_event_new(GDK_BUTTON_RELEASE));
++      fill(ev.get(), GDK_BUTTON_RELEASE, state | GDK_BUTTON1_MASK);
++      ev->button.button = 1;
++      popup->OnButtonReleaseEvent(&ev->button);
++      break;
++    }
++    default:
++      break;
++  }
++  return true;
++}
++
+ gboolean nsWindow::OnTouchEvent(GdkEventTouch* aEvent) {
+   LOG("OnTouchEvent: x=%.2f y=%.2f type=%d\n", aEvent->x, aEvent->y,
+       aEvent->type);
++  if (GdkIsWaylandDisplay() && !IsPopup() && RedirectTouchToPopup(aEvent)) {
++    return TRUE;
++  }
+   if (!mHandleTouchEvent) {
+     // If a popup window was spawned (e.g. as the result of a long-press)
+     // and touch events got diverted to that window within a touch sequence,
+@@ -3908,6 +4020,12 @@ gboolean nsWindow::OnTouchEvent(GdkEventTouch* aEvent) {
      return FALSE;
    }
  
@@ -30,7 +146,7 @@ index 1990af109226..685015a391c8 100644
    EventMessage msg;
    switch (aEvent->type) {
      case GDK_TOUCH_BEGIN:
-@@ -5255,10 +5267,44 @@ nsresult nsWindow::MakeFullScreen(bool aFullScreen) {
+@@ -5255,10 +5373,44 @@ nsresult nsWindow::MakeFullScreen(bool aFullScreen) {
      }
    }
  
@@ -76,14 +192,17 @@ index 1990af109226..685015a391c8 100644
    LOG("nsWindow::SetWindowDecoration() Border style %x\n", int(aStyle));
  
 diff --git a/widget/gtk/nsWindow.h b/widget/gtk/nsWindow.h
-index fa74d62e9071..50fc7506c227 100644
+index fa74d62e9071..1c988d392f7a 100644
 --- a/widget/gtk/nsWindow.h
 +++ b/widget/gtk/nsWindow.h
-@@ -330,6 +330,7 @@ class nsWindow : public nsIWidget {
+@@ -330,8 +330,10 @@ class nsWindow : public nsIWidget {
  
    void OnVisibilityNotifyEvent(GdkVisibilityState aState);
    void OnWindowStateEvent(GtkWidget* aWidget, GdkEventWindowState* aEvent);
 +  void EmulateFullscreenState(bool aFullScreen);
    gboolean OnPropertyNotifyEvent(GtkWidget* aWidget, GdkEventProperty* aEvent);
    gboolean OnTouchEvent(GdkEventTouch* aEvent);
++  bool RedirectTouchToPopup(GdkEventTouch* aEvent);
    gboolean OnTouchpadPinchEvent(GdkEventTouchpadPinch* aEvent);
+   void OnTouchpadHoldEvent(GdkTouchpadGesturePhase aPhase, guint aTime,
+                            uint32_t aFingers);

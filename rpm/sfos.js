@@ -36,3 +36,6 @@ pref("ui.mouse.radius.rightmm", 3);
 pref("ui.mouse.radius.bottommm", 3);
 pref("ui.mouse.radius.leftmm", 3);
 pref("ui.mouse.radius.reposition", true);
+// Long-press must not fire contextmenu (accidental right clicks); it still selects text.
+pref("apz.longtap_contextmenu.enabled", false);
+pref("ui.click_hold_context_menus", false);
