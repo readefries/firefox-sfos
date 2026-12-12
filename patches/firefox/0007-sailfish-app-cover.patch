@@ -280,10 +280,10 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +};
 diff --git a/widget/gtk/SailfishCover.cpp b/widget/gtk/SailfishCover.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2b60b2d8b
+index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a10531594242d99e659
 --- /dev/null
 +++ b/widget/gtk/SailfishCover.cpp
-@@ -0,0 +1,383 @@
+@@ -0,0 +1,518 @@
 +/* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -312,6 +312,8 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +using namespace mozilla;
 +
 +static LazyLogModule gSailfishCoverLog("SailfishCover");
++#define SLOG(fmt, ...) \
++  fprintf(stderr, "SailfishCover: " fmt "\n", ##__VA_ARGS__)
 +#define LOG(...) MOZ_LOG(gSailfishCoverLog, LogLevel::Debug, (__VA_ARGS__))
 +
 +// Window ids are local to the client; the main window refers to the cover by
@@ -369,6 +371,27 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +    AppendBE(data, uint8_t(aValue[i]), 2);
 +  }
 +  SendProperty(aSurface, aName, data);
++}
++
++static void LogVisibility(void* aData, qt_extended_surface*, int32_t aVisible) {
++  SLOG("%s surface onscreen_visibility=%d", static_cast<const char*>(aData),
++       aVisible);
++}
++
++static void LogProperty(void* aData, qt_extended_surface*, const char* aName,
++                        wl_array*) {
++  SLOG("%s surface property %s", static_cast<const char*>(aData), aName);
++}
++
++static void LogClose(void* aData, qt_extended_surface*) {
++  SLOG("%s surface close requested", static_cast<const char*>(aData));
++}
++
++static void AddLogListener(qt_extended_surface* aSurface, const char* aWhich) {
++  static const qt_extended_surface_listener listener = {
++      LogVisibility, LogProperty, LogClose};
++  qt_extended_surface_add_listener(aSurface, &listener,
++                                   const_cast<char*>(aWhich));
 +}
 +
 +static wl_surface* GetWlSurface(GtkWidget* aWindow) {
@@ -439,6 +462,9 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +  gtk_window_set_title(GTK_WINDOW(mCoverWindow), "_CoverWindow");
 +  gtk_window_set_default_size(GTK_WINDOW(mCoverWindow), kCoverWidth,
 +                              kCoverHeight);
++  g_signal_connect(mCoverWindow, "delete-event", G_CALLBACK(OnCoverDelete),
++                   this);
++  g_signal_connect(mCoverWindow, "unmap", G_CALLBACK(OnCoverUnmap), this);
 +  GtkWidget* area = gtk_drawing_area_new();
 +  g_signal_connect(area, "draw", G_CALLBACK(OnDraw), this);
 +  gtk_container_add(GTK_CONTAINER(mCoverWindow), area);
@@ -450,11 +476,109 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +  wl_surface* surface = GetWlSurface(mCoverWindow);
 +  if (surface) {
 +    mCoverSurface = qt_surface_extension_get_extended_surface(mExtension, surface);
++    AddLogListener(mCoverSurface, "cover");
 +    SetIdProperty(mCoverSurface, "WINID", kCoverWinId);
 +    SetStringProperty(mCoverSurface, "CATEGORY", "cover"_ns);
 +    SetBoolProperty(mCoverSurface, "TRANSPARENT", false);
 +  }
++  SLOG("cover window created, surface %p", surface);
 +  gtk_widget_show(mCoverWindow);
++}
++
++void SailfishCover::DestroyCoverWindow() {
++  if (mCoverWindow) {
++    g_signal_handlers_disconnect_by_data(mCoverWindow, this);
++    gtk_widget_destroy(mCoverWindow);
++    mCoverWindow = nullptr;
++  }
++  if (mCoverSurface) {
++    wl_proxy_destroy(reinterpret_cast<wl_proxy*>(mCoverSurface));
++    mCoverSurface = nullptr;
++  }
++}
++
++gboolean SailfishCover::OnCoverDelete(GtkWidget*, GdkEvent*, gpointer) {
++  SLOG("cover delete-event ignored");
++  return TRUE;
++}
++
++void SailfishCover::OnCoverUnmap(GtkWidget*, gpointer aData) {
++  auto* self = static_cast<SailfishCover*>(aData);
++  SLOG("cover window unmapped");
++  if (!self->mShuttingDown && !self->mRecreateId) {
++    self->mRecreateId = g_timeout_add(500, RecreateCover, self);
++  }
++}
++
++gboolean SailfishCover::RecreateCover(gpointer aData) {
++  auto* self = static_cast<SailfishCover*>(aData);
++  self->mRecreateId = 0;
++  if (self->mShuttingDown || !self->mMainWidget) {
++    return G_SOURCE_REMOVE;
++  }
++  SLOG("recreating the cover window");
++  self->DestroyCoverWindow();
++  self->CreateCoverWindow();
++  return G_SOURCE_REMOVE;
++}
++
++void SailfishCover::OnMainMapChange(GtkWidget*, gpointer aData) {
++  auto* self = static_cast<SailfishCover*>(aData);
++  SLOG("main window map state changed");
++  self->EnsureMainTags();
++}
++
++void SailfishCover::TagMainSurface(wl_surface* aSurface) {
++  if (mMainSurface) {
++    wl_proxy_destroy(reinterpret_cast<wl_proxy*>(mMainSurface));
++    mMainSurface = nullptr;
++  }
++  mTaggedMainSurface = aSurface;
++  if (!aSurface) {
++    return;
++  }
++  mMainSurface = qt_surface_extension_get_extended_surface(mExtension, aSurface);
++  AddLogListener(mMainSurface, "main");
++  SetIdProperty(mMainSurface, "WINID", kMainWinId);
++  SetStringProperty(mMainSurface, "SAILFISH_COVER_WINDOW",
++                    nsPrintfCString("__winref:%d", int(kCoverWinId)));
++  SetBoolProperty(mMainSurface, "SAILFISH_HAVE_COVER", true);
++  if (!mActionName.IsEmpty()) {
++    nsAutoCString action(mActionName);
++    action.AppendLiteral("\ntrigger\n0\nimage://theme/icon-cover-new\n0");
++    SetStringProperty(mMainSurface, "_APP_COVER_ACTION", action);
++  }
++  SLOG("main window tagged, surface %p", aSurface);
++}
++
++void SailfishCover::EnsureMainTags() {
++  if (mShuttingDown || !mMainWidget) {
++    return;
++  }
++  auto* shell = static_cast<GtkWidget*>(
++      mMainWidget->GetNativeData(NS_NATIVE_SHELLWIDGET));
++  if (shell != mMainShell) {
++    if (mMainShell) {
++      g_signal_handlers_disconnect_by_data(mMainShell, this);
++      g_object_remove_weak_pointer(G_OBJECT(mMainShell),
++                                   reinterpret_cast<gpointer*>(&mMainShell));
++    }
++    mMainShell = shell;
++    if (shell) {
++      g_object_add_weak_pointer(G_OBJECT(shell),
++                                reinterpret_cast<gpointer*>(&mMainShell));
++      g_signal_connect_after(shell, "map", G_CALLBACK(OnMainMapChange), this);
++      g_signal_connect_after(shell, "unmap", G_CALLBACK(OnMainMapChange), this);
++    }
++    SLOG("main shell is now %p", shell);
++  }
++  wl_surface* surface = shell ? GetWlSurface(shell) : nullptr;
++  if (surface && surface != mTaggedMainSurface) {
++    TagMainSurface(surface);
++  } else if (!surface && mTaggedMainSurface) {
++    SLOG("main surface gone");
++    TagMainSurface(nullptr);
++  }
 +}
 +
 +void SailfishCover::OnBusAcquired(GDBusConnection* aConnection,
@@ -553,13 +677,17 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +  mNameOwnerId =
 +      g_bus_own_name(G_BUS_TYPE_SESSION, mActionName.get(),
 +                     G_BUS_NAME_OWNER_FLAGS_NONE, OnBusAcquired, nullptr,
-+                     nullptr, this, nullptr);
++                     OnNameLost, this, nullptr);
++}
++
++void SailfishCover::OnNameLost(GDBusConnection*, const gchar* aName, gpointer) {
++  SLOG("D-Bus name %s lost or unavailable", aName ? aName : "(null)");
 +}
 +
 +NS_IMETHODIMP
 +SailfishCover::Init(mozIDOMWindowProxy* aMainWindow) {
 +  NS_ENSURE_ARG_POINTER(aMainWindow);
-+  NS_ENSURE_TRUE(!mMainSurface, NS_ERROR_ALREADY_INITIALIZED);
++  NS_ENSURE_TRUE(!mMainWidget, NS_ERROR_ALREADY_INITIALIZED);
 +  GdkDisplay* display = gdk_display_get_default();
 +  NS_ENSURE_TRUE(display && GDK_IS_WAYLAND_DISPLAY(display),
 +                 NS_ERROR_NOT_AVAILABLE);
@@ -573,26 +701,24 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +  NS_ENSURE_TRUE(mainSurface, NS_ERROR_NOT_AVAILABLE);
 +  NS_ENSURE_TRUE(mExtension || BindExtension(display), NS_ERROR_NOT_AVAILABLE);
 +
-+  mMainSurface =
-+      qt_surface_extension_get_extended_surface(mExtension, mainSurface);
-+  SetIdProperty(mMainSurface, "WINID", kMainWinId);
-+  SetStringProperty(mMainSurface, "SAILFISH_COVER_WINDOW",
-+                    nsPrintfCString("__winref:%d", int(kCoverWinId)));
-+  SetBoolProperty(mMainSurface, "SAILFISH_HAVE_COVER", true);
-+
++  mMainWidget = widget;
++  mShuttingDown = false;
 +  CreateCoverWindow();
 +  OwnActionName();
-+  nsAutoCString action(mActionName);
-+  action.AppendLiteral("\ntrigger\n0\nimage://theme/icon-cover-new\n0");
-+  SetStringProperty(mMainSurface, "_APP_COVER_ACTION", action);
-+  LOG("Init: main %p cover %p action %s", mMainSurface, mCoverSurface,
-+      mActionName.get());
++  EnsureMainTags();
++  SLOG("init: main %p cover %p action %s", mMainSurface, mCoverSurface,
++       mActionName.get());
 +  return NS_OK;
 +}
 +
 +NS_IMETHODIMP
 +SailfishCover::Update(uint32_t aWidth, uint32_t aHeight,
 +                      JS::Handle<JS::Value> aPixels, JSContext* aCx) {
++  NS_ENSURE_TRUE(mMainWidget && !mShuttingDown, NS_ERROR_NOT_INITIALIZED);
++  EnsureMainTags();
++  if (!mCoverWindow) {
++    CreateCoverWindow();
++  }
 +  NS_ENSURE_TRUE(mCoverWindow, NS_ERROR_NOT_INITIALIZED);
 +  NS_ENSURE_TRUE(aWidth && aHeight && aWidth <= 4096 && aHeight <= 4096,
 +                 NS_ERROR_INVALID_ARG);
@@ -636,6 +762,20 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +
 +NS_IMETHODIMP
 +SailfishCover::Shutdown() {
++  SLOG("shutdown");
++  mShuttingDown = true;
++  if (mRecreateId) {
++    g_source_remove(mRecreateId);
++    mRecreateId = 0;
++  }
++  if (mMainShell) {
++    g_signal_handlers_disconnect_by_data(mMainShell, this);
++    g_object_remove_weak_pointer(G_OBJECT(mMainShell),
++                                 reinterpret_cast<gpointer*>(&mMainShell));
++    mMainShell = nullptr;
++  }
++  mMainWidget = nullptr;
++  mTaggedMainSurface = nullptr;
 +  if (mNameOwnerId) {
 +    g_bus_unown_name(mNameOwnerId);
 +    mNameOwnerId = 0;
@@ -651,15 +791,10 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +    }
 +    g_clear_object(&mBus);
 +  }
-+  if (mCoverWindow) {
-+    gtk_widget_destroy(mCoverWindow);
-+    mCoverWindow = nullptr;
-+  }
-+  for (qt_extended_surface** surface : {&mMainSurface, &mCoverSurface}) {
-+    if (*surface) {
-+      wl_proxy_destroy(reinterpret_cast<wl_proxy*>(*surface));
-+      *surface = nullptr;
-+    }
++  DestroyCoverWindow();
++  if (mMainSurface) {
++    wl_proxy_destroy(reinterpret_cast<wl_proxy*>(mMainSurface));
++    mMainSurface = nullptr;
 +  }
 +  if (mImage) {
 +    cairo_surface_destroy(mImage);
@@ -669,10 +804,10 @@ index 0000000000000000000000000000000000000000..98c71e1a575815cd8f45b513055fc5d2
 +}
 diff --git a/widget/gtk/SailfishCover.h b/widget/gtk/SailfishCover.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..5a4bb76f5c32bea7aa190d84448050a6129035d6
+index 0000000000000000000000000000000000000000..c3b6fed65674dfc6734e70bdf1803a17582b8e6d
 --- /dev/null
 +++ b/widget/gtk/SailfishCover.h
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,91 @@
 +/* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -683,12 +818,15 @@ index 0000000000000000000000000000000000000000..5a4bb76f5c32bea7aa190d84448050a6
 +
 +#include <gtk/gtk.h>
 +
++#include "nsCOMPtr.h"
++#include "nsIWidget.h"
 +#include "nsISailfishCover.h"
 +#include "nsString.h"
 +
 +struct qt_extended_surface;
 +struct qt_surface_extension;
 +struct wl_registry;
++struct wl_surface;
 +
 +/**
 + * The app cover of Sailfish OS (lipstick). Lipstick has no API for it: the
@@ -724,15 +862,33 @@ index 0000000000000000000000000000000000000000..5a4bb76f5c32bea7aa190d84448050a6
 +                           const gchar* aMethodName, GVariant* aParameters,
 +                           GDBusMethodInvocation* aInvocation, gpointer aData);
 +
++  static void OnMainMapChange(GtkWidget* aWidget, gpointer aData);
++  static gboolean OnCoverDelete(GtkWidget* aWidget, GdkEvent* aEvent,
++                                gpointer aData);
++  static void OnCoverUnmap(GtkWidget* aWidget, gpointer aData);
++  static gboolean RecreateCover(gpointer aData);
++  static void OnNameLost(GDBusConnection* aConnection, const gchar* aName,
++                         gpointer aData);
++
 +  bool BindExtension(GdkDisplay* aDisplay);
 +  void CreateCoverWindow();
++  void DestroyCoverWindow();
++  // GTK destroys a window's wl_surface when it is hidden, which drops the
++  // properties lipstick needs, so they are sent again for every new surface.
++  void EnsureMainTags();
++  void TagMainSurface(wl_surface* aSurface);
 +  void OwnActionName();
 +  void OnAction(int32_t aId);
 +
 +  qt_surface_extension* mExtension = nullptr;
 +  qt_extended_surface* mMainSurface = nullptr;
 +  qt_extended_surface* mCoverSurface = nullptr;
++  nsCOMPtr<nsIWidget> mMainWidget;
++  GtkWidget* mMainShell = nullptr;
++  wl_surface* mTaggedMainSurface = nullptr;
 +  GtkWidget* mCoverWindow = nullptr;
++  guint mRecreateId = 0;
++  bool mShuttingDown = false;
 +  cairo_surface_t* mImage = nullptr;
 +  guint mNameOwnerId = 0;
 +  guint mObjectId = 0;

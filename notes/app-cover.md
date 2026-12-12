@@ -39,3 +39,24 @@ standard `+` cover action, which opens a new tab and brings the window to the fr
 Opaque cover only (`TRANSPARENT=false`; no ambience background). Only one action. Other lipstick versions than
 the test device's (SFOS 5.0) are untested. The smoke tests only check the pref and the service registration
 (they run headless, where no cover is created); the visual checks were done by hand on a visible dev copy.
+
+## Card disappearing (sfos70 report)
+
+Cause reproduced on the dev copy: GTK3 destroys a toplevel's wl_surface when
+it is hidden and creates a new one when it is shown again. The
+`qt_extended_surface` (WINID, SAILFISH_COVER_WINDOW, SAILFISH_HAVE_COVER,
+_APP_COVER_ACTION) was bound once to the old surface, so after any hide/show of
+the main window lipstick saw an untagged window: no cover, no `+`. The cover
+toplevel had the same weakness.
+
+Fix: `SailfishCover` re-tags the main surface on the shell's map/unmap and on
+every `Update()`, ignores `delete-event` on the cover window and recreates it
+when it gets unmapped. `Shutdown()` (run from `PhoneCover.uninit` when the main
+window closes) destroys the cover, so it cannot outlive the main window; the
+cover GtkWindow is not a Gecko window and does not keep the app alive.
+Verified: hide/show keeps the cover and `+`; rotation and display off/on
+cause no map changes.
+
+Diagnostics: lines starting with `SailfishCover:` go to stderr
+(`~/.cache/firefox-sfos.log`): create/destroy, map/unmap, retag with surface
+pointers, lipstick's onscreen_visibility/property/close events, D-Bus name loss.
