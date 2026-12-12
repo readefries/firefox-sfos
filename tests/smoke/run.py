@@ -122,6 +122,8 @@ def check_panel(m, name, open_js, panel_js, results, phone=True):
 
 
 def phone_checks(m, results):
+    window_checks(m, results)
+    m.js("for (let w of [...Services.wm.getEnumerator('navigator:browser')]) if (w != window) w.close(); return 1;")
     results.append(("phone layout pref on", m.js("return Services.prefs.getBoolPref('browser.window.phone-layout', false)") is True, ""))
     lay = m.js(GEOM + """
         let w = rect(document.documentElement), n = rect(document.getElementById("nav-bar"));
@@ -147,7 +149,102 @@ def phone_checks(m, results):
         check_panel(m, name, open_js, panel_js, results)
 
 
+WINDOWS = """let n = 0, t = 0;
+  for (let w of Services.wm.getEnumerator("navigator:browser")) { n++; t += w.gBrowser.tabs.length; }
+  return {windows: n, tabs: t};"""
+
+# Each trigger runs in chrome and must leave exactly one window; "tabs" says whether a tab is expected.
+WINDOW_TRIGGERS = [
+    ("OpenBrowserWindow()", "OpenBrowserWindow(); return 1;", True),
+    ("cmd_newNavigator", "document.getElementById('cmd_newNavigator').doCommand(); return 1;", True),
+    ("openWebLinkIn window", "openWebLinkIn('about:blank', 'window'); return 1;", True),
+    ("duplicateTabIn window", "duplicateTabIn(gBrowser.selectedTab, 'window'); return 1;", None),
+    ("replaceTabWithWindow", "gBrowser.addTab('about:blank', {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()}); gBrowser.replaceTabWithWindow(gBrowser.tabs.at(-1)); return 1;", None),
+    ("remote -new-window", "return remoteCommand(['-new-window', 'about:blank']);", True),
+    ("remote -browser", "return remoteCommand(['-browser']);", False),
+    ("remote no arguments (second launch)", "return remoteCommand([]);", False),
+    ("remote URL", "return remoteCommand(['about:blank']);", True),
+]
+
+# nsCommandLine has no contract ID, so a remote command line is mocked for the real handlers.
+REMOTE = """const remoteCommand = args => {
+  args = [...args];
+  let take = (flag, param) => {
+    let i = args.indexOf("-" + flag);
+    if (i == -1) return null;
+    let v = param ? args[i + 1] : true;
+    args.splice(i, param ? 2 : 1);
+    return v;
+  };
+  let cl = {
+    state: Ci.nsICommandLine.STATE_REMOTE_AUTO,
+    preventDefault: false,
+    get length() { return args.length; },
+    getArgument: i => args[i],
+    findFlag: f => args.indexOf("-" + f),
+    handleFlag: f => !!take(f, false),
+    handleFlagWithParam: f => take(f, true),
+    removeArguments: (a, b) => args.splice(a, b - a + 1),
+    resolveURI: s => Services.io.newURI(s),
+    resolveFile: s => { throw Components.Exception("", Cr.NS_ERROR_FAILURE); },
+    workingDirectory: null,
+  };
+  for (let c of ["@mozilla.org/browser/clh;1", "@mozilla.org/browser/final-clh;1"]) {
+    Cc[c].getService(Ci.nsICommandLineHandler).handle(cl);
+  }
+  return 1;
+};
+"""
+
+CONTENT_TRIGGERS = [
+    ("window.open popup", "window.open('about:blank', '_blank', 'popup,width=300,height=300')"),
+    ("window.open _blank", "window.open('about:blank', '_blank')"),
+    ("window.open named", "window.open('about:blank', 'named', 'width=300,height=300,left=10,top=10')"),
+    ("target=_blank link", "let a = document.createElement('a'); a.href = 'about:blank'; a.target = '_blank'; document.body.append(a); a.click()"),
+    ("shift-click link", "let a = document.createElement('a'); a.href = 'about:blank'; document.body.append(a); a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, shiftKey: true}))"),
+]
+
+
+def window_checks(m, results):
+    m.js("return new Promise(r => setTimeout(r, 2000))")
+    for name, body, _ in WINDOW_TRIGGERS:
+        try:
+            m.js("for (let w of [...Services.wm.getEnumerator('navigator:browser')]) if (w != window) w.close(); return 1;")
+            m.js(REMOTE + body)
+            m.js("return new Promise(r => setTimeout(r, 2500))")
+            w = m.js(WINDOWS)
+            handles = len(m.call("WebDriver:GetWindowHandles"))
+            results.append(("one window after " + name, w["windows"] == 1 and handles == 1,
+                            "%d windows, %d handles, %d tabs" % (w["windows"], handles, w["tabs"])))
+        except Exception as e:
+            results.append(("one window after " + name, False, str(e)[:100]))
+    m.js("gBrowser.selectedBrowser.loadURI(Services.io.newURI('https://example.org/'), {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()}); return new Promise(r => setTimeout(r, 4000))")
+    for name, script in CONTENT_TRIGGERS:
+        try:
+            m.call("Marionette:SetContext", {"value": "content"})
+            try:
+                m.js(script + "; return 1;")
+            finally:
+                m.call("Marionette:SetContext", {"value": "chrome"})
+            m.js("return new Promise(r => setTimeout(r, 2500))")
+            w = m.js(WINDOWS)
+            results.append(("one window after " + name, w["windows"] == 1, "%d windows, %d tabs" % (w["windows"], w["tabs"])))
+        except Exception as e:
+            results.append(("one window after " + name, False, str(e)[:100]))
+    m.js("OpenBrowserWindow({private: true}); return new Promise(r => setTimeout(() => r(1), 2500))")
+    w = m.js(WINDOWS)
+    results.append(("private window stays possible", w["windows"] == 2, "%d windows" % w["windows"]))
+
+
+def desktop_window_checks(m, results):
+    m.js("return new Promise(r => setTimeout(r, 2000))")
+    m.js("OpenBrowserWindow(); return new Promise(r => setTimeout(() => r(1), 3000))")
+    w = m.js(WINDOWS)
+    results.append(("desktop: New Window still opens a window", w["windows"] == 2, "%d windows" % w["windows"]))
+
+
 def desktop_checks(m, results):
+    desktop_window_checks(m, results)
     results.append(("phone layout pref off", m.js("return Services.prefs.getBoolPref('browser.window.phone-layout', true)") is False, ""))
     lay = m.js(GEOM + """
         let w = rect(document.documentElement), n = rect(document.getElementById("nav-bar")),
@@ -222,7 +319,7 @@ def main():
     args = ap.parse_args()
     results = []
     if args.only != "desktop":
-        results += run_session(args, "", phone_checks)
+        results += run_session(args, 'user_pref("dom.disable_open_during_load", false);', phone_checks)
     if args.only != "phone":
         results += run_session(args, 'user_pref("browser.window.phone-layout", false);', desktop_checks)
     w = max(len(r[0]) for r in results)

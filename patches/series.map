@@ -20,6 +20,8 @@
 0004-phone-layout-ui.patch browser/components/customizableui/PhoneLayout.sys.mjs
 0004-phone-layout-ui.patch browser/components/tabbrowser/content/tabs.mjs
 0004-phone-layout-ui.patch browser/themes/shared/browser-shared.css
+0004-phone-layout-ui.patch browser/modules/BrowserWindowTracker.sys.mjs
+0004-phone-layout-ui.patch browser/modules/URILoadingHelper.sys.mjs
 
 0005-viewport-and-addons-page.patch dom/base/Document.cpp
 0005-viewport-and-addons-page.patch toolkit/mozapps/extensions/*

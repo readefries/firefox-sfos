@@ -84,10 +84,10 @@ index 07d46bd98d346c28334370299707439c043b9b60..20b2bdd51e4f07aced9c49d81c30aec3
  
 diff --git a/browser/components/customizableui/PhoneLayout.sys.mjs b/browser/components/customizableui/PhoneLayout.sys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..77465cfb1a9fd9bd1eb20d2e27eca2f330f2d6c0
+index 0000000000000000000000000000000000000000..a6a846cd2da589583e93152c00849cc14f9106ba
 --- /dev/null
 +++ b/browser/components/customizableui/PhoneLayout.sys.mjs
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,207 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -110,6 +110,12 @@ index 0000000000000000000000000000000000000000..77465cfb1a9fd9bd1eb20d2e27eca2f3
 +];
 +
 +const TAB_BUTTONS = ["new-tab-button", "alltabs-button"];
++
++const lazy = {};
++
++ChromeUtils.defineESModuleGetters(lazy, {
++  BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
++});
 +
 +export const PhoneLayout = {
 +  /**
@@ -249,6 +255,45 @@ index 0000000000000000000000000000000000000000..77465cfb1a9fd9bd1eb20d2e27eca2f3
 +      }
 +    }
 +  },
++
++  /**
++   * The phone shows a single browser window (every window is an app card), so
++   * requests for a new non-private window are served by the existing one.
++   *
++   * @returns {Window|null} The window to reuse, or null if a new window may be
++   *   opened.
++   */
++  getReusableWindow() {
++    if (!this.isActive()) {
++      return null;
++    }
++    let win = lazy.BrowserWindowTracker.getTopWindow({ private: false });
++    return win?.toolbar.visible ? win : null;
++  },
++
++  /**
++   * Opens URLs in tabs of a reusable window and focuses it.
++   *
++   * @param {Window} win
++   * @param {string[]} urls Empty to just focus the window.
++   * @param {nsIPrincipal} [triggeringPrincipal]
++   * @param {nsIInputStream} [postData]
++   */
++  openInWindow(win, urls, triggeringPrincipal, postData = null) {
++    let tab;
++    for (let url of urls) {
++      tab = win.gBrowser.addTab(url, {
++        triggeringPrincipal:
++          triggeringPrincipal ??
++          Services.scriptSecurityManager.getSystemPrincipal(),
++        postData,
++      });
++    }
++    if (tab) {
++      win.gBrowser.selectedTab = tab;
++    }
++    win.focus();
++  },
 +};
 diff --git a/browser/components/tabbrowser/content/tabs.mjs b/browser/components/tabbrowser/content/tabs.mjs
 index 48df1e5ca95fd687f356458563df5c5ee8ada07f..8da30604163a35ab7a1333f5bf7ce9917b509747 100644
@@ -288,6 +333,64 @@ index 48df1e5ca95fd687f356458563df5c5ee8ada07f..8da30604163a35ab7a1333f5bf7ce991
    }
  
    on_TabAttrModified(event) {
+diff --git a/browser/modules/BrowserWindowTracker.sys.mjs b/browser/modules/BrowserWindowTracker.sys.mjs
+index 16034ffd74834337e039acffa405306c3ab57c90..c737646e0b1c73c635b94f772385aa011e9f16da 100644
+--- a/browser/modules/BrowserWindowTracker.sys.mjs
++++ b/browser/modules/BrowserWindowTracker.sys.mjs
+@@ -22,6 +22,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   AIWindow:
+     "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
+   HomePage: "resource:///modules/HomePage.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+ });
+ 
+@@ -346,6 +348,14 @@ export const BrowserWindowTracker = {
+       fission = undefined,
+     } = options;
+ 
++    if (!isPrivate && !args && !options.aiWindow) {
++      let existing = lazy.PhoneLayout.getReusableWindow();
++      if (existing) {
++        lazy.PhoneLayout.openInWindow(existing, [existing.BROWSER_NEW_TAB_URL]);
++        return existing;
++      }
++    }
++
+     args = lazy.AIWindow.handleAIWindowOptions(options);
+ 
+     let windowFeatures = "chrome,dialog=no";
+diff --git a/browser/modules/URILoadingHelper.sys.mjs b/browser/modules/URILoadingHelper.sys.mjs
+index 5d6e1495eedd9edfd089b5a31039675447f15f6b..b94b55f2235212c480ca42dbb7200db12d311507 100644
+--- a/browser/modules/URILoadingHelper.sys.mjs
++++ b/browser/modules/URILoadingHelper.sys.mjs
+@@ -11,6 +11,8 @@ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
+   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+   UrlbarSession: "moz-src:///browser/components/urlbar/UrlbarSession.sys.mjs",
+ });
+ 
+@@ -563,6 +565,16 @@ export const URILoadingHelper = {
+       return;
+     }
+ 
++    if (
++      where == "window" &&
++      !params.private &&
++      !params.aiWindow &&
++      !params.miniWindow &&
++      lazy.PhoneLayout.isActive()
++    ) {
++      where = "tab";
++    }
++
+     // Establish which window we'll load the link in.
+     let w = this._resolveInitialTargetWindow(
+       where,
 diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
 index e815d6e2dbc7a8fc253f886ba778461aeea5bd35..28a0b775cabd59210246dd2060fa8c5be20e469b 100644
 --- a/browser/themes/shared/browser-shared.css

@@ -37,6 +37,43 @@ index 0463fafb8e9ee9db493c0acef9055de043a3b115..1de8dc4d831cb104f77c9d59a8b530c5
      BrowserUtils.callModulesFromCategory(
        { categoryName: "browser-window-unload-begin", jsGlobal: globalThis },
        window
+diff --git a/browser/components/BrowserContentHandler.sys.mjs b/browser/components/BrowserContentHandler.sys.mjs
+index a6c0f4f351dc39a1dd69664c7ebeeb0630dcac4c..ebfbd15cc3e790eb12383a351f700cd22df8e168 100644
+--- a/browser/components/BrowserContentHandler.sys.mjs
++++ b/browser/components/BrowserContentHandler.sys.mjs
+@@ -20,6 +20,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   HomePage: "resource:///modules/HomePage.sys.mjs",
+   LaterRun: "resource:///modules/LaterRun.sys.mjs",
+   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+   SearchUIUtils: "moz-src:///browser/components/search/SearchUIUtils.sys.mjs",
+   SessionStartup:
+@@ -303,6 +305,23 @@ function openBrowserWindow(
+     cmdLine && cmdLine.state == Ci.nsICommandLine.STATE_INITIAL_LAUNCH;
+   const openAsSmart = canOpenAsSmartWindow(forcePrivate);
+ 
++  if (!isStartup && !forcePrivate && !openAsSmart) {
++    let existing = lazy.PhoneLayout.getReusableWindow();
++    if (existing) {
++      let urls = [];
++      if (urlOrUrlList) {
++        urls = Array.isArray(urlOrUrlList) ? urlOrUrlList : [urlOrUrlList];
++      }
++      lazy.PhoneLayout.openInWindow(
++        existing,
++        urls,
++        triggeringPrincipal,
++        Array.isArray(urlOrUrlList) ? null : postData
++      );
++      return existing;
++    }
++  }
++
+   let args;
+   if (!urlOrUrlList) {
+     // Just pass in the defaultArgs directly. We'll use system principal on the other end.
 diff --git a/browser/components/aboutlogins/content/aboutLogins-phone.css b/browser/components/aboutlogins/content/aboutLogins-phone.css
 new file mode 100644
 index 0000000000000000000000000000000000000000..41881980fa619ea62f580b56b9633c7894aef501
@@ -288,6 +325,33 @@ index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051ca
      });
  
      // Create a new browser in the real popup.
+diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
+index be93a60a3361a874a0b4705c62c55a938a2f0947..5e44c711d5a6528b9f71b0ebb76c1f26bd0c3618 100644
+--- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
++++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
+@@ -35,6 +35,8 @@ const lazy = XPCOMUtils.declareLazy({
+   PictureInPicture:
+     "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
+   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
++  PhoneLayout:
++    "moz-src:///browser/components/customizableui/PhoneLayout.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+   ReducedProtectionNotification:
+     "resource:///modules/ReducedProtectionNotification.sys.mjs",
+@@ -8490,6 +8492,13 @@ export class Tabbrowser {
+     aTab,
+     { replaceLastTab = false, extraOptions = null, ...features } = {}
+   ) {
++    if (
++      !lazy.PrivateBrowsingUtils.isWindowPrivate(this.documentGlobal) &&
++      lazy.PhoneLayout.isActive()
++    ) {
++      return null;
++    }
++
+     if (this.tabs.length == 1) {
+       if (!replaceLastTab) {
+         return null;
 diff --git a/browser/components/tabbrowser/content/all-tabs-menu.mjs b/browser/components/tabbrowser/content/all-tabs-menu.mjs
 index d593b385a1880ba17ea177311436b6e126202270..70637036a1326d0233fc5d6460094c0827c4fa7c 100644
 --- a/browser/components/tabbrowser/content/all-tabs-menu.mjs
