@@ -21,7 +21,7 @@
   "files": [
     "toolkit/xre/gfxtest/glxtest.cpp"
   ],
-  "status": "ready (small, self-contained)",
+  "status": "submitted for review (D352779, r=stransky)",
   "readiness": "high",
   "depends_on": [],
   "snapshot": false,
@@ -60,5 +60,10 @@
   "blocks": [],
   "filed_bug": 2104811,
   "filed_date": "2026-12-12",
-  "attachments": [9703771, 9703772, 9703773]
+  "attachments": [
+    9703771,
+    9703772,
+    9703773
+  ],
+  "phabricator": "D352779"
 }

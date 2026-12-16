@@ -8,7 +8,7 @@
   "files": [
     "security/sandbox/linux/SandboxFilter.cpp"
   ],
-  "status": "ready (verified on a reduced repro with the SFOS cross sysroot)",
+  "status": "landed upstream (bug 2104821, D352846, 9f010e194409 on main)",
   "readiness": "high",
   "depends_on": [],
   "snapshot": false,
@@ -44,5 +44,8 @@
     9703789,
     9703790,
     9703791
-  ]
+  ],
+  "phabricator": "D352846",
+  "landed_commit": "9f010e194409",
+  "landed_date": "2026-12-15"
 }

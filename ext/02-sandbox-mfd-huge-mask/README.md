@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: Security: Process Sandboxing (derive/confirm with `./mach file-info bugzilla-component security/sandbox/linux/SandboxFilter.cpp`)
 - **Summary (bug title):** Linux build fails in SandboxFilter.cpp with old kernel headers and a new glibc: use of undeclared identifier MFD_HUGE_MASK
 - **Type / severity guess:** defect / S4
-- **Status:** ready (verified on a reduced repro with the SFOS cross sysroot)  (readiness: high)
+- **Status:** landed upstream: bug 2104821, D352846, commit 9f010e194409 (2026-12-15); dropped from patches/firefox/0003  (readiness: high)
 - **Depends on:** none
 - **Filing advice:** New bug (nothing found on Bugzilla). Low priority; may be declined if only newer headers are supported, then keep downstream.
 - **Files:** `security/sandbox/linux/SandboxFilter.cpp`

@@ -1,7 +1,7 @@
 # sandbox
 
 Changes
-- security/sandbox/linux/SandboxFilter.cpp: glibc 2.41 defines MFD_HUGETLB but not MFD_HUGE_MASK/MFD_HUGE_SHIFT; split the guard so each is defined (from MAP_HUGE_*) independently.
+- security/sandbox/linux/SandboxFilter.cpp: glibc 2.41 defines MFD_HUGETLB but not MFD_HUGE_MASK/MFD_HUGE_SHIFT; split the guard so each is defined (from MAP_HUGE_*) independently. Landed upstream as bug 2104821 (9f010e194409), so it is no longer in patches/firefox.
 - mozconfig-sfos: removed `--disable-sandbox` (full rebuild, built fine, no other compile errors).
 - rpm/launcher.sh: removed MOZ_DISABLE_CONTENT_SANDBOX=1. No pref changes needed (default security.sandbox.content.level=6 on this build).
 

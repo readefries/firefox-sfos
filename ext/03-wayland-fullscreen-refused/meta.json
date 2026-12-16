@@ -28,7 +28,7 @@
     "widget/gtk/nsWindow.cpp",
     "widget/gtk/nsWindow.h"
   ],
-  "status": "comment on existing bug 1727815; do not file separately",
+  "status": "commented on bug 1727815 on 2026-12-15, waiting for stransky; no patch submitted",
   "readiness": "medium",
   "depends_on": [],
   "snapshot": true,
