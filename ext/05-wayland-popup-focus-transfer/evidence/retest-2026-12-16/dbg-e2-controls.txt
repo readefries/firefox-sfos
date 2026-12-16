@@ -1,0 +1,9 @@
+Control run (exp05re-dbg-e2.py), redirect/keep prefs default. Type 'ab', run popup step, tap input, type 'cd'.
+control (no popup)           after ab='Ab' after popup-step+cd='Abcd'
+ctx on link, tap outside     'Ab' (cd lost)
+ctx on link, hidePopup()     'Ab' (cd lost)
+ctx on text p, tap outside   'Ab' (cd lost)
+ctx on link, outside +tap    'Ab' (cd lost)
+select open/close, +tap      'Abcd'
+appmenu open/close(btn)      'Abcd'
+wl_keyboard enter/leave in every case: none

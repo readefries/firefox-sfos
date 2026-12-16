@@ -1,0 +1,17 @@
+import sys
+sys.argv = ["x", "dbg", "z"]
+exec(open("exp05re.py").read().split("CFGS = ")[0])
+setpref("widget.wayland.redirect-touch-to-popup", True)
+def val(): return run("return [document.getElementById('i').value, document.activeElement.id]")
+def shotn(n): subprocess.run("sg privileged -c \"dbus-send --session --print-reply --dest=org.nemomobile.lipstick /org/nemomobile/lipstick/screenshot org.nemomobile.lipstick.saveScreenshot string:%s/%s.png\" >/dev/null 2>&1" % (W, n), shell=True)
+reset()
+def inp(): c = ccen("i"); ptap(c[0], c[1] + 67); time.sleep(2.5)
+inp(); typ("ab"); time.sleep(1); print("1 after ab:", val(), front())
+e0, l0 = sz(ERR), sz(LOG)
+tap(*ccen("l"), hold=900); time.sleep(2); print("2 ctx:", ch("return document.getElementById('contentAreaContextMenu').state"), val())
+ptap(500, 1750); time.sleep(1.5); print("3 dismissed:", ch("return document.getElementById('contentAreaContextMenu').state"), val(), state())
+shotn("e1")
+inp(); print("4 after tap input:", val(), state()["el"]); typ("cd"); time.sleep(1); print("5 after cd:", val())
+shotn("e2")
+inp(); typ("ef"); time.sleep(1); print("6 after ef (second try):", val())
+show("e", e0, l0)

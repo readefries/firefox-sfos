@@ -21,7 +21,7 @@
   "files": [
     "widget/gtk/nsWindow.cpp"
   ],
-  "status": "not reproduced on device (2026-12-12): no keyboard focus transfer on touch; pref neutral",
+  "status": "not reproduced on device (2026-12-12, retested 2026-12-16 in 4 pref combos x 5 scenarios): no keyboard focus transfer; pref neutral",
   "readiness": "low",
   "depends_on": [
     "04-wayland-popup-touch-redirect"
@@ -42,16 +42,16 @@
       "bug": "ours",
       "verdict": "not reproduced**: no focus transfer observed",
       "steps": "exp0405v-popup-touch.py (part 05): open an arrow panel with an inert label, real touch on the label, widget.wayland.keep-popups-on-focus-transfer false/true, repeated twice; wl_keyboard enter/leave watched in WAYLAND_DEBUG.",
-      "observed": "Panel stays open after the tap with the pref false and true (4/4). The Wayland log contains a single wl_keyboard.enter (at startup, toplevel) and no enter/leave around any tap, because lipstick sends touches to the toplevel and never gives the popup keyboard focus; the OnContainerFocusOutEvent path is not reached. The premise of the chunk (focus moves to a tapped popup) did not hold in this setup, with the 04 redirect on.",
-      "evidence": "evidence/visible-popup-touch-2026-12-12.log (shared with 04)"
+      "observed": "Panel stays open after the tap with the pref false and true (4/4). The Wayland log contains a single wl_keyboard.enter (at startup, toplevel) and no enter/leave around any tap, because lipstick sends touches to the toplevel and never gives the popup keyboard focus; the OnContainerFocusOutEvent path is not reached. The premise of the chunk (focus moves to a tapped popup) did not hold in this setup, with the 04 redirect on. Retest 2026-12-16 (~/ffsfos-glx): redirect F/T x keep F/T, scenarios app menu, context menu, select, urlbar+OSK, typing after dismiss: zero wl_keyboard enter/leave, identical results for both keep values; 04's redirect alone decides whether popup item taps work.",
+      "evidence": "evidence/visible-popup-touch-2026-12-12.log (shared with 04); evidence/retest-2026-12-16/"
     }
   ],
   "tested_build": "dev copy ~/ffsfos on phone (refactored, pref-gated build), libxul.so mtime 2026-12-12 11:11:19; run visible (non-headless) under lipstick, window 361x765 CSS, dpr 2.857; all prefs present and toggled at runtime",
   "reviewers": "Primary `r?stransky`; alternates `r?emilio`, `r?#gtk-reviewers`. Submit together with chunk 04 as a two-patch stack.",
   "verified": true,
-  "verified_date": "2026-12-12",
+  "verified_date": "2026-12-16",
   "component_checked": "./mach file-info bugzilla-component, 2026-12-12",
-  "verification_notes": "Verdict: **not reproduced**: with real touches (redirect on) no wl_keyboard.enter/leave occurs, panels stay open with `widget.wayland.keep-popups-on-focus-transfer` false and true (4/4). Neither needed nor harmful here; do not file unless a case with an actual focus transfer is found (e.g. pointer/mouse input, or a different lipstick version).",
+  "verification_notes": "Verdict: **not reproduced**: with real touches (redirect on) no wl_keyboard.enter/leave occurs, panels stay open with `widget.wayland.keep-popups-on-focus-transfer` false and true (4/4). Neither needed nor harmful here; do not file unless a case with an actual focus transfer is found (e.g. pointer/mouse input, or a different lipstick version). Retest 2026-12-16 confirms; not related to 04 beyond requiring its redirect for popup touch. File 04 alone, hold 05.",
   "blocks": [
     1579348,
     635134,

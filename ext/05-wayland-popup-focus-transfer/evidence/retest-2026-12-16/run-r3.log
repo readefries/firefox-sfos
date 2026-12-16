@@ -1,0 +1,51 @@
+=== redirect-touch-to-popup=True keep-popups-on-focus-transfer=True
+(a) app menu: open by tap -> open; tap New Tab at [515, 538]: tabs 1->2, menu now [], state {'active': True, 'hasFocus': True, 'el': 'urlbar-input', 'urlbarFocused': True, 'view': False, 'tabs': 2, 'openPopups': []}
+   wayland[a]: keyboard enter/leave=0  popup_done=0 get_popup=0  touch down/up=4  ptr events=1
+   moz focus/rollup/redirect lines=11
+     E/IMEHandler 0x63ca018b20   SetInputContext(), FAILED, the caller isn't focused window, mLastFocusedWindow=0x0
+     I/IMEHandler 0x63ca018b20 OnFocusChangeInGecko(aFocus=true),mCompositionState=NotComposing, mIMEFocusState=Blurred, mSetInputPurposeAndInput
+     I/IMEHandler 0x63ca018b20 NotifyIMEOfFocusChange(aIMEFocusState=Focused), mIMEFocusState=Blurred, sLastFocusedContext=0x0
+     I/IMEHandler 0x63ca018b20 OnFocusWindow(aWindow=0x63cb2adce0), mLastFocusedWindow=0x0
+     I/IMEHandler 0x63ca018b20 OnFocusChangeInGecko(aFocus=false),mCompositionState=NotComposing, mIMEFocusState=Focused, mSetInputPurposeAndInpu
+     I/IMEHandler 0x63ca018b20 NotifyIMEOfFocusChange(aIMEFocusState=Blurred), mIMEFocusState=Focused, sLastFocusedContext=0x63ca018b20
+   -> a ok=True (attempt 1)
+(b) context menu: long-press link at [232.88094656808036, 140.69046020507812] -> open; tap 'open link in new tab' at [516, 840]: tabs 1->2, state {'active': True, 'hasFocus': True, 'el': 'browser', 'urlbarFocused': False, 'view': False, 'tabs': 2, 'openPopups': []}
+   wayland[b]: keyboard enter/leave=0  popup_done=0 get_popup=0  touch down/up=4  ptr events=0
+   moz focus/rollup/redirect lines=5
+     I/IMEHandler 0x63ca018b20 OnFocusChangeInGecko(aFocus=false),mCompositionState=NotComposing, mIMEFocusState=Focused, mSetInputPurposeAndInpu
+     I/IMEHandler 0x63ca018b20 NotifyIMEOfFocusChange(aIMEFocusState=Blurred), mIMEFocusState=Focused, sLastFocusedContext=0x63ca018b20
+     D/WidgetPopup [63d049dbb0]: CaptureRollupEvents(1)
+     D/WidgetPopup [63d049dbb0]: nsWindow::CheckForRollup() aAlwaysRollup 0
+     D/WidgetPopup [63d049dbb0]: CaptureRollupEvents(0)
+   -> b ok=True (attempt 1)
+(c) select: tap at [132.6666695731027, 230.57141985212056] -> popups ['ContentSelectDropdownPopup']; tap 3rd option at [142, 582]: select.value='three' popups=[] focus=browser
+   wayland[c]: keyboard enter/leave=0  popup_done=0 get_popup=0  touch down/up=4  ptr events=0
+   moz focus/rollup/redirect lines=3
+     D/WidgetPopup [63cd844220]: CaptureRollupEvents(1)
+     D/WidgetPopup [63cd844220]: nsWindow::CheckForRollup() aAlwaysRollup 0
+     D/WidgetPopup [63cd844220]: CaptureRollupEvents(0)
+   -> c ok=True (attempt 1)
+(d) urlbar tap at [679, 1986] -> focused=True activeWindow=True hasFocus=True
+    typed 'fir': value='Fir' view.isOpen=False urlbar focused=True popups=[] active=True
+    gURLBar.search('fir') (OSK commits do not open the view by themselves): view.isOpen=True focused=True popups=[]
+    typed 'e' with suggestion popup open: value='fire' view.isOpen=False focused=True
+   wayland[d]: keyboard enter/leave=0  popup_done=0 get_popup=0  touch down/up=2  ptr events=1
+   moz focus/rollup/redirect lines=12
+     I/IMEHandler 0x63ca018b20 OnFocusChangeInGecko(aFocus=true),mCompositionState=NotComposing, mIMEFocusState=Blurred, mSetInputPurposeAndInput
+     I/IMEHandler 0x63ca018b20 NotifyIMEOfFocusChange(aIMEFocusState=Focused), mIMEFocusState=Blurred, sLastFocusedContext=0x63ca018b20
+     I/IMEHandler 0x63ca018b20 MaybeResetIME(aReason=SelectionChange), mCompositionState=NotComposing, mIMEFocusState=Focused, activeContext={ mC
+     I/IMEHandler 0x63ca018b20   MaybeResetIME() called gtk_im_context_reset(), activeContext={ mContext=0x63cb306780, mContextType=ContextType::
+     E/IMEHandler 0x63ca018b20   GetCurrentParagraph(), FAILED, The selection is invalid, queryTextContentResult=["{ mOffsetAndData={ mOffset=0, 
+     E/IMEHandler 0x63ca018b20   GetCurrentParagraph(), FAILED, The selection is invalid, queryTextContentResult=["{ mOffsetAndData={ mOffset=0, 
+   -> d ok=True (attempt 1)
+(e) app menu open; tap outside -> closed; then tap page input + OSK 'ab': input.value='Ab' focus=browser active=True
+    context menu open; tap outside -> closed; then input + OSK 'cd': input.value='Ab' (expect abcd, case-insensitive)
+   wayland[e]: keyboard enter/leave=0  popup_done=0 get_popup=0  touch down/up=12  ptr events=4
+   moz focus/rollup/redirect lines=15
+     I/IMEHandler 0x63ca018b20 MaybeResetIME(aReason=Reset), mCompositionState=CompositionChangeEventDispatched, mIMEFocusState=Focused, activeCo
+     I/IMEHandler 0x63ca018b20   MaybeResetIME() called gtk_im_context_reset(), activeContext={ mContext=0x63cb306780, mContextType=ContextType::
+     I/IMEHandler 0x63ca018b20 OnFocusChangeInGecko(aFocus=false),mCompositionState=NotComposing, mIMEFocusState=Focused, mSetInputPurposeAndInpu
+     I/IMEHandler 0x63ca018b20 NotifyIMEOfFocusChange(aIMEFocusState=Blurred), mIMEFocusState=Focused, sLastFocusedContext=0x63ca018b20
+     D/WidgetPopup [63cf5c41f0]: CaptureRollupEvents(1)
+     D/WidgetPopup [63cf5c41f0]: CaptureRollupEvents(0)
+   -> e ok=False (attempt 1)

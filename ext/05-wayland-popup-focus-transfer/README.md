@@ -74,6 +74,16 @@ Bugzilla component per `./mach file-info bugzilla-component`: **Core::Widget: Gt
 
 Verdict: **not reproduced**: with real touches (redirect on) no wl_keyboard.enter/leave occurs, panels stay open with `widget.wayland.keep-popups-on-focus-transfer` false and true (4/4). Neither needed nor harmful here; do not file unless a case with an actual focus transfer is found (e.g. pointer/mouse input, or a different lipstick version).
 
+## Retest 2026-12-16 (real touch, ~/ffsfos-glx series build, WAYLAND_DEBUG=1)
+
+Matrix: `widget.wayland.redirect-touch-to-popup` (04) F/T x `widget.wayland.keep-popups-on-focus-transfer` (05) F/T, scenarios (a) app menu item tap, (b) long-press context menu + item tap, (c) `<select>` dropdown, (d) URL bar + OSK typing/suggestions, (e) typing after dismissing a popup. Evidence: `evidence/retest-2026-12-16/` (run-r0..r3.log, dbg-e2-controls.txt); harness `ext/tools/exp05re*`.
+
+- **Verdict unchanged: not reproduced.** Zero wl_keyboard enter/leave events in any scenario and config; results are identical for keep-popups false and true. lipstick never moves keyboard focus to a touched popup, so `OnContainerFocusOutEvent` is not reached.
+- **Relation to 04:** 04's redirect decides (a) and (b): redirect off, the item tap is ignored (tabs 1->1, menu stays open); redirect on, tabs 1->2 and the menu closes. 05 changes nothing in either state. 05's premise (focus moves to the popup) never occurs, so it is not needed on top of 04.
+- (c) `<select>` works in all 4 configs (even redirect off); (d) the urlbar view is an in-window panel (not an xdg_popup) and keyboard focus stays in the URL field.
+- Unrelated side observations (config-independent, no focus events): after a long-press context menu (also when closed with hidePopup()), the next typing into a page input via the OSK is dropped, while app menu and select are fine; OSK-committed text does not open the urlbar suggestions view.
+- Recommendation: do not file, do not combine with 04; file 04 alone.
+
 ## Blocks
 
 Blocks: 1579348, 635134, 1633989, 1579392 (1579348 Linux-phones tracker; 635134 Wayland port; 1633989 Wayland popup tracker; 1579392 mobile-touch tracker, which is RESOLVED INACTIVE: reopen or skip it at filing time). `enter_bug_url` carries `blocked=`.
