@@ -59,3 +59,22 @@ conversion is right), and plain preedit typing / suggestion commit (all correct 
   via ~/ffsfos-input/screen-busy.
 - Keyboard geometry for tap.py (portrait, 1032x2272): suggestion strip y~1500, rows y 1690/1830/1980,
   space y 2100; never tap y>2150 (nav gesture area). Content y = css*2.857 + 69.
+
+## Fix (maliit-im/im-maliit.c) and laptop comparison
+
+Laptop: GTK_IM_MODULE/QT_IM_MODULE/XMODIFIERS are empty, no ibus/fcitx, so GTK's own
+text-input/simple path is used; surrounding text and deletes are serialized inside the IM
+context and Gecko sees keys as IME-processed, so the "aOffset is too small" DeleteText
+failure does not arise. maliit-im is only built for the aarch64 sysroot and only loaded via
+GTK_IM_MODULE=maliit on the phone; Gecko is unchanged (nothing in widget/ or toolkit/ refers to it).
+
+Module changes:
+1. delete-surrounding failure => the accompanying preedit/commit is dropped and state resynced.
+2. Key barrier: after a synthesized key (e.g. Backspace), server commit/preedit/key calls are
+   held until Gecko's reset reaction (or 300 ms), and that reset is not forwarded to the server.
+3. A "reopen word" updatePreedit whose word does not match the text before the caret
+   (the keyboard's model lags one edit) is dropped and the server is reset so it forgets it.
+
+Verification on the phone (recieve, 3x Backspace, type "ie", tap suggestion): before the fix
+the field became "RecieRecie..."; after it the field is "Reci"+typed text with no duplicated
+fragments. Limitation: a stale re-open is dropped, so the keyboard may not re-open the word.

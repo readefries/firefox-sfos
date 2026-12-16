@@ -124,6 +124,23 @@ static struct {
   gint angle;           /* last orientation announced */
 } C;
 
+/* The server's follow-up calls (replacement preedit/commit) are computed against its text model
+   *after* a Backspace/Return it just sent. Key events reach Gecko asynchronously through the GDK
+   queue and Gecko's selection cache updates later still, so calls arriving behind a key are held
+   until Gecko reacted to the key's selection change by resetting the context (or a timeout). */
+#define KEY_BARRIER_MS 300
+
+typedef struct {
+  gchar *method;
+  GVariant *params;
+} HeldCall;
+
+static struct {
+  gboolean active;
+  guint timer_id;
+  GQueue held;
+} B;
+
 static FILE *log_file;
 static gboolean log_init_done;
 
@@ -492,11 +509,20 @@ static void ctx_set_preedit(MaliitIMContext *self, const gchar *text, gint curso
   if (had && !has) g_signal_emit_by_name(self, "preedit-end");
 }
 
-static void ctx_replace_surrounding(MaliitIMContext *self, gint start, gint length) {
-  if (length > 0) {
-    gboolean ret = FALSE;
-    g_signal_emit_by_name(self, "delete-surrounding", start, length, &ret);
-  }
+static void start_key_barrier(void);
+static void end_key_barrier(void);
+static gboolean ctx_replace_surrounding(MaliitIMContext *self, gint start, gint length) {
+  if (length <= 0) return TRUE;
+  gboolean ret = FALSE;
+  g_signal_emit_by_name(self, "delete-surrounding", start, length, &ret);
+  if (!ret) dbg("delete-surrounding(%d, %d) failed", start, length);
+  return ret;
+}
+
+/* The server's idea of the text is out of date: make it fetch ours again. */
+static void resync_server(MaliitIMContext *self) {
+  g_clear_pointer(&C.last_state, g_variant_unref);
+  schedule_push(self);
 }
 
 static void ctx_commit(MaliitIMContext *self, const gchar *text, gint repl_start, gint repl_len) {
@@ -506,13 +532,63 @@ static void ctx_commit(MaliitIMContext *self, const gchar *text, gint repl_start
     self->preedit = g_strdup("");
     self->preedit_cursor = 0;
   }
-  ctx_replace_surrounding(self, repl_start, repl_len);
-  if (text && *text) g_signal_emit_by_name(self, "commit", text);
+  gboolean replaced = ctx_replace_surrounding(self, repl_start, repl_len);
+  if (replaced) {
+    if (text && *text) g_signal_emit_by_name(self, "commit", text);
+  } else {
+    resync_server(self);
+  }
   if (had) {
     g_signal_emit_by_name(self, "preedit-changed");
     g_signal_emit_by_name(self, "preedit-end");
   }
   schedule_push(self);
+}
+
+static void apply_server_call(const gchar *method, GVariant *params);
+
+static gboolean barrier_timeout(gpointer d) {
+  B.timer_id = 0;
+  end_key_barrier();
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean barrier_end_idle(gpointer d) {
+  end_key_barrier();
+  return G_SOURCE_REMOVE;
+}
+
+static void start_key_barrier(void) {
+  B.active = TRUE;
+  if (B.timer_id) g_source_remove(B.timer_id);
+  B.timer_id = g_timeout_add(KEY_BARRIER_MS, barrier_timeout, NULL);
+}
+
+static void held_call_free(HeldCall *h) {
+  g_free(h->method);
+  g_variant_unref(h->params);
+  g_free(h);
+}
+
+static void clear_key_barrier(void) {
+  B.active = FALSE;
+  if (B.timer_id) g_source_remove(B.timer_id);
+  B.timer_id = 0;
+  HeldCall *h;
+  while ((h = g_queue_pop_head(&B.held))) held_call_free(h);
+}
+
+static void end_key_barrier(void) {
+  if (!B.active) return;
+  B.active = FALSE;
+  if (B.timer_id) g_source_remove(B.timer_id);
+  B.timer_id = 0;
+  HeldCall *h;
+  while (!B.active && (h = g_queue_pop_head(&B.held))) {
+    dbg("applying held %s", h->method);
+    apply_server_call(h->method, h->params);
+    held_call_free(h);
+  }
 }
 
 static void handle_key_event(MaliitIMContext *self, gint type, gint key, gint mods, const gchar *text,
@@ -528,17 +604,27 @@ static void handle_key_event(MaliitIMContext *self, gint type, gint key, gint mo
   }
   if (!sym) return;
   send_fake_key(self->client_window, sym, qt_mods_to_gdk(mods), press);
+  start_key_barrier();
 }
 
-static void handle_method(GDBusConnection *conn, const gchar *sender, const gchar *path,
-                          const gchar *iface, const gchar *method, GVariant *params,
-                          GDBusMethodInvocation *inv, gpointer data) {
-  gchar *p = g_variant_print(params, FALSE);
-  dbg("<- %s %s", method, p);
-  g_free(p);
-  MaliitIMContext *f = C.focus;
-  GVariant *reply = NULL;
+/* A reopened word is replaced by itself; if the text before the caret differs, the server worked
+   from an outdated copy of the field and applying it would duplicate or eat text. */
+static gboolean reopen_matches(MaliitIMContext *self, const gchar *s, gint rs, gint rl) {
+  if (rl <= 0 || rs != -rl) return TRUE;
+  gboolean ret = FALSE;
+  g_signal_emit_by_name(self, "retrieve-surrounding", &ret);
+  if (!self->surrounding) return TRUE;
+  gint idx = CLAMP(self->surrounding_cursor, 0, (gint)strlen(self->surrounding));
+  gchar *before = g_strndup(self->surrounding, idx);
+  glong n = g_utf8_strlen(before, -1);
+  gboolean ok = n >= g_utf8_strlen(s, -1) && g_str_has_suffix(before, s);
+  g_free(before);
+  if (!ok) dbg("reopen of '%s' does not match the field", s);
+  return ok;
+}
 
+static void apply_server_call(const gchar *method, GVariant *params) {
+  MaliitIMContext *f = C.focus;
   if (!strcmp(method, "commitString")) {
     const gchar *s;
     gint rs, rl, cp;
@@ -549,9 +635,15 @@ static void handle_method(GDBusConnection *conn, const gchar *sender, const gcha
     gint rs, rl, cp;
     g_variant_get(params, "(&s@a(iii)iii)", &s, NULL, &rs, &rl, &cp);
     if (f && !C.pending_resets) {
-      ctx_replace_surrounding(f, rs, rl);
-      glong len = g_utf8_strlen(s, -1);
-      ctx_set_preedit(f, s, cp >= 0 && cp <= len ? cp : (gint)len);
+      if (reopen_matches(f, s, rs, rl) && ctx_replace_surrounding(f, rs, rl)) {
+        glong len = g_utf8_strlen(s, -1);
+        ctx_set_preedit(f, s, cp >= 0 && cp <= len ? cp : (gint)len);
+      } else {
+        ctx_set_preedit(f, "", 0);
+        /* the server still believes in its preedit; make it drop it */
+        server_call("reset", NULL, NULL);
+        resync_server(f);
+      }
     }
   } else if (!strcmp(method, "keyEvent")) {
     gint type, key, mods, count;
@@ -560,6 +652,29 @@ static void handle_method(GDBusConnection *conn, const gchar *sender, const gcha
     guchar req;
     g_variant_get(params, "(iii&sbiy)", &type, &key, &mods, &s, &rep, &count, &req);
     if (f) handle_key_event(f, type, key, mods, s, req);
+  }
+}
+
+static void handle_method(GDBusConnection *conn, const gchar *sender, const gchar *path,
+                          const gchar *iface, const gchar *method, GVariant *params,
+                          GDBusMethodInvocation *inv, gpointer data) {
+  gchar *p = g_variant_print(params, FALSE);
+  dbg("<- %s %s", method, p);
+  g_free(p);
+  GVariant *reply = NULL;
+
+  if (!strcmp(method, "commitString") || !strcmp(method, "updatePreedit") ||
+      !strcmp(method, "keyEvent")) {
+    gboolean key_after_key = !strcmp(method, "keyEvent") && g_queue_is_empty(&B.held);
+    if (B.active && !key_after_key) {
+      HeldCall *h = g_new0(HeldCall, 1);
+      h->method = g_strdup(method);
+      h->params = g_variant_ref_sink(g_variant_ref(params));
+      g_queue_push_tail(&B.held, h);
+      dbg("held %s behind key event", method);
+    } else {
+      apply_server_call(method, params);
+    }
   } else if (!strcmp(method, "activationLostEvent")) {
     C.active = FALSE;
     C.shown = FALSE;
@@ -606,6 +721,7 @@ static void on_closed(GDBusConnection *conn, gboolean remote, GError *err, gpoin
   C.active = FALSE;
   C.shown = FALSE;
   C.pending_resets = 0;
+  clear_key_barrier();
   memset(&C.area, 0, sizeof C.area);
   if (C.focus && !C.retry_id) C.retry_id = g_timeout_add(RECONNECT_MS, retry_cb, NULL);
 }
@@ -777,6 +893,7 @@ static void maliit_focus_out(GtkIMContext *ctx) {
     self->push_id = 0;
   }
   if (C.focus != self) return;
+  clear_key_barrier();
   gboolean had = self->preedit && *self->preedit;
   if (had) {
     g_free(self->preedit);
@@ -791,14 +908,17 @@ static void maliit_focus_out(GtkIMContext *ctx) {
 
 static void maliit_reset(GtkIMContext *ctx) {
   MaliitIMContext *self = MALIIT_IM_CONTEXT(ctx);
-  dbg("reset %p preedit='%s'", (void *)self, self->preedit ? self->preedit : "");
+  dbg("reset %p preedit='%s' barrier=%d", (void *)self, self->preedit ? self->preedit : "", B.active);
   gchar *pending = NULL;
   if (self->preedit && *self->preedit) {
     pending = self->preedit;
     self->preedit = g_strdup("");
     self->preedit_cursor = 0;
   }
-  if (C.focus == self && C.conn) {
+  /* Gecko resets the context when our synthesized key moved the selection; the server's state
+     (e.g. the word it just reopened as preedit) must survive that. */
+  gboolean caused_by_key = B.active && !pending;
+  if (C.focus == self && C.conn && !caused_by_key) {
     if (pending) C.pending_resets++;
     server_call("reset", NULL, pending ? reset_done : NULL);
   }
@@ -809,6 +929,8 @@ static void maliit_reset(GtkIMContext *ctx) {
     g_signal_emit_by_name(self, "preedit-end");
     g_free(pending);
   }
+  /* not from inside Gecko's reset: the held calls call back into it */
+  if (caused_by_key) g_idle_add(barrier_end_idle, NULL);
 }
 
 static void maliit_set_cursor_location(GtkIMContext *ctx, GdkRectangle *area) {
