@@ -27,7 +27,7 @@
   "files": [
     "dom/base/Document.cpp"
   ],
-  "status": "verified on device 2026-12-12 (pref toggled, visible window)",
+  "status": "filed as bug 2104822; fix and test committed locally, not yet submitted to Phabricator; verified on device 2026-12-12",
   "readiness": "medium",
   "depends_on": [],
   "snapshot": false,

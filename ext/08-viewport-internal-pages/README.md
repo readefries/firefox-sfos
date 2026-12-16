@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: DOM: Core & HTML (derive/confirm with `./mach file-info bugzilla-component dom/base/Document.cpp`)
 - **Summary (bug title):** With dom.meta-viewport.enabled on desktop, about: pages and chrome documents get a 980px viewport instead of the window width
 - **Type / severity guess:** defect / S4
-- **Status:** verified on device 2026-12-12 (pref toggled, visible window)  (readiness: medium)
+- **Status:** filed as bug 2104822; fix and browser-chrome test committed locally, not yet in Phabricator; verified on device 2026-12-12  (readiness: medium)
 - **Depends on:** none
 - **Filing advice:** New bug, See Also 1579348. Keep to the desktop touch/tablet use case with `dom.meta-viewport.enabled`.
 - **Files:** `dom/base/Document.cpp`

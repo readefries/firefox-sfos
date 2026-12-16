@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: Widget: Gtk (derive/confirm with `./mach file-info bugzilla-component widget/gtk/nsWindow.cpp`)
 - **Summary (bug title):** [Wayland] Firefox waits forever for fullscreen when the compositor ignores xdg_toplevel.set_fullscreen
 - **Type / severity guess:** defect / S3
-- **Status:** commented on bug 1727815 (2026-12-15), waiting for stransky; no patch submitted; do not file separately  (readiness: medium)
+- **Status:** commented on bug 1727815 (2026-12-15); stransky agreed to a bounded fallback; submitted for review as D353166 (r=#gtk-reviewers, 1 s timeout, Gecko-state based; differs from patch.diff)  (readiness: medium)
 - **Depends on:** none
 - **Filing advice:** Do NOT file new. Comment on bug 1727815 (NEW, good-first-bug) with the approach and offer the patch; the bug's latest direction is `nsWindow::IsFullscreenSupported()`.
 - **Files:** `widget/gtk/nsWindow.cpp`, `widget/gtk/nsWindow.h`
