@@ -19,7 +19,7 @@ index cd9101506ff45bc441e66aa1d7ab9f64ed65a7ef..af6f9dd6e115eda0fd78037df7e89fb0
      ]
      SOURCE_HEADERS += [
 diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
-index 1990af109226d61c4865d3f3db54471aaadf1466..1bd2cc2197c494a75f2b85115c37385afbe592d0 100644
+index fcf747529f1781b7d82a916778df200a59ad6123..ddfc4cd91441f4323ce4a4e822ca3559afb956e9 100644
 --- a/widget/gtk/nsWindow.cpp
 +++ b/widget/gtk/nsWindow.cpp
 @@ -182,8 +182,7 @@ constexpr gint kEvents =

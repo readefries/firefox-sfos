@@ -1,5 +1,5 @@
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index 448adc67cf33e800c626e7d46fbc80d3eb30a0c0..af6c8eaabac3089fdf3f73c49ab4e929c38546d0 100644
+index 64d21d585952e0f30e9fc699d38367668ffa6ea9..3ed83b7ae7c4f3d7e11b7209894480babb8aebe4 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
 @@ -265,6 +265,16 @@ pref("browser.uitour.surveyDuration", 7200);
@@ -498,7 +498,7 @@ index 0000000000000000000000000000000000000000..801b9d0e5e4e7691605bdaf4552877f5
 +  },
 +};
 diff --git a/browser/components/tabbrowser/content/tabs.mjs b/browser/components/tabbrowser/content/tabs.mjs
-index 48df1e5ca95fd687f356458563df5c5ee8ada07f..8da30604163a35ab7a1333f5bf7ce9917b509747 100644
+index 7b89eb0207b219b3b418eb24a705c7b1a84bd326..8e5f860191574f26a08ce336a9486381750cb582 100644
 --- a/browser/components/tabbrowser/content/tabs.mjs
 +++ b/browser/components/tabbrowser/content/tabs.mjs
 @@ -26,6 +26,8 @@ const lazy = XPCOMUtils.declareLazy({
@@ -518,7 +518,7 @@ index 48df1e5ca95fd687f356458563df5c5ee8ada07f..8da30604163a35ab7a1333f5bf7ce991
      this.addEventListener("TabAttrModified", this);
      this.addEventListener("TabHide", this);
      this.addEventListener("TabShow", this);
-@@ -301,10 +304,16 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
+@@ -296,10 +299,16 @@ export class MozTabbrowserTabs extends MozElements.TabsBase {
        this._invalidateCachedVisibleTabs();
      }
      this._handleTabSelect();
@@ -594,7 +594,7 @@ index 5d6e1495eedd9edfd089b5a31039675447f15f6b..b94b55f2235212c480ca42dbb7200db1
      let w = this._resolveInitialTargetWindow(
        where,
 diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
-index e815d6e2dbc7a8fc253f886ba778461aeea5bd35..28a0b775cabd59210246dd2060fa8c5be20e469b 100644
+index 6aac596d430e76c17859dfa963b71e0af696026a..c0c67d04e21f0d73b7dc7c9daf07181a47cfa18a 100644
 --- a/browser/themes/shared/browser-shared.css
 +++ b/browser/themes/shared/browser-shared.css
 @@ -37,6 +37,7 @@

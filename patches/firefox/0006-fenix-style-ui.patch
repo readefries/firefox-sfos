@@ -1,8 +1,8 @@
 diff --git a/browser/actors/ContextMenuChild.sys.mjs b/browser/actors/ContextMenuChild.sys.mjs
-index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..e663e16d9a485b97abeb96225021cca2c7d44abe 100644
+index beabaf53e561b3cccb160ad868583d3417e9adb3..e87f9e38adaf8daf86d9eaa08d2662c4c674c3ab 100644
 --- a/browser/actors/ContextMenuChild.sys.mjs
 +++ b/browser/actors/ContextMenuChild.sys.mjs
-@@ -18,6 +18,9 @@ ChromeUtils.defineESModuleGetters(lazy, {
+@@ -19,6 +19,9 @@ ChromeUtils.defineESModuleGetters(lazy, {
  
  let contextMenus = new WeakMap();
  
@@ -12,7 +12,7 @@ index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..e663e16d9a485b97abeb96225021cca2
  export class ContextMenuChild extends JSWindowActorChild {
    // PUBLIC
    constructor() {
-@@ -160,6 +163,17 @@ export class ContextMenuChild extends JSWindowActorChild {
+@@ -163,6 +166,17 @@ export class ContextMenuChild extends JSWindowActorChild {
          });
        }
  
@@ -30,7 +30,7 @@ index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..e663e16d9a485b97abeb96225021cca2
        case "ContextMenu:ToggleRevealPassword": {
          let target = lazy.ContentDOMReference.resolve(
            message.data.targetIdentifier
-@@ -555,7 +569,152 @@ export class ContextMenuChild extends JSWindowActorChild {
+@@ -558,7 +572,152 @@ export class ContextMenuChild extends JSWindowActorChild {
      return false;
    }
  
@@ -184,7 +184,7 @@ index 60556579d028d2cb35c1f2aa92fe340c02f0c8fd..e663e16d9a485b97abeb96225021cca2
  
      let defaultPrevented = aEvent.defaultPrevented;
 diff --git a/browser/actors/ContextMenuParent.sys.mjs b/browser/actors/ContextMenuParent.sys.mjs
-index ff691225cb243e3e026fc8ec60478d182df4134d..6baa30a58ebea290304fc4a8d85d72f39d9006a5 100644
+index c6d5e84a29299f740bf7449ee92dbb0f53996085..fa2ab9afe4090fe431476139f79fdcde187d3c50 100644
 --- a/browser/actors/ContextMenuParent.sys.mjs
 +++ b/browser/actors/ContextMenuParent.sys.mjs
 @@ -9,6 +9,8 @@ const lazy = {};
@@ -459,7 +459,7 @@ index 0463fafb8e9ee9db493c0acef9055de043a3b115..b92e652faf4d1b6fe0bea662f1d25bc7
        { categoryName: "browser-window-unload-begin", jsGlobal: globalThis },
        window
 diff --git a/browser/base/content/nsContextMenu.sys.mjs b/browser/base/content/nsContextMenu.sys.mjs
-index 9a8aaad235bed4f240cf4a1709d69b80829324b8..d1b083f91da6ffa1ae1a51822125128f740c8bf3 100644
+index a7f0417468c36e40c2459548fcd284969b9f3bcd..dab4cca3ba8ac805a2545410ad72f4cc6776d5c1 100644
 --- a/browser/base/content/nsContextMenu.sys.mjs
 +++ b/browser/base/content/nsContextMenu.sys.mjs
 @@ -1671,6 +1671,10 @@ export class nsContextMenu {
@@ -583,7 +583,7 @@ index 0000000000000000000000000000000000000000..41881980fa619ea62f580b56b9633c78
 +  }
 +}
 diff --git a/browser/components/aboutlogins/content/aboutLogins.html b/browser/components/aboutlogins/content/aboutLogins.html
-index 9bbf5e69b17139d5063977334a869db090af3de1..3264c578ac78c847ddaf1ff848bd83bf183817b4 100644
+index c4fc902197c36552e53b6c9a629f2152a773351a..3b0f8f50f72765f3aec901d297dd7baaf4ee4ddd 100644
 --- a/browser/components/aboutlogins/content/aboutLogins.html
 +++ b/browser/components/aboutlogins/content/aboutLogins.html
 @@ -29,6 +29,7 @@
@@ -591,12 +591,12 @@ index 9bbf5e69b17139d5063977334a869db090af3de1..3264c578ac78c847ddaf1ff848bd83bf
      <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins.css">
 +    <link rel="stylesheet" href="chrome://browser/content/aboutlogins/aboutLogins-phone.css">
-     <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
      <link rel="icon" href="chrome://branding/content/icon32.png">
    </head>
-@@ -266,6 +267,7 @@
+   <body>
+@@ -259,6 +260,7 @@
+       <script type="module" src="chrome://browser/content/aboutlogins/components/login-message-popup.mjs"></script>
        <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
-       <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
        <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item.css">
 +      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/login-item-phone.css">
        <div class="container">
@@ -624,7 +624,7 @@ index 0000000000000000000000000000000000000000..78bb64c1aee32b47ca6fe1aecc7ff000
 +  }
 +}
 diff --git a/browser/components/aboutlogins/jar.mn b/browser/components/aboutlogins/jar.mn
-index 1db18ccaeb1a71bfc31f0999869fc4e8bb00cf2d..6b1ad6c575627f02e393db1c604ff34bde70260a 100644
+index d5c01ef4c1d3b8e86c57d32ac0a40dafa6e52adb..9e027f6b956b597e50ac36298a6a1ad2c39e7e87 100644
 --- a/browser/components/aboutlogins/jar.mn
 +++ b/browser/components/aboutlogins/jar.mn
 @@ -25,6 +25,7 @@ browser.jar:
@@ -1121,10 +1121,10 @@ index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051ca
  
      // Create a new browser in the real popup.
 diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-index be93a60a3361a874a0b4705c62c55a938a2f0947..5e44c711d5a6528b9f71b0ebb76c1f26bd0c3618 100644
+index f3dd1642d714cd24db9c8942d5b5a6f3d2682aee..b5dcf2fd690e63bc27234e1806e37e4ac31a0763 100644
 --- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
 +++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-@@ -35,6 +35,8 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -39,6 +39,8 @@ const lazy = XPCOMUtils.declareLazy({
    PictureInPicture:
      "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
    PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
@@ -1133,7 +1133,7 @@ index be93a60a3361a874a0b4705c62c55a938a2f0947..5e44c711d5a6528b9f71b0ebb76c1f26
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ReducedProtectionNotification:
      "resource:///modules/ReducedProtectionNotification.sys.mjs",
-@@ -8490,6 +8492,13 @@ export class Tabbrowser {
+@@ -8622,6 +8624,13 @@ export class Tabbrowser {
      aTab,
      { replaceLastTab = false, extraOptions = null, ...features } = {}
    ) {
@@ -1305,7 +1305,7 @@ index a0aa4da18a18fb5ccf50085a60f362b38866f897..1f040d0cd3245f6e115f86f0726ea0f2
      .label = Open in Split View
      .accesskey = M
 diff --git a/browser/themes/shared/jar.inc.mn b/browser/themes/shared/jar.inc.mn
-index b39fd636379b20580a37ff2980c5a0ecd152ac36..2aed383b1bd010cc08bcc3028a6f91ca3e88af3a 100644
+index f20540f39689aa7ab926805d609ea532d1863ce4..7d3567b787dfe319d6c04e9a72d67828adb28374 100644
 --- a/browser/themes/shared/jar.inc.mn
 +++ b/browser/themes/shared/jar.inc.mn
 @@ -20,6 +20,7 @@
@@ -1670,10 +1670,10 @@ index 0000000000000000000000000000000000000000..ad92dd0473116c665194b520268a2ccc
 +  }
 +}
 diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
-index 2b904664872aaebb2aa9b5fd29646b921c9413c8..ac04710f9b6c4908d3e116975a87eee818785013 100644
+index d0b938b715525c79cd1540c234e1df87165f7490..2512df77c4501fbd353988143e1d36766b96ad9a 100644
 --- a/browser/themes/shared/preferences/preferences.css
 +++ b/browser/themes/shared/preferences/preferences.css
-@@ -71,6 +71,10 @@
+@@ -59,6 +59,10 @@
    @media (max-width: 950px) {
      width: auto;
    }
@@ -1684,7 +1684,7 @@ index 2b904664872aaebb2aa9b5fd29646b921c9413c8..ac04710f9b6c4908d3e116975a87eee8
  }
  
  #search-container {
-@@ -111,6 +115,10 @@
+@@ -94,6 +98,10 @@
    @media (max-width: 950px) {
      padding-inline: var(--space-medium);
    }
@@ -1734,7 +1734,7 @@ index 84bf69103770664813dcba94b334c5968a92ac8e..acc0cca477f4f8ad0e57c303e58dd2b7
  #endif
    // Assuming that contextmenuOpen=true here means a context menu was opened, it
 diff --git a/layout/xul/nsMenuPopupFrame.cpp b/layout/xul/nsMenuPopupFrame.cpp
-index 1aeaa244b0671480254c89534dcb64f7898d624b..96682c06354aa5b4eab648b210cdd743e881f0ec 100644
+index 9ba6d6c335c8663918d9a1d0bfa54e124b450e42..0a40cfcceef3c8e6f3de1e9f5920dd490f244daf 100644
 --- a/layout/xul/nsMenuPopupFrame.cpp
 +++ b/layout/xul/nsMenuPopupFrame.cpp
 @@ -24,6 +24,7 @@
@@ -1756,7 +1756,7 @@ index 1aeaa244b0671480254c89534dcb64f7898d624b..96682c06354aa5b4eab648b210cdd743
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832fe3adcbd0 100644
+index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..ce39768467dd1657c2f502bfeaeebcb1dbb641fc 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -1773,7 +1773,7 @@ index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832f
  - name: apz.max_tap_time
    type: RelaxedAtomicInt32
    value: 300
-@@ -4159,6 +4166,13 @@
+@@ -4170,6 +4177,13 @@
    value: false
    mirror: always
  
@@ -1787,7 +1787,7 @@ index a56b6958aa895cc18487f3caca23fade4548a4bd..0950f196f3db64d2327438cde84f832f
  # Timeout clamp in ms for timeouts we clamp.
  - name: dom.min_timeout_value
    type: RelaxedAtomicInt32
-@@ -21884,6 +21898,35 @@
+@@ -21880,6 +21894,35 @@
    value: true
    mirror: always
  
