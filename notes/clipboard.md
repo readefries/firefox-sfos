@@ -30,3 +30,17 @@ lipstick fix (don't cancel when set_selection repeats the current source).
 ## Not verified
 Real touch long-press selection handles/context menu Copy/Paste items, interaction with Qt apps (only
 Firefox<->Firefox tested), PRIMARY, images/HTML flavors. They share the same set path, so should be fixed by the same change.
+
+## Laptop validation (sway/wlroots, desktop build of the worktree, obj in worktree)
+- Only sway is available (no mutter/kwin tested). Stock desktop Firefox on sway ALSO does the double
+  `set_selection` + `SAVE_TARGETS` offer, but sway does not cancel the source; copy/read works.
+- Final form: pref `widget.wayland.clipboard.can-store` (default true = upstream behaviour unchanged);
+  commit in ~/git/worktrees/firefox-clip-debug (amended from the unconditional skip). Phone should set it false
+  (add `pref("widget.wayland.clipboard.can-store", false);` to rpm/sfos.js - not yet done; phone rebuild untested).
+- can-store=false on sway: one set_selection, no SAVE_TARGETS, read OK.
+- Mochitests (widget/tests browser_test_clipboard_contextmenu/clipboardcache/getDataIfSmallerThan_parent +
+  test_clipboard*.html), both pref values: all pass; test_clipboard_cache_chrome.html has a pre-existing flake
+  (1 failure seen once with true, once with false in repeated runs).
+- Why a pref and not a runtime check: the cancel arrives after set_selection, so it can't be known in advance;
+  reacting to `cancelled` by re-setting would race/loop. Unconditional skip on Wayland is simplest but changes
+  GNOME/KDE behaviour untested; pref is the least risky for upstream and laptop.
