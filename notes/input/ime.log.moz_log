@@ -1,0 +1,359 @@
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 Init(), GTK version=3.24.43, mOwnerWindow=0x560aa8aed0, mContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } (im="maliit"), mIsIMInAsyncKeyHandlingMode=false, mIsKeySnooped=false, mSimpleContext=null, mDummyContext={ mContext=0x560ab24500, mContextType=ContextType::Multi }, gtk_im_multicontext_get_context_id()="maliit", PR_GetEnv("XMODIFIERS")="(null)"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnFocusWindow(aWindow=0x560aa8aed0), mLastFocusedWindow=0x0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetInputContext(aCaller=0x560aa8aed0, aContext={ mIMEState={ mEnabled=DISABLED }, mHTMLInputType= })
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetInputContext(), succeeded, but we're not active
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetInputContext(aCaller=0x560aa8aed0, aContext={ mIMEState={ mEnabled=DISABLED }, mHTMLInputType= })
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetInputContext(), succeeded, but we're not active
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetInputContext(aCaller=0x560aa8aed0, aContext={ mIMEState={ mEnabled=ENABLED }, mHTMLInputType=text })
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetInputContext(), succeeded, but we're not active
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnFocusChangeInGecko(aFocus=true),mCompositionState=NotComposing, mIMEFocusState=Blurred, mSetInputPurposeAndInputHints=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 NotifyIMEOfFocusChange(aIMEFocusState=Focused), mIMEFocusState=Blurred, sLastFocusedContext=0x0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740 EnsureToCacheContentSelection(), Succeeded, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=0, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=0 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ IsValid()=false }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=0, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=0 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=NotComposing
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=0, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="", aText.Length()=0, aCursorPos=0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetInputContext(aCaller=0x560aa8aed0, aContext={ mIMEState={ mEnabled=ENABLED }, mHTMLInputType=text })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnStartCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mComposingContext=null
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionStart(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   DispatchCompositionStart(), dispatching compositionstart... (mCompositionStart=0)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="R"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="R" (Length()=1))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=1, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=1, mEndOffset=1, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=1, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=0, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=1, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=1 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=0, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="", aText.Length()=0, aCursorPos=0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Re"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Re" (Length()=2))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=2, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=2, mEndOffset=2, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=2, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=0, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=2, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=2 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=0, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="", aText.Length()=0, aCursorPos=0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Rec"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Rec" (Length()=3))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=3, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=3, mEndOffset=3, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=3, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=0, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=3, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=3 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=0, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="", aText.Length()=0, aCursorPos=0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Reci"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Reci" (Length()=4))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=4, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=4, mEndOffset=4, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=4, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=0, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=4, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=4 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=0, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="", aText.Length()=0, aCursorPos=0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Recie"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Recie" (Length()=5))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=5, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=5, mEndOffset=5, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=5, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=0, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=5, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=5 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=0, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="", aText.Length()=0, aCursorPos=0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Reciev"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Reciev" (Length()=6))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=6, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=6, mEndOffset=6, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=6, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=0, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=6, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=6 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=0, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="", aText.Length()=0, aCursorPos=0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Recieve"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Recieve" (Length()=7))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=7, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=7, mEndOffset=7, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=7, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=0, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=7, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=7 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=0, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="", aText.Length()=0, aCursorPos=0
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 EndIMEComposition(aCaller=0x560aa8aed0), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 MaybeResetIME(aReason=Reset), mCompositionState=CompositionChangeEventDispatched, mIMEFocusState=Focused, activeContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   MaybeResetIME() calling gtk_im_context_reset()...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnCommitCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, active context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, utf8CommitString="Recieve", mHandlingKeyEvent=0x0, mPendingKeyEvents.CountOfPendingEvents()=0, IsComposingOn(aContext)=true, EditorMayTreatKeyPressAsTypingText=false, ShouldNotDispatchKeyEvents()=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionCommitEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCommitString=0x7fca2e5268, ("Recieve"))
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString=""
+[Parent 45180: Main Thread]: W/IMEHandler 0x56098e3740   OnChangeCompositionNative(), Warning, does nothing because has not started composition and composing string is empty
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnEndCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString=""
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   MaybeResetIME() called gtk_im_context_reset(), activeContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, mCompositionState=NotComposing, compositionString=, mIMEFocusState=Focused
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetInputContext(aCaller=0x560aa8aed0, aContext={ mIMEState={ mEnabled=ENABLED }, mHTMLInputType=text })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=2, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=false, mCausedBySelectionEvent=false, mOccurredDuringComposition=false } }), mCompositionState=NotComposing, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=true
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 MaybeResetIME(aReason=SelectionChange), mCompositionState=NotComposing, mIMEFocusState=Focused, activeContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   MaybeResetIME() calling gtk_im_context_reset()...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString=""
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   MaybeResetIME() called gtk_im_context_reset(), activeContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, mCompositionState=NotComposing, compositionString=, mIMEFocusState=Focused
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740 EnsureToCacheContentSelection(), Succeeded, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=2, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=2 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnStartCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mComposingContext=null
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionStart(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   DispatchCompositionStart(), dispatching compositionstart... (mCompositionStart=2)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="x"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="x" (Length()=1))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=1, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=1, mEndOffset=1, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=3, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=false, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=2, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=3, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=3 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=2, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="Recieve", aText.Length()=7, aCursorPos=2
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString=""
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="" (Length()=0))
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnEndCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionCommitEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCommitString=0x0, (""))
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=2, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=false } }), mCompositionState=NotComposing, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740 EnsureToCacheContentSelection(), Succeeded, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=2, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=2 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetInputContext(aCaller=0x560aa8aed0, aContext={ mIMEState={ mEnabled=ENABLED }, mHTMLInputType=text })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=7, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=false, mCausedBySelectionEvent=false, mOccurredDuringComposition=false } }), mCompositionState=NotComposing, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=false, isSelectionRangeChanged=true
+[Parent 45180: Main Thread]: I/IMEHandler >>>>>>>>>>>>>>>>
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnKeyEvent(aCaller=0x560aa8aed0, aEvent(0x5610ce2090): { type=GDK_KEY_PRESS, keyval=BackSpace, unicode=8, state=, time=98344105, hardware_keycode=22, group=0 }, aKeyboardEventWasDispatched=false)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), mMaybeInDeadKeySequence=false, mCompositionState=NotComposing, current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, active context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mIMContextID=Unknown, mIsIMInAsyncKeyHandlingMode=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740    OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ IsValid()=false }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=7, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=7 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), putting aEvent into the queue (stored data at 0: { type=GDK_KEY_PRESS, keyval=BackSpace, unicode=8, state=, time=98344105, hardware_keycode=22, group=0 })...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Calling gtk_im_context_filter_keypress() with a batch...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Called gtk_im_context_filter_keypress(), ending the batch (pending events=0)...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   The batch finished
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), succeeded, filterThisEvent=false (isFiltered=false, mGraphemeClusterFallbackToKeyEvent=<void>, probablyHandledAsynchronously=false, maybeHandledAsynchronously=false), mCompositionState=NotComposing, mMaybeInDeadKeySequence=false, mKeyboardEventWasDispatched=false, mKeyboardEventWasConsumed=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler <<<<<<<<<<<<<<<<
+
+
+[Parent 45180: Main Thread]: I/IMEHandler >>>>>>>>>>>>>>>>
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnKeyEvent(aCaller=0x560aa8aed0, aEvent(0x5610c9fe50): { type=GDK_KEY_RELEASE, keyval=BackSpace, unicode=8, state=, time=98344121, hardware_keycode=22, group=0 }, aKeyboardEventWasDispatched=false)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), mMaybeInDeadKeySequence=false, mCompositionState=NotComposing, current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, active context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mIMContextID=Unknown, mIsIMInAsyncKeyHandlingMode=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740    OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), putting aEvent into the queue (stored data at 0: { type=GDK_KEY_RELEASE, keyval=BackSpace, unicode=8, state=, time=98344121, hardware_keycode=22, group=0 })...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Calling gtk_im_context_filter_keypress() with a batch...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Called gtk_im_context_filter_keypress(), ending the batch (pending events=0)...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   The batch finished
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), succeeded, filterThisEvent=false (isFiltered=false, mGraphemeClusterFallbackToKeyEvent=<void>, probablyHandledAsynchronously=false, maybeHandledAsynchronously=false), mCompositionState=NotComposing, mMaybeInDeadKeySequence=false, mKeyboardEventWasDispatched=false, mKeyboardEventWasConsumed=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler <<<<<<<<<<<<<<<<
+
+
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnDeleteSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aOffset=-1, aNChars=1), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DeleteText(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aOffset=-1, aNChars=1), mCompositionState=NotComposing
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnStartCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mComposingContext=null
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionStart(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   DispatchCompositionStart(), dispatching compositionstart... (mCompositionStart=7)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="R"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="R" (Length()=1))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=1, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=1, mEndOffset=1, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=7, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="Recieve", aText.Length()=7, aCursorPos=7
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=6, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=false, mCausedBySelectionEvent=false, mOccurredDuringComposition=false } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=true
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=7, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=6, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=6 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetCursorPosition(), FAILED, TextEventDispatcher::QueryTextRect() failed
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=7, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=6, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=6 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetCursorPosition(), FAILED, TextEventDispatcher::QueryTextRect() failed
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString=""
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="" (Length()=0))
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnEndCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionCommitEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCommitString=0x0, (""))
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 MaybeResetIME(aReason=SelectionChange), mCompositionState=NotComposing, mIMEFocusState=Focused, activeContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   MaybeResetIME() calling gtk_im_context_reset()...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString=""
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   MaybeResetIME() called gtk_im_context_reset(), activeContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, mCompositionState=NotComposing, compositionString=, mIMEFocusState=Focused
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=5, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=false } }), mCompositionState=NotComposing, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=false, isSelectionRangeChanged=true
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740 EnsureToCacheContentSelection(), Succeeded, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=5, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=5 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler >>>>>>>>>>>>>>>>
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnKeyEvent(aCaller=0x560aa8aed0, aEvent(0x560b43a890): { type=GDK_KEY_PRESS, keyval=BackSpace, unicode=8, state=, time=98345284, hardware_keycode=22, group=0 }, aKeyboardEventWasDispatched=false)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), mMaybeInDeadKeySequence=false, mCompositionState=NotComposing, current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, active context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mIMContextID=Unknown, mIsIMInAsyncKeyHandlingMode=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740    OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ IsValid()=false }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=5, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=5 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), putting aEvent into the queue (stored data at 0: { type=GDK_KEY_PRESS, keyval=BackSpace, unicode=8, state=, time=98345284, hardware_keycode=22, group=0 })...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Calling gtk_im_context_filter_keypress() with a batch...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Called gtk_im_context_filter_keypress(), ending the batch (pending events=0)...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   The batch finished
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), succeeded, filterThisEvent=false (isFiltered=false, mGraphemeClusterFallbackToKeyEvent=<void>, probablyHandledAsynchronously=false, maybeHandledAsynchronously=false), mCompositionState=NotComposing, mMaybeInDeadKeySequence=false, mKeyboardEventWasDispatched=false, mKeyboardEventWasConsumed=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler <<<<<<<<<<<<<<<<
+
+
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnDeleteSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aOffset=-6, aNChars=6), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DeleteText(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aOffset=-6, aNChars=6), mCompositionState=NotComposing
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   DeleteText(), FAILED, aOffset is too small for current cursor pos (computed offset: -1)
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   OnDeleteSurroundingNative(), FAILED, cannot delete text
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnStartCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mComposingContext=null
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionStart(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   DispatchCompositionStart(), dispatching compositionstart... (mCompositionStart=5)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Reciev"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Reciev" (Length()=6))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=6, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=6, mEndOffset=6, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler >>>>>>>>>>>>>>>>
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnKeyEvent(aCaller=0x560aa8aed0, aEvent(0x560d68f4f0): { type=GDK_KEY_RELEASE, keyval=BackSpace, unicode=8, state=, time=98345287, hardware_keycode=22, group=0 }, aKeyboardEventWasDispatched=false)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), mMaybeInDeadKeySequence=false, mCompositionState=CompositionChangeEventDispatched, current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, active context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mIMContextID=Unknown, mIsIMInAsyncKeyHandlingMode=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740    OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), putting aEvent into the queue (stored data at 0: { type=GDK_KEY_RELEASE, keyval=BackSpace, unicode=8, state=, time=98345287, hardware_keycode=22, group=0 })...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Calling gtk_im_context_filter_keypress() with a batch...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Called gtk_im_context_filter_keypress(), ending the batch (pending events=0)...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   The batch finished
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), succeeded, filterThisEvent=false (isFiltered=false, mGraphemeClusterFallbackToKeyEvent=<void>, probablyHandledAsynchronously=false, maybeHandledAsynchronously=false), mCompositionState=CompositionChangeEventDispatched, mMaybeInDeadKeySequence=false, mKeyboardEventWasDispatched=false, mKeyboardEventWasConsumed=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler <<<<<<<<<<<<<<<<
+
+
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=5, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="Recie", aText.Length()=5, aCursorPos=5
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=10, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=5, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=10, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=10 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=5, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="ReciR", aText.Length()=5, aCursorPos=5
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Recievi"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Recievi" (Length()=7))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=7, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=7, mEndOffset=7, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=11, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=5, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=11, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=11 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=5, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="ReciR", aText.Length()=5, aCursorPos=5
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="Recievie"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="Recievie" (Length()=8))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=8, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=8, mEndOffset=8, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnSelectionChange(aCaller=0x560aa8aed0, aIMENotification={ mSelectionChangeData={ mOffset=12, mString="" (Length()=0), GetWritingMode()=h-ltr, mReversed=false, mCausedByComposition=true, mCausedBySelectionEvent=false, mOccurredDuringComposition=true } }), mCompositionState=CompositionChangeEventDispatched, mIsDeletingSurrounding=false, mRetrieveSurroundingSignalReceived=true, isSelectionRangeChanged=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=5, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=12, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=12 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=5, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="ReciR", aText.Length()=5, aCursorPos=5
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnCommitCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, active context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, utf8CommitString="Receive ", mHandlingKeyEvent=0x0, mPendingKeyEvents.CountOfPendingEvents()=0, IsComposingOn(aContext)=true, EditorMayTreatKeyPressAsTypingText=false, ShouldNotDispatchKeyEvents()=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionCommitEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCommitString=0x7fca2e5f78, ("Receive "))
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString=""
+[Parent 45180: Main Thread]: W/IMEHandler 0x56098e3740   OnChangeCompositionNative(), Warning, does nothing because has not started composition and composing string is empty
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnEndCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=NotComposing
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=13, selLength=0
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   GetCurrentParagraph(), FAILED, The selection is invalid, queryTextContentResult=["{ mOffsetAndData={ mOffset=0, mData=\"'R' (0x0052) 'e' (0x0065) 'c' (0x0063) 'i' (0x0069) 'R' (0x0052) 'e' (0x0065) 'c' (0x0063) 'i' (0x0069) 'e' (0x0065) 'v' (0x0076) 'i' (0x0069) 'e' (0x0065)\" (Length()=12), Length()=12, EndOffset()=12 }, mContentsRoot=0x0, mIsEditableContent=false, mFocusedWidget=0x560aa8aed0, mFontRanges={ Length()=0 } }"]
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740 EnsureToCacheContentSelection(), Succeeded, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=12, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=12 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler >>>>>>>>>>>>>>>>
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnKeyEvent(aCaller=0x560aa8aed0, aEvent(0x560e53de30): { type=GDK_KEY_PRESS, keyval=BackSpace, unicode=8, state=, time=98350592, hardware_keycode=22, group=0 }, aKeyboardEventWasDispatched=false)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), mMaybeInDeadKeySequence=false, mCompositionState=NotComposing, current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, active context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mIMContextID=Unknown, mIsIMInAsyncKeyHandlingMode=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740    OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ IsValid()=false }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=12, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=12 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), putting aEvent into the queue (stored data at 0: { type=GDK_KEY_PRESS, keyval=BackSpace, unicode=8, state=, time=98350592, hardware_keycode=22, group=0 })...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Calling gtk_im_context_filter_keypress() with a batch...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Called gtk_im_context_filter_keypress(), ending the batch (pending events=0)...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   The batch finished
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), succeeded, filterThisEvent=false (isFiltered=false, mGraphemeClusterFallbackToKeyEvent=<void>, probablyHandledAsynchronously=false, maybeHandledAsynchronously=false), mCompositionState=NotComposing, mMaybeInDeadKeySequence=false, mKeyboardEventWasDispatched=false, mKeyboardEventWasConsumed=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler <<<<<<<<<<<<<<<<
+
+
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnDeleteSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aOffset=-12, aNChars=12), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DeleteText(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aOffset=-12, aNChars=12), mCompositionState=NotComposing
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnStartCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mComposingContext=null
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionStart(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   DispatchCompositionStart(), dispatching compositionstart... (mCompositionStart=12)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnChangeCompositionNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mComposingContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString="ReciRReceive"
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 DispatchCompositionChangeEvent(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 CreateTextRangeArray(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }, aCompositionString="ReciRReceive" (Length()=12))
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   SetTextRange(), succeeded, aTextRange= { mStartOffset=0, mEndOffset=12, mRangeType=TextRangeType::eConvertedClause, mRangeStyle={ mLineStyle=LineStyle::Solid, IsUnderlineColorDefined=false, IsForegroundColorDefined()=false, IsBackgroundColorDefined()=false } }
+[Parent 45180: Main Thread]: E/IMEHandler 0x56098e3740   SetTextRange(), FAILED, due to collapsed range
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   CreateTextRangeArray(), mStartOffset=12, mEndOffset=12, mRangeType=TextRangeType::eCaret
+[Parent 45180: Main Thread]: I/IMEHandler >>>>>>>>>>>>>>>>
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnKeyEvent(aCaller=0x560aa8aed0, aEvent(0x560e1a6340): { type=GDK_KEY_RELEASE, keyval=BackSpace, unicode=8, state=, time=98350592, hardware_keycode=22, group=0 }, aKeyboardEventWasDispatched=false)
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), mMaybeInDeadKeySequence=false, mCompositionState=CompositionChangeEventDispatched, current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, active context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980, mIMContextID=Unknown, mIsIMInAsyncKeyHandlingMode=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740    OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   OnKeyEvent(), putting aEvent into the queue (stored data at 0: { type=GDK_KEY_RELEASE, keyval=BackSpace, unicode=8, state=, time=98350592, hardware_keycode=22, group=0 })...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Calling gtk_im_context_filter_keypress() with a batch...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   Called gtk_im_context_filter_keypress(), ending the batch (pending events=0)...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   The batch finished
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), succeeded, filterThisEvent=false (isFiltered=false, mGraphemeClusterFallbackToKeyEvent=<void>, probablyHandledAsynchronously=false, maybeHandledAsynchronously=false), mCompositionState=CompositionChangeEventDispatched, mMaybeInDeadKeySequence=false, mKeyboardEventWasDispatched=false, mKeyboardEventWasConsumed=false
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   OnKeyEvent(), mPendingKeyEvents=[]
+[Parent 45180: Main Thread]: I/IMEHandler <<<<<<<<<<<<<<<<
+
+
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=12, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="ReciReceive ", aText.Length()=12, aCursorPos=12
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetCursorPosition(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), mCompositionTargetRange={ mOffset=12, mLength=4294967295 }, mContentSelection=["{ mOffsetAndData=[\"{ mOffset=24, mData=\\\"\\\" (Length()=0), Length()=0, EndOffset()=24 }\"], mWritingMode=h-ltr }"]
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnRetrieveSurroundingNative(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), current context={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCurrentParagraph(), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), selOffset=12, selLength=0
+[Parent 45180: Main Thread]: D/IMEHandler 0x56098e3740   GetCurrentParagraph(), succeeded, aText="ReciRReceive", aText.Length()=12, aCursorPos=12
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 OnFocusChangeInGecko(aFocus=false),mCompositionState=CompositionChangeEventDispatched, mIMEFocusState=Focused, mSetInputPurposeAndInputHints=false
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 NotifyIMEOfFocusChange(aIMEFocusState=Blurred), mIMEFocusState=Focused, sLastFocusedContext=0x56098e3740
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 SetInputContext(aCaller=0x560aa8aed0, aContext={ mIMEState={ mEnabled=DISABLED }, mHTMLInputType= })
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 EndIMEComposition(aCaller=0x560aa8aed0), mCompositionState=CompositionChangeEventDispatched
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 MaybeResetIME(aReason=Reset), mCompositionState=CompositionChangeEventDispatched, mIMEFocusState=Blurred, activeContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi } @ 0x560ab23980
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   MaybeResetIME() calling gtk_im_context_reset()...
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740 GetCompositionString(aContext={ mContext=0x560ab1f900, mContextType=ContextType::Multi }), aCompositionString=""
+[Parent 45180: Main Thread]: I/IMEHandler 0x56098e3740   

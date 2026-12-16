@@ -1,0 +1,81 @@
+[98292.335] context created 0x560995c710
+[98292.369] context created 0x56098e0820
+[98293.302] context created 0x560ab1ef30
+[98293.302] set_client_window 0x560ab1ef30 window=0x560ab1f470
+[98293.302] set_client_window 0x560ab1ef30 window=0x560ab1f470
+[98293.302] context created 0x560ab24580
+[98293.302] set_client_window 0x560ab24580 window=0x560ab1f470
+[98293.302] set_client_window 0x560ab24580 window=0x560ab1f470
+[98295.233] focus_in 0x560ab1ef30
+[98295.233] connecting: session bus unix:path=/run/user/100000/dbus/user_bus_socket
+[98295.256] peer address unix:path=/run/user/100000/maliit-server/dbus-socket,guid=5769713fc8d994da7af0c20e6b202e8a
+[98295.268] connected to maliit-server peer
+[98295.268] -> registerAttributeExtension (0, '')
+[98295.268] -> activateContext ()
+[98295.270] wl_output 0x560dc9b4d0 transform 0
+[98295.270] -> appOrientationAboutToChange (0,)
+[98295.270] -> appOrientationChanged (0,)
+[98295.270] -> updateWidgetInformation ({'focusState': <true>, 'surroundingText': <''>, 'cursorPosition': <0>, 'anchorPosition': <0>, 'contentType': <0>, 'autocapitalizationEnabled': <true>, 'hiddenText': <false>, 'predictionEnabled': <true>, 'maliit-inputmethod-hints': <0>, 'enterKeyType': <0>, 'hasSelection': <false>, 'toolbarId': <0>}, true)
+[98295.271] -> showInputMethod ()
+[98295.271] <- setLanguage ('',)
+[98295.271] <- setGlobalCorrectionEnabled (false,)
+[98295.271] <- setRedirectKeys (false,)
+[98295.271] <- setDetectableAutoRepeat (false,)
+[98295.318] <- updateInputMethodArea (0, 1436, 1032, 836)
+[98316.932] <- updatePreedit ('R', [(0, 1, 0)], 0, 0, -1)
+[98316.933] preedit 'R' cursor=1 (had=0)
+[98317.465] <- updatePreedit ('Re', [(0, 2, 0)], 0, 0, -1)
+[98317.465] preedit 'Re' cursor=2 (had=1)
+[98318.008] <- updatePreedit ('Rec', [(0, 3, 0)], 0, 0, -1)
+[98318.008] preedit 'Rec' cursor=3 (had=1)
+[98318.530] <- updatePreedit ('Reci', [(0, 4, 0)], 0, 0, -1)
+[98318.530] preedit 'Reci' cursor=4 (had=1)
+[98319.052] <- updatePreedit ('Recie', [(0, 5, 0)], 0, 0, -1)
+[98319.052] preedit 'Recie' cursor=5 (had=1)
+[98319.575] <- updatePreedit ('Reciev', [(0, 6, 0)], 0, 0, -1)
+[98319.575] preedit 'Reciev' cursor=6 (had=1)
+[98320.097] <- updatePreedit ('Recieve', [(0, 7, 0)], 0, 0, -1)
+[98320.097] preedit 'Recieve' cursor=7 (had=1)
+[98325.884] reset 0x560ab1ef30 preedit='Recieve'
+[98325.884] -> reset ()
+[98325.900] reset 0x560ab1ef30 preedit=''
+[98325.900] -> reset ()
+[98328.493] <- updatePreedit ('x', [(0, 1, 0)], 0, 0, -1)
+[98328.493] preedit 'x' cursor=1 (had=0)
+[98328.513] -> updateWidgetInformation ({'focusState': <true>, 'surroundingText': <'Recieve'>, 'cursorPosition': <2>, 'anchorPosition': <2>, 'contentType': <0>, 'autocapitalizationEnabled': <true>, 'hiddenText': <false>, 'predictionEnabled': <true>, 'maliit-inputmethod-hints': <0>, 'enterKeyType': <0>, 'hasSelection': <false>, 'toolbarId': <0>}, false)
+[98330.105] <- updatePreedit ('', [], 0, 0, -1)
+[98330.105] preedit '' cursor=0 (had=1)
+[98344.105] <- keyEvent (6, 16777219, 0, '\b', false, 1, 0x00)
+[98344.121] <- keyEvent (7, 16777219, 0, '\b', false, 1, 0x00)
+[98344.122] <- updatePreedit ('R', [(0, 1, 0)], -1, 1, -1)
+[98344.122] preedit 'R' cursor=1 (had=0)
+[98344.123] -> updateWidgetInformation ({'focusState': <true>, 'surroundingText': <'Recieve'>, 'cursorPosition': <7>, 'anchorPosition': <7>, 'contentType': <0>, 'autocapitalizationEnabled': <true>, 'hiddenText': <false>, 'predictionEnabled': <true>, 'maliit-inputmethod-hints': <0>, 'enterKeyType': <0>, 'hasSelection': <false>, 'toolbarId': <0>}, false)
+[98344.693] <- updatePreedit ('', [], 0, 0, -1)
+[98344.693] preedit '' cursor=0 (had=1)
+[98344.693] reset 0x560ab1ef30 preedit=''
+[98344.693] -> reset ()
+[98345.284] <- keyEvent (6, 16777219, 0, '\b', false, 1, 0x00)
+[98345.287] <- keyEvent (7, 16777219, 0, '\b', false, 1, 0x00)
+[98345.287] <- updatePreedit ('Reciev', [(0, 6, 0)], -6, 6, -1)
+[98345.288] preedit 'Reciev' cursor=6 (had=0)
+[98345.289] -> updateWidgetInformation ({'focusState': <true>, 'surroundingText': <'Recie'>, 'cursorPosition': <5>, 'anchorPosition': <5>, 'contentType': <0>, 'autocapitalizationEnabled': <true>, 'hiddenText': <false>, 'predictionEnabled': <true>, 'maliit-inputmethod-hints': <0>, 'enterKeyType': <0>, 'hasSelection': <false>, 'toolbarId': <0>}, false)
+[98345.301] -> updateWidgetInformation ({'focusState': <true>, 'surroundingText': <'ReciR'>, 'cursorPosition': <5>, 'anchorPosition': <5>, 'contentType': <0>, 'autocapitalizationEnabled': <true>, 'hiddenText': <false>, 'predictionEnabled': <true>, 'maliit-inputmethod-hints': <0>, 'enterKeyType': <0>, 'hasSelection': <false>, 'toolbarId': <0>}, false)
+[98346.891] <- updatePreedit ('Recievi', [(0, 7, 0)], 0, 0, -1)
+[98346.891] preedit 'Recievi' cursor=7 (had=1)
+[98347.426] <- updatePreedit ('Recievie', [(0, 8, 0)], 0, 0, -1)
+[98347.426] preedit 'Recievie' cursor=8 (had=1)
+[98349.004] <- commitString ('Receive ', 0, 0, -1)
+[98350.591] <- keyEvent (6, 16777219, 0, '\b', false, 1, 0x00)
+[98350.592] <- keyEvent (7, 16777219, 0, '\b', false, 1, 0x00)
+[98350.600] <- updatePreedit ('ReciRReceive', [(0, 12, 0)], -12, 12, -1)
+[98350.601] preedit 'ReciRReceive' cursor=12 (had=0)
+[98350.606] -> updateWidgetInformation ({'focusState': <true>, 'surroundingText': <'ReciReceive '>, 'cursorPosition': <12>, 'anchorPosition': <12>, 'contentType': <0>, 'autocapitalizationEnabled': <true>, 'hiddenText': <false>, 'predictionEnabled': <true>, 'maliit-inputmethod-hints': <0>, 'enterKeyType': <0>, 'hasSelection': <false>, 'toolbarId': <0>}, false)
+[98350.624] -> updateWidgetInformation ({'focusState': <true>, 'surroundingText': <'ReciRReceive'>, 'cursorPosition': <12>, 'anchorPosition': <12>, 'contentType': <0>, 'autocapitalizationEnabled': <true>, 'hiddenText': <false>, 'predictionEnabled': <true>, 'maliit-inputmethod-hints': <0>, 'enterKeyType': <0>, 'hasSelection': <false>, 'toolbarId': <0>}, false)
+[98415.194] focus_out 0x560ab1ef30
+[98415.194] -> reset ()
+[98415.194] -> updateWidgetInformation ({'focusState': <false>}, true)
+[98415.256] <- updateInputMethodArea (0, 0, 0, 0)
+[98415.260] reset 0x560ab1ef30 preedit=''
+[98415.321] set_client_window 0x560ab1ef30 window=(nil)
+[98415.321] set_client_window 0x560ab24580 window=(nil)
+[98415.344] -> hideInputMethod ()

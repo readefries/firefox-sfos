@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<input id=i autofocus style="font-size:40px;width:90%;margin-top:100px" value="">
+<textarea id=t style="font-size:40px;width:90%;height:300px"></textarea>
+<script>
+function rep(k, v) { navigator.sendBeacon('http://127.0.0.1:8765/' + k + '?' + encodeURIComponent(v)); }
+for (const el of [document.getElementById('i'), document.getElementById('t')]) {
+  const n = el.id;
+  const st = () => ' [' + el.value + '] sel=' + el.selectionStart + '-' + el.selectionEnd;
+  el.addEventListener('beforeinput', e => rep(n + ' beforeinput', e.inputType + ' data=' + e.data + st()));
+  el.addEventListener('input', e => rep(n + ' input', e.inputType + ' data=' + e.data + st()));
+  el.addEventListener('keydown', e => rep(n + ' keydown', e.key + ' ' + e.code + ' comp=' + e.isComposing));
+  for (const t of ['compositionstart', 'compositionupdate', 'compositionend'])
+    el.addEventListener(t, e => rep(n + ' ' + t, e.data + st()));
+  el.addEventListener('focus', () => rep(n + ' focus', ''));
+}
+document.addEventListener('pointerdown', e => rep('pointerdown', e.clientX + ',' + e.clientY));
+addEventListener('load', () => rep('layout', 'dpr=' + devicePixelRatio + ' iw=' + innerWidth + ' ih=' + innerHeight + ' i=' + JSON.stringify(document.getElementById('i').getBoundingClientRect()) + ' t=' + JSON.stringify(document.getElementById('t').getBoundingClientRect())));
+</script>
