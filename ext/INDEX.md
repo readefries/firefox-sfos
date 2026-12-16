@@ -25,6 +25,7 @@ Filed so far: 2104811 (D352779, in review), 2104821 (D352846, landed as 9f010e19
 | 15 | 7 | [15-wayland-seat-single-device-resource](15-wayland-seat-single-device-resource/README.md) | Core::Widget: Gtk | Hold: downstream | low | - | ok | earlier device evidence only (unverified today); r?#gtk-reviewers, stransky |
 | 16 | 7 | [16-hybris-tls-guard](16-hybris-tls-guard/README.md) | Firefox::General | Never: libhybris bug | n/a | - | ok | unverifiable (not reproduced on device) |
 | 17 | 7 | [17-phone-layout-design-note](17-phone-layout-design-note/README.md) | Firefox::Theme | Never: design note | n/a | - | n/a | 1660674: not applicable |
+| 18 | 7 | [18-wayland-clipboard-can-store](18-wayland-clipboard-can-store/README.md) | Core::Widget: Gtk | Not yet filed | medium | - | ok | ours: **reproduced on device, fixed by patch** |
 
 Waves: 1 trivial/independent; 2 small, needs one open question answered; 3 CSS-only, need screenshots; 4 compositor-specific, need device verification;
 5 front-end in flux / design-dependent; 6 design discussion; 7 downstream, hold.
@@ -65,6 +66,7 @@ Consequences for filing: do **not** file new bugs for 03 (comment on 1727815) or
 - `12-newtab-narrow-grid`: `Bug NNNNNNN - New Tab (nova grid): single column and 4-column top sites below the small breakpoint, r?REVIEWER`
 - `07-apz-longtap-contextmenu-pref`: `Bug NNNNNNN - APZ: pref to suppress the contextmenu event on long tap, r?botond`
 - `14-wayland-compositor-v3-damage`: `Bug NNNNNNN - GTK/Wayland: accept wl_compositor v3 and fall back to wl_surface_damage, r?stransky`
+- `18-wayland-clipboard-can-store`: `Bug NNNNNNN - GTK/Wayland: pref to skip gtk_clipboard_set_can_store, r?stransky`
 - `15-wayland-seat-single-device-resource`: `Bug NNNNNNN - GTK/Wayland: do not create a second wl_pointer/wl_touch on wl_seat < v4; fetch the keymap and release, r?stransky`
 
 Body template: problem in one paragraph, what the patch changes, how it was tested; reviewer after `r?`, group reviewers as `r?#group`.

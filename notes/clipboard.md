@@ -36,7 +36,7 @@ Firefox<->Firefox tested), PRIMARY, images/HTML flavors. They share the same set
   `set_selection` + `SAVE_TARGETS` offer, but sway does not cancel the source; copy/read works.
 - Final form: pref `widget.wayland.clipboard.can-store` (default true = upstream behaviour unchanged);
   commit in ~/git/worktrees/firefox-clip-debug (amended from the unconditional skip). Phone should set it false
-  (add `pref("widget.wayland.clipboard.can-store", false);` to rpm/sfos.js - not yet done; phone rebuild untested).
+  (`pref("widget.wayland.clipboard.can-store", false);` is in rpm/sfos.js).
 - can-store=false on sway: one set_selection, no SAVE_TARGETS, read OK.
 - Mochitests (widget/tests browser_test_clipboard_contextmenu/clipboardcache/getDataIfSmallerThan_parent +
   test_clipboard*.html), both pref values: all pass; test_clipboard_cache_chrome.html has a pre-existing flake
@@ -44,3 +44,14 @@ Firefox<->Firefox tested), PRIMARY, images/HTML flavors. They share the same set
 - Why a pref and not a runtime check: the cancel arrives after set_selection, so it can't be known in advance;
   reacting to `cancelled` by re-setting would race/loop. Unconditional skip on Wayland is simplest but changes
   GNOME/KDE behaviour untested; pref is the least risky for upstream and laptop.
+
+## Phone verification of the rebuilt package (2026-12-16, ~/ffsfos-clipfix)
+- Patch series: nsClipboard.cpp is `patches/firefox/0008-wayland-clipboard-can-store.patch`; the pref itself lives in
+  0006 (shares StaticPrefList.yaml). `export-patches.sh --check` OK. maliit-im (99249de) is built into the package by deploy.sh.
+- Build with the patch, pref false via defaults/preferences/sfos.js, WAYLAND_DEBUG=1 + MOZ_LOG=WidgetClipboard:5:
+  1 `set_selection`, 0 `cancelled`, 0 SAVE_TARGETS.
+- Page paragraph selected + cmd_copy: clipboard read-back, URL bar paste and page input paste all returned "page-copied-text"
+  (tests/clipboard-steps/*.js via tests/clipboard-marionette.py).
+- Second Firefox instance (B) received `wl_data_device.selection` and `wl_data_offer.receive` and read "page-copied-text".
+- Not tested: real touch long-press UI and Qt apps (no wl-paste/Notes automation available); screen use was Marionette-only.
+- Upstream chunk: ext/18-wayland-clipboard-can-store (not yet filed).

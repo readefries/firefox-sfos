@@ -1,0 +1,35 @@
+{
+  "slug": "18-wayland-clipboard-can-store",
+  "component": "Core::Widget: Gtk",
+  "summary": "Wayland: pref to skip gtk_clipboard_set_can_store; compositors that cancel the re-set wl_data_source lose the copied data",
+  "type": "defect",
+  "severity": "S3",
+  "related_bugs": [],
+  "files": [
+    "modules/libpref/init/StaticPrefList.yaml",
+    "widget/gtk/nsClipboard.cpp"
+  ],
+  "status": "not yet filed",
+  "readiness": "medium",
+  "depends_on": [],
+  "snapshot": false,
+  "base": "4be2d223d1d8242bf8e269df32b9edd3e2004577",
+  "patch": "patch.diff",
+  "repro": [
+    {
+      "bug": "ours",
+      "verdict": "reproduced on device, fixed by patch",
+      "steps": "Phone, WAYLAND_DEBUG=1 MOZ_LOG=WidgetClipboard:5: copy, then paste in same/second instance.",
+      "observed": "Without: second set_selection + wl_data_source.cancelled, paste fails. With pref false: one set_selection, no cancelled, paste works in same instance and in a second instance.",
+      "evidence": "evidence/notes-clipboard.md"
+    }
+  ],
+  "reviewers": [
+    "#gtk-reviewers",
+    "stransky"
+  ],
+  "verified": true,
+  "verified_date": "2026-12-16",
+  "verdict": "verified on device (lipstick) and on sway; patch applies to BASE",
+  "tested_build": "fork aarch64 build with patches/firefox/0008"
+}

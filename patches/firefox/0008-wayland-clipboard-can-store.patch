@@ -1,0 +1,16 @@
+diff --git a/widget/gtk/nsClipboard.cpp b/widget/gtk/nsClipboard.cpp
+index d186f7faaf84a4e6334380795a42befcc22d0379..1bc1261bf8bef9425ddce2951ad7c10d7b17fbbc 100644
+--- a/widget/gtk/nsClipboard.cpp
++++ b/widget/gtk/nsClipboard.cpp
+@@ -372,7 +372,10 @@ nsClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
+       mSelectionTransferable = aTransferable;
+     } else {
+       mGlobalTransferable = aTransferable;
+-      gtk_clipboard_set_can_store(gtkClipboard, gtkTargets, numTargets);
++      if (!widget::GdkIsWaylandDisplay() ||
++          StaticPrefs::widget_wayland_clipboard_can_store()) {
++        gtk_clipboard_set_can_store(gtkClipboard, gtkTargets, numTargets);
++      }
+     }
+     WebCustomFormatMapFor(aWhichClipboard) = std::move(newWebCustomFormatMap);
+     MOZ_CLIPBOARD_LOG("     sequence %d", GetSequenceNumber(aWhichClipboard));

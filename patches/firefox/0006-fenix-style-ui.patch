@@ -1756,7 +1756,7 @@ index 9ba6d6c335c8663918d9a1d0bfa54e124b450e42..0a40cfcceef3c8e6f3de1e9f5920dd49
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..ce39768467dd1657c2f502bfeaeebcb1dbb641fc 100644
+index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..9c41e1e84a97068fe90747112b20bbaddd871d3c 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -1823,6 +1823,21 @@ index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..ce39768467dd1657c2f502bfeaeebcb1
  #ifdef MOZ_WAYLAND
  - name: widget.wayland.fractional-scale.enabled
    type: bool
+@@ -21931,6 +21974,14 @@
+   value: false
+   mirror: once
+ 
++# Let Gtk offer the clipboard to a clipboard manager (SAVE_TARGETS). GDK then
++# sets the same wl_data_source twice, which some compositors (Qt/lipstick)
++# answer by cancelling the source, so the copied data is lost.
++- name: widget.wayland.clipboard.can-store
++  type: bool
++  value: true
++  mirror: always
++
+ # Use native D&D popups with layered rendering.
+ # Recently disabled due Mutter compositor bug
+ # https://gitlab.gnome.org/GNOME/mutter/-/work_items/5207
 diff --git a/toolkit/themes/shared/aboutReader.css b/toolkit/themes/shared/aboutReader.css
 index 9e5ee5fae99b3f204570a6e96d2e2d887e88bb1d..b699f26da343260a707db17cb036febdb4619318 100644
 --- a/toolkit/themes/shared/aboutReader.css

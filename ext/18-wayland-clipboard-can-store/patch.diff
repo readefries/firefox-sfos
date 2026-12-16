@@ -1,0 +1,35 @@
+diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
+index 79f819b2fc00..a0592c56f11a 100644
+--- a/modules/libpref/init/StaticPrefList.yaml
++++ b/modules/libpref/init/StaticPrefList.yaml
+@@ -21931,6 +21931,14 @@
+   value: false
+   mirror: once
+ 
++# Let Gtk offer the clipboard to a clipboard manager (SAVE_TARGETS). GDK then
++# sets the same wl_data_source twice, which some compositors (Qt/lipstick)
++# answer by cancelling the source, so the copied data is lost.
++- name: widget.wayland.clipboard.can-store
++  type: bool
++  value: true
++  mirror: always
++
+ # Use native D&D popups with layered rendering.
+ # Recently disabled due Mutter compositor bug
+ # https://gitlab.gnome.org/GNOME/mutter/-/work_items/5207
+diff --git a/widget/gtk/nsClipboard.cpp b/widget/gtk/nsClipboard.cpp
+index d186f7faaf84..1bc1261bf8be 100644
+--- a/widget/gtk/nsClipboard.cpp
++++ b/widget/gtk/nsClipboard.cpp
+@@ -372,7 +372,10 @@ nsClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
+       mSelectionTransferable = aTransferable;
+     } else {
+       mGlobalTransferable = aTransferable;
+-      gtk_clipboard_set_can_store(gtkClipboard, gtkTargets, numTargets);
++      if (!widget::GdkIsWaylandDisplay() ||
++          StaticPrefs::widget_wayland_clipboard_can_store()) {
++        gtk_clipboard_set_can_store(gtkClipboard, gtkTargets, numTargets);
++      }
+     }
+     WebCustomFormatMapFor(aWhichClipboard) = std::move(newWebCustomFormatMap);
+     MOZ_CLIPBOARD_LOG("     sequence %d", GetSequenceNumber(aWhichClipboard));
