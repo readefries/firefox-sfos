@@ -116,3 +116,8 @@ and tap behaviour.
 ## Phone result (2026-12-17, user-tested, ~/ffsfos-fs)
 Normal window + private window: two cards on the home screen, the private one in its own style. Tapping a card raises the window it belongs to (both cards). Needed `browser.window.phone-layout.cover` etc. from `rpm/sfos.js` (copied into `browser/defaults/preferences` as deploy.sh does).
 Not yet tested: plain app-icon tap (raiseProcessWindow), extension `windows.create` windows, cards with the app in the background.
+
+## Extension windows (2026-12-17, phone)
+- A `windows.create({type:"popup"})` window (test extension, about:blank, title "New Tab") gets its own cover/card with its own `WINID`; seen by the user as a second card.
+- The Bitwarden extension's pop-out window also gets its own card and is usable as a separate window (user-tested).
+- Still untested: plain app-icon tap with several windows (lipstick `raiseProcessWindow`), cards while the app is backgrounded.
