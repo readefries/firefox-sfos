@@ -14,10 +14,10 @@ Compiled 2026-12-16 from this repo's notes, `ext/*` evidence and git history. No
 | # | Title | Confidence | Severity guess | Our workaround |
 |---|---|---|---|---|
 | 1 | Touch on an `xdg_popup` goes to the parent toplevel; `xdg_popup.grab` ignored | Confirmed (cause in lipstick: suspected) | High (menus unusable by touch) | Redirect touches to the open popup (`ext/04`) |
-| 2 | `wl_data_source.cancelled` on a repeated `set_selection` with the same source and serial | Confirmed | High (copy/paste dead, also for other clients) | `gtk_clipboard_set_can_store` disabled (pref) |
+| 2 | `wl_data_source.cancelled` on a repeated `set_selection` with the same source and serial | Not a lipstick bug: the spec forbids reusing a data source (abranson, lipstick#100, closed); GTK3 client behaviour | None (client-side) | `gtk_clipboard_set_can_store` disabled (pref) |
 | 3 | No `primary-selection` protocol | Confirmed (global absent) | Low | PRIMARY stays app-local |
 | 4 | Input goes only to the newest `wl_pointer`/`wl_keyboard`/`wl_touch` resource of a client | Confirmed | High (no focus, no touch for multi-binding clients) | Do not create second devices (`ext/15`) |
-| 5 | `xdg_toplevel` height 2186 instead of the 2272 panel (86 px short) | Confirmed (reason unknown) | Medium | None, window is simply 86 px short |
+| 5 | `xdg_toplevel` height 2186 instead of the 2272 panel (86 px short) | Intentional: 66 px display cutout + 20 px rounded corners (abranson, lipstick#102) | Info | Adapt client |
 | 6 | `set_fullscreen`/`set_maximized`/`unset_*` ignored, `xdg_toplevel` always configured as maximized, no `wm_capabilities` | Confirmed + source-confirmed | Medium | Emulated fullscreen state after 300 ms (`ext/03`, D353166) |
 | 7 | No `xdg_activation_v1` | Confirmed (global absent) | Medium | None (a focus transfer fails harmlessly) |
 | 8 | No text-input protocol (only maliit D-Bus) | Confirmed | Medium (non-Qt toolkits cannot use the keyboard natively) | Own GTK IM module `maliit-im` |

@@ -423,3 +423,8 @@ Attach: ext/14 README. Missing globals worth considering at the same time: zwp_p
 ## Filed 2026-12-17 (sailfishos/lipstick, GitHub issues instead of the forum)
 
 Reports 1-9 are sailfishos/lipstick#99 to #107 in that order (popup touch #99, clipboard #100, seat resources #101, configure/fullscreen #102, rotation #103, raise/activation #104, cover #105, text-input #106, OSK after popup #107). Report 10 was added as a comment on sailfishos/lipstick#77.
+
+## Maintainer feedback 2026-12-17
+
+- lipstick#100 (draft 2): abranson: the Wayland spec forbids reusing a data source for another set_selection, so lipstick is right. The duplicate comes from GTK3 `can_store`; our client-side pref is the fix. Closed. The qtwayland guard is dropped.
+- lipstick#102 (draft 4): the 86 px (66 cutout + 20 rounded corners) and the resize around the keyboard are intentional. Missing set_fullscreen/set_maximized handling and `wm_capabilities` are accepted as valid and stay open.
