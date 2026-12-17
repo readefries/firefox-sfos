@@ -1121,10 +1121,10 @@ index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051ca
  
      // Create a new browser in the real popup.
 diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-index f3dd1642d714cd24db9c8942d5b5a6f3d2682aee..b5dcf2fd690e63bc27234e1806e37e4ac31a0763 100644
+index defe67d5b0b74464a78469d9827966dcbaaf6ece..794d1bd67914f3a1e96246f812c4d3651d729c77 100644
 --- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
 +++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-@@ -39,6 +39,8 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -40,6 +40,8 @@ const lazy = XPCOMUtils.declareLazy({
    PictureInPicture:
      "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
    PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
@@ -1133,7 +1133,7 @@ index f3dd1642d714cd24db9c8942d5b5a6f3d2682aee..b5dcf2fd690e63bc27234e1806e37e4a
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ReducedProtectionNotification:
      "resource:///modules/ReducedProtectionNotification.sys.mjs",
-@@ -8622,6 +8624,13 @@ export class Tabbrowser {
+@@ -8712,6 +8714,13 @@ export class Tabbrowser {
      aTab,
      { replaceLastTab = false, extraOptions = null, ...features } = {}
    ) {
@@ -1148,7 +1148,7 @@ index f3dd1642d714cd24db9c8942d5b5a6f3d2682aee..b5dcf2fd690e63bc27234e1806e37e4a
        if (!replaceLastTab) {
          return null;
 diff --git a/browser/components/tabbrowser/content/all-tabs-menu.mjs b/browser/components/tabbrowser/content/all-tabs-menu.mjs
-index d593b385a1880ba17ea177311436b6e126202270..70637036a1326d0233fc5d6460094c0827c4fa7c 100644
+index cdd38e03370d06fcf3137fd39361bcd51db047fe..97600b76e6fd368ad978cfc2841fdf1b3fe34584 100644
 --- a/browser/components/tabbrowser/content/all-tabs-menu.mjs
 +++ b/browser/components/tabbrowser/content/all-tabs-menu.mjs
 @@ -2,7 +2,7 @@
@@ -1204,10 +1204,10 @@ index 9a07481b8791f5740eaa2e664af8c499482bfb1e..3151ebc6964dd51bec6609719f0d47bc
                       class="subviewbutton"
                       data-l10n-id="all-tabs-menu-search-all-tabs"
 diff --git a/browser/extensions/newtab/content-src/components/Base/_Grid.scss b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
-index 571d86fa957cd0e37615d3164af923d45da1f88c..66a57df95ec0565bee2be1c82b1485bf5149cde2 100644
+index 4b86e702d2e97e59055fb2dc92a5e8f42ad59538..72c8af18ebdd1866ab291dfe429735e9441c4104 100644
 --- a/browser/extensions/newtab/content-src/components/Base/_Grid.scss
 +++ b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
-@@ -420,6 +420,28 @@
+@@ -459,6 +459,28 @@
    container-name: component;
  }
  
@@ -1756,7 +1756,7 @@ index 9ba6d6c335c8663918d9a1d0bfa54e124b450e42..0a40cfcceef3c8e6f3de1e9f5920dd49
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..ce39768467dd1657c2f502bfeaeebcb1dbb641fc 100644
+index d7159cb7a71b29f3a0a3f574cffd62d6d89287d2..732cf2ab315a774c7223ca0e631691ee562ddf12 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -1787,7 +1787,7 @@ index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..ce39768467dd1657c2f502bfeaeebcb1
  # Timeout clamp in ms for timeouts we clamp.
  - name: dom.min_timeout_value
    type: RelaxedAtomicInt32
-@@ -21880,6 +21894,35 @@
+@@ -21901,6 +21915,35 @@
    value: true
    mirror: always
  

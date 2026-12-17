@@ -1,5 +1,5 @@
 diff --git a/dom/base/Document.cpp b/dom/base/Document.cpp
-index 0b2f5245cc06005bba208032dc638463960da71c..899b27dd742536d203c2103be86a3c9037260951 100644
+index 6a4ab307a27aaea1c53e4f629545a828ffe8cd94..19f5e909c883c384fedddc58ba5646e90cbfcd91 100644
 --- a/dom/base/Document.cpp
 +++ b/dom/base/Document.cpp
 @@ -11694,6 +11694,13 @@ nsViewportInfo Document::GetViewportInfo(const ScreenIntSize& aDisplaySize) {

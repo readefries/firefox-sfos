@@ -1,5 +1,5 @@
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index 64d21d585952e0f30e9fc699d38367668ffa6ea9..3ed83b7ae7c4f3d7e11b7209894480babb8aebe4 100644
+index f2a009bc28969ac7b369e088378fdedd5d96fb48..bed8e17c8e4faa9b36a2c66d08c08d4388f0a575 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
 @@ -265,6 +265,16 @@ pref("browser.uitour.surveyDuration", 7200);
@@ -498,11 +498,11 @@ index 0000000000000000000000000000000000000000..801b9d0e5e4e7691605bdaf4552877f5
 +  },
 +};
 diff --git a/browser/components/tabbrowser/content/tabs.mjs b/browser/components/tabbrowser/content/tabs.mjs
-index 7b89eb0207b219b3b418eb24a705c7b1a84bd326..8e5f860191574f26a08ce336a9486381750cb582 100644
+index b6a9909722e5d03369f4cb80623a1fedcf28bd25..77b570a5c6f124db6f6ef4b41c673b0f88e76e6f 100644
 --- a/browser/components/tabbrowser/content/tabs.mjs
 +++ b/browser/components/tabbrowser/content/tabs.mjs
 @@ -26,6 +26,8 @@ const lazy = XPCOMUtils.declareLazy({
-     "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+   CustomTitlebar: "moz-src:///browser/modules/CustomTitlebar.sys.mjs",
    NewTabPagePreloading:
      "moz-src:///browser/components/tabbrowser/NewTabPagePreloading.sys.mjs",
 +  PhoneLayout:
