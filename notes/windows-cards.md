@@ -88,7 +88,6 @@ Recommendation: 1 + 2 now; evaluate 3 for extension pop-outs afterwards.
 - Whether lipstick accepts several cover/WINID pairs from one pid (source says yes).
 - Whether the in-app raise works for a backgrounded app.
 - QHash order in `raiseProcessWindow` (inferred), SwitcherModel grouping (closed source).
-- The build of the prototype: see the end of this note.
 
 ## Lipstick limitations (bug-report style, not filed)
 
@@ -103,3 +102,13 @@ Recommendation: 1 + 2 now; evaluate 3 for extension pop-outs afterwards.
    apps to say "these windows belong to one card" (or to hide a toplevel from the
    switcher) would help; unclear whether `SAILFISH_APPLICATION_WINDOW` can do it.
 5. The cover protocol (`qt_extended_surface` properties) is undocumented for xdg-shell apps.
+
+## Prototype build and protocol test
+
+The series tree built cleanly (`./mach build`, then `./mach package`) and ran on the phone
+(dev copy, `WAYLAND_DEBUG=client`, locked screen). After `OpenBrowserWindow({private:true})`:
+`PhoneCover._covers.size == 2`, two `_CoverWindow` toplevels, and the private window now
+has its own `qt_extended_surface` with a `WINID` property (before: none at all).
+`PhoneCover.raise(win)` sent `qt_extended_surface#36.raise()`. Not checked: that the two
+WINID values differ (array contents are not decoded in the log), the actual card images,
+and tap behaviour.
