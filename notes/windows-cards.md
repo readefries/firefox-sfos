@@ -112,3 +112,7 @@ has its own `qt_extended_surface` with a `WINID` property (before: none at all).
 `PhoneCover.raise(win)` sent `qt_extended_surface#36.raise()`. Not checked: that the two
 WINID values differ (array contents are not decoded in the log), the actual card images,
 and tap behaviour.
+
+## Phone result (2026-12-17, user-tested, ~/ffsfos-fs)
+Normal window + private window: two cards on the home screen, the private one in its own style. Tapping a card raises the window it belongs to (both cards). Needed `browser.window.phone-layout.cover` etc. from `rpm/sfos.js` (copied into `browser/defaults/preferences` as deploy.sh does).
+Not yet tested: plain app-icon tap (raiseProcessWindow), extension `windows.create` windows, cards with the app in the background.
