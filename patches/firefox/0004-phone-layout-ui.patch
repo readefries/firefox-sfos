@@ -90,10 +90,10 @@ index 07d46bd98d346c28334370299707439c043b9b60..20b2bdd51e4f07aced9c49d81c30aec3
  
 diff --git a/browser/components/customizableui/PhoneLayout.sys.mjs b/browser/components/customizableui/PhoneLayout.sys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..801b9d0e5e4e7691605bdaf4552877f5e626c052
+index 0000000000000000000000000000000000000000..18fae826ed549830ee387a5ead35349a262d7a58
 --- /dev/null
 +++ b/browser/components/customizableui/PhoneLayout.sys.mjs
-@@ -0,0 +1,403 @@
+@@ -0,0 +1,405 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -121,6 +121,7 @@ index 0000000000000000000000000000000000000000..801b9d0e5e4e7691605bdaf4552877f5
 +
 +ChromeUtils.defineESModuleGetters(lazy, {
 +  BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
++  PhoneCover: "moz-src:///browser/components/customizableui/PhoneCover.sys.mjs",
 +});
 +
 +// Items of the content context menu that are useful on a phone, per target.
@@ -495,6 +496,7 @@ index 0000000000000000000000000000000000000000..801b9d0e5e4e7691605bdaf4552877f5
 +      win.gBrowser.selectedTab = tab;
 +    }
 +    win.focus();
++    lazy.PhoneCover.raise(win);
 +  },
 +};
 diff --git a/browser/components/tabbrowser/content/tabs.mjs b/browser/components/tabbrowser/content/tabs.mjs

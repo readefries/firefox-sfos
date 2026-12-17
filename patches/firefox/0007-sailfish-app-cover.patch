@@ -1,18 +1,21 @@
 diff --git a/browser/components/customizableui/PhoneCover.sys.mjs b/browser/components/customizableui/PhoneCover.sys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d0495ad3b
+index 0000000000000000000000000000000000000000..e38328aa52aede9677dcef2424db37547792b41e
 --- /dev/null
 +++ b/browser/components/customizableui/PhoneCover.sys.mjs
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,376 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 +
 +/**
-+ * The app cover of Sailfish OS, enabled by `browser.window.phone-layout.cover`:
-+ * the picture on the app's card in the home screen switcher (a tab count and
-+ * a grid of the favicons of the open tabs) and its "new tab" action button.
-+ * The picture is drawn here and shown by nsISailfishCover. It is not a
++ * The covers of Sailfish OS, enabled by `browser.window.phone-layout.cover`.
++ * Lipstick shows a card in the home screen switcher for every window, so every
++ * browser window has a cover: the picture on its card and its "new tab" action
++ * button. A regular window shows a tab count and a grid of the favicons of its
++ * tabs, a private window only its tab count (the card is visible without
++ * unlocking the browser), a pop-out window (opened by an extension) its title.
++ * The pictures are drawn here and shown by nsISailfishCover. A cover is not a
 + * browser window, so it is not part of the window lists.
 + */
 +
@@ -26,6 +29,7 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +const WIDTH = 446;
 +const HEIGHT = 714;
 +const MAX_TILES = 9;
++const MAX_TITLE_LINES = 5;
 +const COLUMNS = 3;
 +const TILE = 118;
 +const GAP = 18;
@@ -48,10 +52,7 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +}
 +
 +export const PhoneCover = {
-+  _win: null,
-+  _cover: null,
-+  _timer: null,
-+  _icons: new Map(),
++  _covers: new Map(),
 +
 +  isEnabled() {
 +    return (
@@ -61,38 +62,39 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +  },
 +
 +  /**
-+   * Starts showing a cover for a browser window. Only the first regular
-+   * window gets one; there is a single cover per app.
++   * Starts showing a cover for a browser window.
 +   *
 +   * @param {Window} win
 +   */
 +  init(win) {
-+    if (
-+      this._win ||
-+      !this.isEnabled() ||
-+      !win.toolbar.visible ||
-+      lazy.PrivateBrowsingUtils.isWindowPrivate(win)
-+    ) {
++    if (!this.isEnabled() || this._covers.has(win)) {
 +      return;
 +    }
++    let kind = lazy.PrivateBrowsingUtils.isWindowPrivate(win)
++      ? "private"
++      : win.toolbar.visible
++        ? "regular"
++        : "popout";
 +    let cover;
 +    try {
-+      cover = Cc["@mozilla.org/widget/sailfishcover;1"].getService(
++      cover = Cc["@mozilla.org/widget/sailfishcover;1"].createInstance(
 +        Ci.nsISailfishCover
 +      );
-+      cover.init(win);
++      cover.init(win, kind != "popout");
 +    } catch (e) {
 +      // Not running on Sailfish OS.
 +      return;
 +    }
-+    this._win = win;
-+    this._cover = cover;
-+    for (let type of TAB_EVENTS) {
-+      win.addEventListener(type, this);
++    if (!this._covers.size) {
++      Services.obs.addObserver(this, TOPIC_ACTION);
++      Services.obs.addObserver(this, TOPIC_QUIT);
 +    }
-+    Services.obs.addObserver(this, TOPIC_ACTION);
-+    Services.obs.addObserver(this, TOPIC_QUIT);
-+    this._scheduleUpdate(0);
++    let entry = new WindowCover(win, kind, cover);
++    this._covers.set(win, entry);
++    for (let type of TAB_EVENTS) {
++      win.addEventListener(type, entry);
++    }
++    entry.scheduleUpdate(0);
 +  },
 +
 +  /**
@@ -101,48 +103,84 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +   * @param {Window} win
 +   */
 +  uninit(win) {
-+    if (win != this._win) {
++    let entry = this._covers.get(win);
++    if (!entry) {
 +      return;
 +    }
 +    for (let type of TAB_EVENTS) {
-+      win.removeEventListener(type, this);
++      win.removeEventListener(type, entry);
 +    }
-+    Services.obs.removeObserver(this, TOPIC_ACTION);
-+    Services.obs.removeObserver(this, TOPIC_QUIT);
-+    win.clearTimeout(this._timer);
-+    this._cover.shutdown();
-+    this._win = this._cover = this._timer = null;
-+    this._icons.clear();
++    win.clearTimeout(entry.timer);
++    entry.cover.shutdown();
++    entry.cover = entry.timer = null;
++    entry.icons.clear();
++    this._covers.delete(win);
++    if (!this._covers.size) {
++      Services.obs.removeObserver(this, TOPIC_ACTION);
++      Services.obs.removeObserver(this, TOPIC_QUIT);
++    }
 +  },
 +
-+  handleEvent(event) {
-+    if (
-+      event.type == "TabAttrModified" &&
-+      !event.detail.changed.includes("image")
-+    ) {
-+      return;
++  /**
++   * Brings the window to the front of the switcher's stack, whichever window
++   * lipstick would pick for the app.
++   *
++   * @param {Window} win
++   */
++  raise(win) {
++    try {
++      this._covers.get(win)?.cover.raise();
++    } catch (e) {
++      console.error("PhoneCover raise failed", e);
 +    }
-+    this._scheduleUpdate(UPDATE_DELAY_MS);
 +  },
 +
 +  observe(subject, topic) {
 +    if (topic == TOPIC_QUIT) {
-+      this.uninit(this._win);
-+    } else if (this._win) {
-+      this._win.BrowserCommands.openTab();
-+      this._win.focus();
++      for (let win of [...this._covers.keys()]) {
++        this.uninit(win);
++      }
++      return;
++    }
++    for (let [win, entry] of this._covers) {
++      if (entry.cover == subject) {
++        win.BrowserCommands.openTab();
++        win.focus();
++        return;
++      }
 +    }
 +  },
++};
 +
-+  _scheduleUpdate(delay) {
-+    let win = this._win;
-+    win.clearTimeout(this._timer);
-+    this._timer = win.setTimeout(() => this._update(), delay);
-+  },
++class WindowCover {
++  constructor(win, kind, cover) {
++    this.win = win;
++    this.kind = kind;
++    this.cover = cover;
++    this.timer = null;
++    this.icons = new Map();
++  }
 +
-+  async _loadIcon(url) {
-+    if (!this._icons.has(url)) {
-+      let win = this._win;
++  handleEvent(event) {
++    if (
++      event.type == "TabAttrModified" &&
++      !event.detail.changed.includes("image") &&
++      !event.detail.changed.includes("label")
++    ) {
++      return;
++    }
++    this.scheduleUpdate(UPDATE_DELAY_MS);
++  }
++
++  scheduleUpdate(delay) {
++    let win = this.win;
++    win.clearTimeout(this.timer);
++    this.timer = win.setTimeout(() => this.update(), delay);
++  }
++
++  async loadIcon(url) {
++    if (!this.icons.has(url)) {
++      let win = this.win;
 +      let img = new win.Image();
 +      img.src = url;
 +      let loaded = img
@@ -152,15 +190,16 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +      let timeout = new Promise(resolve =>
 +        win.setTimeout(resolve, ICON_TIMEOUT_MS, null)
 +      );
-+      this._icons.set(url, Promise.race([loaded, timeout]));
++      this.icons.set(url, Promise.race([loaded, timeout]));
 +    }
-+    return this._icons.get(url);
-+  },
++    return this.icons.get(url);
++  }
 +
 +  /**
 +   * The tabs to show: the first ones, and the selected tab if it is further.
 +   */
-+  _tilesTabs(win) {
++  tilesTabs() {
++    let win = this.win;
 +    let tabs = win.gBrowser.tabs.filter(t => !t.closing);
 +    let shown = tabs.slice(0, MAX_TILES);
 +    let selected = win.gBrowser.selectedTab;
@@ -168,49 +207,117 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +      shown[MAX_TILES - 1] = selected;
 +    }
 +    return { tabs, shown };
-+  },
++  }
 +
-+  async _update() {
-+    let win = this._win;
-+    if (!win || win.closed) {
-+      return;
-+    }
-+    let { tabs, shown } = this._tilesTabs(win);
-+    let selected = win.gBrowser.selectedTab;
-+    let icons = await Promise.all(
-+      shown.map(async tab => {
-+        let url = tab.image;
-+        return url ? this._loadIcon(url) : null;
-+      })
-+    );
-+    let fallback = await this._loadIcon(DEFAULT_ICON);
-+    if (this._win != win || win.closed) {
-+      return;
-+    }
-+    // Gone icons would otherwise be kept for ever.
-+    let used = new Set(shown.map(t => t.image).concat(DEFAULT_ICON));
-+    for (let url of this._icons.keys()) {
-+      if (!used.has(url)) {
-+        this._icons.delete(url);
-+      }
-+    }
-+
-+    let canvas = win.document.createElementNS(XHTML_NS, "canvas");
++  newCanvas(top, bottom) {
++    let canvas = this.win.document.createElementNS(XHTML_NS, "canvas");
 +    canvas.width = WIDTH;
 +    canvas.height = HEIGHT;
 +    let ctx = canvas.getContext("2d");
-+
 +    let gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-+    gradient.addColorStop(0, "#2b2a33");
-+    gradient.addColorStop(1, "#15141a");
++    gradient.addColorStop(0, top);
++    gradient.addColorStop(1, bottom);
 +    ctx.fillStyle = gradient;
 +    ctx.fillRect(0, 0, WIDTH, HEIGHT);
++    return ctx;
++  }
 +
++  send(ctx) {
++    let { data } = ctx.getImageData(0, 0, WIDTH, HEIGHT);
++    try {
++      this.cover?.update(WIDTH, HEIGHT, data);
++    } catch (e) {
++      console.error("PhoneCover update failed", e);
++    }
++  }
++
++  async update() {
++    let win = this.win;
++    if (!this.cover || win.closed) {
++      return;
++    }
++    if (this.kind == "private") {
++      this.drawPrivate();
++    } else if (this.kind == "popout") {
++      this.drawPopout();
++    } else {
++      await this.drawRegular();
++    }
++  }
++
++  drawCount(ctx, count) {
 +    ctx.fillStyle = "#fbfbfe";
 +    ctx.textAlign = "center";
 +    ctx.textBaseline = "alphabetic";
 +    ctx.font = "bold 84px sans-serif";
-+    ctx.fillText(String(tabs.length), WIDTH / 2, 112);
++    ctx.fillText(String(count), WIDTH / 2, 112);
++  }
++
++  drawPrivate() {
++    let ctx = this.newCanvas("#4b2a7a", "#1c0f33");
++    this.drawCount(ctx, this.win.gBrowser.tabs.filter(t => !t.closing).length);
++    ctx.fillStyle = "#fbfbfe";
++    ctx.font = "bold 48px sans-serif";
++    ctx.fillText("Private", WIDTH / 2, GRID_TOP + 150);
++    ctx.fillText("browsing", WIDTH / 2, GRID_TOP + 210);
++    this.send(ctx);
++  }
++
++  drawPopout() {
++    let win = this.win;
++    let ctx = this.newCanvas("#2b2a33", "#15141a");
++    let title = win.gBrowser.selectedTab?.label || win.document.title;
++    ctx.fillStyle = "#fbfbfe";
++    ctx.textAlign = "center";
++    ctx.textBaseline = "alphabetic";
++    ctx.font = "bold 44px sans-serif";
++    let words = title.split(/\s+/);
++    let line = "";
++    let y = GRID_TOP + 60;
++    let lines = 0;
++    for (let word of words) {
++      let next = line ? line + " " + word : word;
++      if (line && ctx.measureText(next).width > WIDTH - 2 * GAP) {
++        ctx.fillText(line, WIDTH / 2, y);
++        y += 56;
++        line = word;
++        if (++lines == MAX_TITLE_LINES) {
++          break;
++        }
++      } else {
++        line = next;
++      }
++    }
++    if (lines < MAX_TITLE_LINES) {
++      ctx.fillText(line, WIDTH / 2, y);
++    }
++    this.send(ctx);
++  }
++
++  async drawRegular() {
++    let win = this.win;
++    let { tabs, shown } = this.tilesTabs();
++    let selected = win.gBrowser.selectedTab;
++    let icons = await Promise.all(
++      shown.map(async tab => {
++        let url = tab.image;
++        return url ? this.loadIcon(url) : null;
++      })
++    );
++    let fallback = await this.loadIcon(DEFAULT_ICON);
++    if (!this.cover || win.closed) {
++      return;
++    }
++    // Gone icons would otherwise be kept for ever.
++    let used = new Set(shown.map(t => t.image).concat(DEFAULT_ICON));
++    for (let url of this.icons.keys()) {
++      if (!used.has(url)) {
++        this.icons.delete(url);
++      }
++    }
++
++    let ctx = this.newCanvas("#2b2a33", "#15141a");
++    this.drawCount(ctx, tabs.length);
 +
 +    let left = (WIDTH - COLUMNS * TILE - (COLUMNS - 1) * GAP) / 2;
 +    shown.forEach((tab, i) => {
@@ -235,7 +342,7 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +        );
 +      } else if (tab.linkedBrowser?.currentURI?.schemeIs("http") ||
 +                 tab.linkedBrowser?.currentURI?.schemeIs("https")) {
-+        this._drawLetter(ctx, x, y, tab);
++        this.drawLetter(ctx, x, y, tab);
 +      } else if (fallback) {
 +        ctx.drawImage(
 +          fallback,
@@ -245,19 +352,14 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +          ICON_SIZE
 +        );
 +      } else {
-+        this._drawLetter(ctx, x, y, tab);
++        this.drawLetter(ctx, x, y, tab);
 +      }
 +    });
 +
-+    let { data } = ctx.getImageData(0, 0, WIDTH, HEIGHT);
-+    try {
-+      this._cover.update(WIDTH, HEIGHT, data);
-+    } catch (e) {
-+      console.error("PhoneCover update failed", e);
-+    }
-+  },
++    this.send(ctx);
++  }
 +
-+  _drawLetter(ctx, x, y, tab) {
++  drawLetter(ctx, x, y, tab) {
 +    let host = "";
 +    try {
 +      host = tab.linkedBrowser.currentURI.host;
@@ -276,14 +378,14 @@ index 0000000000000000000000000000000000000000..add7b2b92088a03e480e837583955e5d
 +    ctx.textAlign = "center";
 +    ctx.textBaseline = "middle";
 +    ctx.fillText(letter, x + TILE / 2, y + TILE / 2 + 2);
-+  },
-+};
++  }
++}
 diff --git a/widget/gtk/SailfishCover.cpp b/widget/gtk/SailfishCover.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a10531594242d99e659
+index 0000000000000000000000000000000000000000..6b50c66d189619185899d92b2d1b286c49c90346
 --- /dev/null
 +++ b/widget/gtk/SailfishCover.cpp
-@@ -0,0 +1,518 @@
+@@ -0,0 +1,542 @@
 +/* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -317,9 +419,8 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +#define LOG(...) MOZ_LOG(gSailfishCoverLog, LogLevel::Debug, (__VA_ARGS__))
 +
 +// Window ids are local to the client; the main window refers to the cover by
-+// "__winref:<id>".
-+static constexpr uint64_t kMainWinId = 1;
-+static constexpr uint64_t kCoverWinId = 2;
++// "__winref:<id>". Every cover instance takes two new ones.
++static uint32_t sNextWinId = 1;
 +static constexpr int kCoverWidth = 446;
 +static constexpr int kCoverHeight = 714;
 +static const char kActionXml[] =
@@ -401,7 +502,10 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +
 +NS_IMPL_ISUPPORTS(SailfishCover, nsISailfishCover)
 +
-+SailfishCover::~SailfishCover() { Shutdown(); }
++SailfishCover::~SailfishCover() {
++  mDestroying = true;
++  Shutdown();
++}
 +
 +void SailfishCover::OnRegistryGlobal(void* aData, wl_registry* aRegistry,
 +                                     uint32_t aName, const char* aInterface,
@@ -477,7 +581,7 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +  if (surface) {
 +    mCoverSurface = qt_surface_extension_get_extended_surface(mExtension, surface);
 +    AddLogListener(mCoverSurface, "cover");
-+    SetIdProperty(mCoverSurface, "WINID", kCoverWinId);
++    SetIdProperty(mCoverSurface, "WINID", mCoverWinId);
 +    SetStringProperty(mCoverSurface, "CATEGORY", "cover"_ns);
 +    SetBoolProperty(mCoverSurface, "TRANSPARENT", false);
 +  }
@@ -539,11 +643,11 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +  }
 +  mMainSurface = qt_surface_extension_get_extended_surface(mExtension, aSurface);
 +  AddLogListener(mMainSurface, "main");
-+  SetIdProperty(mMainSurface, "WINID", kMainWinId);
++  SetIdProperty(mMainSurface, "WINID", mMainWinId);
 +  SetStringProperty(mMainSurface, "SAILFISH_COVER_WINDOW",
-+                    nsPrintfCString("__winref:%d", int(kCoverWinId)));
++                    nsPrintfCString("__winref:%u", mCoverWinId));
 +  SetBoolProperty(mMainSurface, "SAILFISH_HAVE_COVER", true);
-+  if (!mActionName.IsEmpty()) {
++  if (mWithAction && !mActionName.IsEmpty()) {
 +    nsAutoCString action(mActionName);
 +    action.AppendLiteral("\ntrigger\n0\nimage://theme/icon-cover-new\n0");
 +    SetStringProperty(mMainSurface, "_APP_COVER_ACTION", action);
@@ -664,7 +768,8 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +  if (nsCOMPtr<nsIObserverService> obs = services::GetObserverService()) {
 +    nsAutoString data;
 +    data.AppendInt(aId);
-+    obs->NotifyObservers(nullptr, "sfos-cover-action", data.get());
++    obs->NotifyObservers(static_cast<nsISailfishCover*>(this),
++                         "sfos-cover-action", data.get());
 +  }
 +}
 +
@@ -673,7 +778,8 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +void SailfishCover::OwnActionName() {
 +  mActionName.AssignLiteral("org.sailfishos.coveraction.nl.readefries.firefox_sfos.pid");
 +  mActionName.AppendInt(int32_t(getpid()));
-+  mActionName.AppendLiteral(".id1");
++  mActionName.AppendLiteral(".id");
++  mActionName.AppendInt(int32_t(mMainWinId));
 +  mNameOwnerId =
 +      g_bus_own_name(G_BUS_TYPE_SESSION, mActionName.get(),
 +                     G_BUS_NAME_OWNER_FLAGS_NONE, OnBusAcquired, nullptr,
@@ -685,15 +791,15 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +}
 +
 +NS_IMETHODIMP
-+SailfishCover::Init(mozIDOMWindowProxy* aMainWindow) {
-+  NS_ENSURE_ARG_POINTER(aMainWindow);
++SailfishCover::Init(mozIDOMWindowProxy* aWindow, bool aWithAction) {
++  NS_ENSURE_ARG_POINTER(aWindow);
 +  NS_ENSURE_TRUE(!mMainWidget, NS_ERROR_ALREADY_INITIALIZED);
 +  GdkDisplay* display = gdk_display_get_default();
 +  NS_ENSURE_TRUE(display && GDK_IS_WAYLAND_DISPLAY(display),
 +                 NS_ERROR_NOT_AVAILABLE);
 +
 +  RefPtr<nsIWidget> widget = widget::WidgetUtils::DOMWindowToWidget(
-+      nsPIDOMWindowOuter::From(aMainWindow));
++      nsPIDOMWindowOuter::From(aWindow));
 +  NS_ENSURE_TRUE(widget, NS_ERROR_FAILURE);
 +  auto* shell =
 +      static_cast<GtkWidget*>(widget->GetNativeData(NS_NATIVE_SHELLWIDGET));
@@ -703,11 +809,25 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +
 +  mMainWidget = widget;
 +  mShuttingDown = false;
++  mMainWinId = sNextWinId++;
++  mCoverWinId = sNextWinId++;
++  mWithAction = aWithAction;
 +  CreateCoverWindow();
-+  OwnActionName();
++  if (mWithAction) {
++    OwnActionName();
++  }
 +  EnsureMainTags();
 +  SLOG("init: main %p cover %p action %s", mMainSurface, mCoverSurface,
 +       mActionName.get());
++  return NS_OK;
++}
++
++NS_IMETHODIMP
++SailfishCover::Raise() {
++  NS_ENSURE_TRUE(mMainWidget && !mShuttingDown, NS_ERROR_NOT_INITIALIZED);
++  EnsureMainTags();
++  NS_ENSURE_TRUE(mMainSurface, NS_ERROR_NOT_AVAILABLE);
++  qt_extended_surface_raise(mMainSurface);
 +  return NS_OK;
 +}
 +
@@ -800,14 +920,20 @@ index 0000000000000000000000000000000000000000..4d726e90a2931d4ea6133a1053159424
 +    cairo_surface_destroy(mImage);
 +    mImage = nullptr;
 +  }
++  if (mMainWinId && !mPinned && !mDestroying) {
++    // A D-Bus call in flight may still have an idle callback with a pointer to
++    // this on the main thread, so a cover that was in use is never freed.
++    mPinned = true;
++    NS_ADDREF_THIS();
++  }
 +  return NS_OK;
 +}
 diff --git a/widget/gtk/SailfishCover.h b/widget/gtk/SailfishCover.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..c3b6fed65674dfc6734e70bdf1803a17582b8e6d
+index 0000000000000000000000000000000000000000..f582d8ea6561f2082b1bc8beced9a00829f20aec
 --- /dev/null
 +++ b/widget/gtk/SailfishCover.h
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,98 @@
 +/* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -829,13 +955,15 @@ index 0000000000000000000000000000000000000000..c3b6fed65674dfc6734e70bdf1803a17
 +struct wl_surface;
 +
 +/**
-+ * The app cover of Sailfish OS (lipstick). Lipstick has no API for it: the
-+ * app creates a second toplevel, tags it with Qt surface extension properties
-+ * and lipstick shows that window on the app's card instead of a snapshot of
-+ * the main window. The cover is drawn by GTK onto the toplevel's own surface
++ * The cover of a window on Sailfish OS (lipstick). Lipstick has no API for it:
++ * the app creates a second toplevel, tags it with Qt surface extension
++ * properties and lipstick shows that window on the window's card instead of a
++ * snapshot of it. Each instance covers one window. The cover is drawn by GTK onto the toplevel's own surface
 + * because lipstick ignores subsurfaces, which is where Gecko draws.
 + * The cover action button is a D-Bus object whose name is announced in a
-+ * property of the main window's surface.
++ * property of the main window's surface. Window ids are local to the client,
++ * and lipstick pairs a window and its cover by them, so each instance has
++ * its own two.
 + */
 +class SailfishCover final : public nsISailfishCover {
 + public:
@@ -880,6 +1008,11 @@ index 0000000000000000000000000000000000000000..c3b6fed65674dfc6734e70bdf1803a17
 +  void OwnActionName();
 +  void OnAction(int32_t aId);
 +
++  uint32_t mMainWinId = 0;
++  uint32_t mCoverWinId = 0;
++  bool mWithAction = false;
++  bool mPinned = false;
++  bool mDestroying = false;
 +  qt_surface_extension* mExtension = nullptr;
 +  qt_extended_surface* mMainSurface = nullptr;
 +  qt_extended_surface* mCoverSurface = nullptr;
@@ -1285,10 +1418,10 @@ index 3e2105ee14212bca56344ea7342322c34d625795..214865d9e86d2447a52b4e4242077f6b
  elif toolkit == "windows":
 diff --git a/widget/nsISailfishCover.idl b/widget/nsISailfishCover.idl
 new file mode 100644
-index 0000000000000000000000000000000000000000..6053ddfc19eec34a6f41718328f1fec80a55968d
+index 0000000000000000000000000000000000000000..b6793eb4ef1ac550454a9924890f9164114a12ff
 --- /dev/null
 +++ b/widget/nsISailfishCover.idl
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,43 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -1298,20 +1431,26 @@ index 0000000000000000000000000000000000000000..6053ddfc19eec34a6f41718328f1fec8
 +interface mozIDOMWindowProxy;
 +
 +/**
-+ * The application cover of Sailfish OS: the picture and the action button
-+ * lipstick shows on the app's card in the home screen switcher.
++ * The cover of one window of the app on Sailfish OS: the picture and the
++ * action button lipstick shows on the window's card in the home screen
++ * switcher. Lipstick makes a card for every toplevel, so every window that
++ * should have a cover needs its own instance (createInstance).
 + *
-+ * Notifies "sfos-cover-action" (data: the action id) when the cover action is
-+ * triggered.
++ * Notifies "sfos-cover-action" (subject: this cover, data: the action id)
++ * when the cover action is triggered.
 + */
 +[scriptable, uuid(2983ecad-99f5-46f9-9c96-490076d93b40)]
 +interface nsISailfishCover : nsISupports
 +{
 +  /**
-+   * Makes lipstick use a cover for aMainWindow's card and creates the cover
-+   * window and the cover action. Fails when the display is not lipstick.
++   * Makes lipstick use a cover for aWindow's card and creates the cover
++   * window and, if aWithAction, the cover action. Fails when the display is
++   * not lipstick.
 +   */
-+  void init(in mozIDOMWindowProxy aMainWindow);
++  void init(in mozIDOMWindowProxy aWindow, in boolean aWithAction);
++
++  /** Asks lipstick to bring the cover's window to the front. */
++  void raise();
 +
 +  /**
 +   * Replaces the cover picture.

@@ -50,3 +50,4 @@
 0006-fenix-style-ui.patch layout/xul/*
 0006-fenix-style-ui.patch modules/libpref/init/StaticPrefList.yaml
 0006-fenix-style-ui.patch toolkit/themes/*
+0009-cubeb-pulse-optional-no-restore-id.patch third_party/rust/cubeb-pulse/*
