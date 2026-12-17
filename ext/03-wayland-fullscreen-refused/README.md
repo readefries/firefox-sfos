@@ -86,3 +86,11 @@ CORRECTION: the 'alternative upstream route' (IsFullscreenSupported() via wm_cap
 - [ ] Re-check Bugzilla for duplicates (searches in this README were done on the day the chunk was written).
 - [ ] Run `./mach format` and `./mach lint` on the touched files; build on desktop Linux (x86_64), not only the cross build.
 - [ ] Do not attach `evidence/` files with device paths or user names; they are internal.
+
+## Phone validation of D353166 (2026-12-17)
+Series build with D353166 ported on top (downstream `widget.wayland.emulate-fullscreen` forced false), Jolla Phone, lipstick ignoring `set_fullscreen`.
+Chrome `window.fullScreen = true/false`, polling `window.windowState` (1 = normal, 4 = fullscreen):
+- `widget.wayland.emulate-refused-fullscreen=false`: stays normal for 3 s (request pending, compositor never answers), set_fullscreen sent once.
+- `=true`: fullscreen reported at ~1.0-1.3 s after the request; leaving reports normal ~1 s after `unset`. So the 1 s timer works as designed on lipstick.
+Desktop (sway) mochitests `browser-fullscreen`: no pref-related regressions; failures `from_minimize`, `newwindow`, `warning`, `content_size` (timeout) occur in both pref states; `bug1620341` and `window_open` are flaky in both.
+Not covered: real touch/fullscreen video UI; the downstream series still carries its own `emulate-fullscreen` implementation (0002), not replaced yet.
