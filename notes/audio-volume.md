@@ -73,3 +73,10 @@ the volume keys even though they have `media.role = x-maemo`. Steps: play a stre
 `PULSE_PROP="module-stream-restore.id=foo"` (e.g. pacat), change `CurrentStep` of `com.Meego.MainVolume2`; the
 stream stays at 100% while a default stream follows. Expected: main volume applies to all `x-maemo` role streams
 regardless of the restore id.
+
+## Phone verification (2026-12-17, build with 0009, ~/ffsfos-fs)
+Looping tone page, `pactl list sink-inputs`, main volume step unchanged between runs:
+- Stream of the new build with `CUBEB_PULSE_NO_STREAM_RESTORE_ID=1`: restore id `sink-input-by-media-role:x-maemo`, volume 44% (same as Moira, i.e. follows the rocker step).
+- Stream of an older Firefox (without the fix) running at the same time: id `cubeb-output-v1:Nightly`, 100%.
+Note: cargo does not notice edits of vendored crates; the objdir's `build/cubeb-sys`, `build/cubeb`, `build/cubeb-backend`, `build/cubeb-core` dirs and `libgkrust.a` had to be removed to force the rebuild. The compiled backend is `third_party/rust/cubeb-pulse` (not the copy under cubeb-sys).
+Still to do: a physical rocker press, and the launcher (`rpm/launcher.c`) path in a real RPM install.
