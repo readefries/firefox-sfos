@@ -68,3 +68,15 @@ Firefox<->Firefox tested), PRIMARY, images/HTML flavors. They share the same set
   or replacement was made; phone untouched. Still to do: compare `rpm -q qt5-qtwayland-wayland_egl` on the device, back up
   /usr/lib64/libQt5Compositor.so.5.6.3, install, restart lipstick, run ~/ffsfos-clipfix with can-store=true and check no
   `wl_data_source.cancelled`, A->B paste, and copy A then copy B still cancels A.
+
+## qtwayland PR #6 (protocol-updates) on the phone (2026-12-17) - BUILT, NOT INSTALLED
+- Direction changed: clipboard guard (fedbf75) dropped (abranson: GTK3 client issue). Now validating sailfishos/qtwayland PR #6
+  (wl_compositor v4, multi-resource focus; lipstick#101/#77).
+- PR #6 head (6462338) is based directly on tag `sailfishos/5.6.3+git6` (f377218), which is the device version
+  (qt5-qtwayland-wayland_egl 5.6.3+git6-1.11.2.jolla), so no rebase needed.
+- Built for aarch64 via sfos-fx / `mb2 -t SailfishOS-5.2.0.15-aarch64 build`; artifacts and extracted lib
+  (sha256 cc601e04...1588) in ~/git/worktrees/qtwayland-build-pr6/. Device original lib sha256 e0d36b4e...9288.
+- Blocked: no non-interactive root on the phone (`devel-su` fails without a tty/password, no sudo, no root ssh key).
+  Per the safety rules nothing was backed up, installed, or restarted; phone untouched.
+- To do once someone provides root: back up /usr/lib64/libQt5Compositor.so.5.6.3, copy the built lib in, `systemctl --user restart lipstick`,
+  record WAYLAND_DEBUG (wl_compositor version, wl_seat/keyboard/pointer/touch resources) before/after, restore if anything breaks.
