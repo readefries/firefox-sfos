@@ -47,6 +47,8 @@ int main(int argc, char** argv) {
   setenv("MOZ_DBUS_APP_NAME", "firefox_sfos", 1);
   setenv("GDK_BACKEND", "wayland", 1);
   setenv("MOZ_ENABLE_WAYLAND", "1", 1);
+  /* keep the default stream-restore key so the hardware volume keys reach Firefox audio */
+  setenv("CUBEB_PULSE_NO_STREAM_RESTORE_ID", "1", 1);
   setenv("GTK_PATH", D "/sfoslib/gtk-3.0", 1);
   setenv("GDK_PIXBUF_MODULE_FILE", "/dev/null", 1);
   setenv("GTK_IM_MODULE", "maliit", 1);
