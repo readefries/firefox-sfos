@@ -417,3 +417,9 @@ ADDITIONAL INFORMATION:
 =======================
 Attach: ext/14 README. Missing globals worth considering at the same time: zwp_primary_selection_device_manager_v1 (PRIMARY is app-local), xdg_toplevel_icon_v1.
 ```
+
+---
+
+## Filed 2026-12-17 (sailfishos/lipstick, GitHub issues instead of the forum)
+
+Reports 1-9 are sailfishos/lipstick#99 to #107 in that order (popup touch #99, clipboard #100, seat resources #101, configure/fullscreen #102, rotation #103, raise/activation #104, cover #105, text-input #106, OSK after popup #107). Report 10 was added as a comment on sailfishos/lipstick#77.
