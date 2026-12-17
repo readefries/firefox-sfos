@@ -121,3 +121,4 @@ Not yet tested: plain app-icon tap (raiseProcessWindow), extension `windows.crea
 - A `windows.create({type:"popup"})` window (test extension, about:blank, title "New Tab") gets its own cover/card with its own `WINID`; seen by the user as a second card.
 - The Bitwarden extension's pop-out window also gets its own card and is usable as a separate window (user-tested).
 - Still untested: plain app-icon tap with several windows (lipstick `raiseProcessWindow`), cards while the app is backgrounded.
+- User-tested: with the extension pop-out (Bitwarden) and a normal window open, each card raises its own window.
