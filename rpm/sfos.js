@@ -48,5 +48,6 @@ pref("widget.wayland.redirect-touch-to-popup", true);
 pref("widget.wayland.keep-popups-on-focus-transfer", true);
 pref("widget.wayland.emulate-fullscreen", true);
 pref("widget.wayland.clipboard.can-store", false);
+pref("widget.wayland.emulate-refused-fullscreen", true);
 // about:/chrome/moz-extension pages lay out at the window width.
 pref("dom.meta-viewport.ignore-in-internal-pages", true);
