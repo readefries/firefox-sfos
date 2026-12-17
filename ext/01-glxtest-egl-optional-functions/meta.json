@@ -21,7 +21,7 @@
   "files": [
     "toolkit/xre/gfxtest/glxtest.cpp"
   ],
-  "status": "submitted for review (D352779, r=stransky)",
+  "status": "approved, set to merge 2026-12-17 (D352779, r=stransky)",
   "readiness": "high",
   "depends_on": [],
   "snapshot": false,

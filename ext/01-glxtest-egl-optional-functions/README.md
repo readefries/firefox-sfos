@@ -3,7 +3,7 @@
 - **Suggested Product::Component:** Core :: Widget: Gtk (derive/confirm with `./mach file-info bugzilla-component toolkit/xre/gfxtest/glxtest.cpp`)
 - **Summary (bug title):** WebRender is blocked (GLXTEST_FAILED) on EGL implementations without eglQueryDeviceStringEXT
 - **Type / severity guess:** defect / S3
-- **Status:** submitted for review: bug 2104811, D352779, r=stransky  (readiness: high)
+- **Status:** approved, set to merge 2026-12-17: bug 2104811, D352779, r=stransky  (readiness: high)
 - **Depends on:** none
 - **Filing advice:** New bug; mention 1640053 (origin of the code) and 1751238 (same function family) as See Also.
 - **Files:** `toolkit/xre/gfxtest/glxtest.cpp`
