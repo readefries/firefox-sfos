@@ -94,3 +94,8 @@ Chrome `window.fullScreen = true/false`, polling `window.windowState` (1 = norma
 - `=true`: fullscreen reported at ~1.0-1.3 s after the request; leaving reports normal ~1 s after `unset`. So the 1 s timer works as designed on lipstick.
 Desktop (sway) mochitests `browser-fullscreen`: no pref-related regressions; failures `from_minimize`, `newwindow`, `warning`, `content_size` (timeout) occur in both pref states; `bug1620341` and `window_open` are flaky in both.
 Not covered: real touch/fullscreen video UI; the downstream series still carries its own `emulate-fullscreen` implementation (0002), not replaced yet.
+
+### Re-verified on device 2026-12-18
+Fresh `~/ffsfos-fs` run with the pref-gated build (libxul.so 2026-12-18, downstream `emulate-fullscreen` forced false), Jolla Phone, lipstick ignoring `set_fullscreen`. Same Marionette sequence (`window.fullScreen = true/false`, polling `window.windowState`):
+- pref `false`: windowState stays 1 (normal) through +3.0 s after the request; `set_fullscreen` sent once, never answered.
+- pref `true`: windowState 4 (fullscreen) first seen at +1.3 s, stable through +3.0 s; on leave, back to 1 at +1.3 s. `WAYLAND_DEBUG` shows one `set_fullscreen`/`unset_fullscreen`; `MOZ_LOG=Widget:5` shows `nsWindow::EmulateRefusedFullscreen: no answer to fullscreen 1` and `... 0`. Matches the 2026-12-17 results exactly.
