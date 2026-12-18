@@ -1,8 +1,8 @@
 diff --git a/widget/gtk/WaylandSurface.cpp b/widget/gtk/WaylandSurface.cpp
-index 73616294b7641929d5cebfb20c9eb6c658e537b3..83ee4b6a3ffc3314695e8ad12c0d738290ea104d 100644
+index 3a3978ff0233af4387928b22673e3cf019700a36..fef15c44df95a700af9598b992c1bd240394aaec 100644
 --- a/widget/gtk/WaylandSurface.cpp
 +++ b/widget/gtk/WaylandSurface.cpp
-@@ -1268,6 +1268,17 @@ void WaylandSurface::ApplyEGLWindowSize(LayoutDeviceIntSize aEGLWindowSize) {
+@@ -1271,6 +1271,17 @@ void WaylandSurface::ApplyEGLWindowSize(LayoutDeviceIntSize aEGLWindowSize) {
    }
  }
  
@@ -20,7 +20,7 @@ index 73616294b7641929d5cebfb20c9eb6c658e537b3..83ee4b6a3ffc3314695e8ad12c0d7382
  void WaylandSurface::InvalidateRegionLocked(
      const WaylandSurfaceLock& aProofOfLock,
      const gfx::IntRegion& aInvalidRegion) {
-@@ -1276,14 +1287,14 @@ void WaylandSurface::InvalidateRegionLocked(
+@@ -1279,14 +1290,14 @@ void WaylandSurface::InvalidateRegionLocked(
  
    for (auto iter = aInvalidRegion.RectIter(); !iter.Done(); iter.Next()) {
      gfx::IntRect r = iter.Get();
@@ -38,10 +38,10 @@ index 73616294b7641929d5cebfb20c9eb6c658e537b3..83ee4b6a3ffc3314695e8ad12c0d7382
  }
  
 diff --git a/widget/gtk/nsWaylandDisplay.cpp b/widget/gtk/nsWaylandDisplay.cpp
-index cf13513be6d2fa9a1d635c3a7a10e038454caba0..f48a859c0974970e6276eaa45707b9a0382d4963 100644
+index 4ed5bd2ef6a26a1375eab20be99764a56aedcd10..5355dcb4fab67f875c657d4be539ffb042f8266d 100644
 --- a/widget/gtk/nsWaylandDisplay.cpp
 +++ b/widget/gtk/nsWaylandDisplay.cpp
-@@ -337,6 +337,20 @@ static void seat_handle_capabilities(void* data, struct wl_seat* seat,
+@@ -344,6 +344,20 @@ static void seat_handle_capabilities(void* data, struct wl_seat* seat,
      return;
    }
  
@@ -62,7 +62,7 @@ index cf13513be6d2fa9a1d635c3a7a10e038454caba0..f48a859c0974970e6276eaa45707b9a0
    if ((caps & WL_SEAT_CAPABILITY_POINTER) && !display->GetPointer()) {
      display->SetPointer(wl_seat_get_pointer(seat));
    } else if (!(caps & WL_SEAT_CAPABILITY_POINTER) && display->GetPointer()) {
-@@ -386,6 +400,10 @@ void nsWaylandDisplay::RemoveSeat(int aSeatId) {
+@@ -393,6 +407,10 @@ void nsWaylandDisplay::RemoveSeat(int aSeatId) {
  static void keyboard_handle_keymap(void* data, struct wl_keyboard* wl_keyboard,
                                     uint32_t format, int fd, uint32_t size) {
    KeymapWrapper::HandleKeymap(format, fd, size);
@@ -73,7 +73,7 @@ index cf13513be6d2fa9a1d635c3a7a10e038454caba0..f48a859c0974970e6276eaa45707b9a0
  }
  
  static void keyboard_handle_enter(void* data, struct wl_keyboard* keyboard,
-@@ -430,7 +448,7 @@ void nsWaylandDisplay::SetKeyboard(wl_keyboard* aKeyboard) {
+@@ -437,7 +455,7 @@ void nsWaylandDisplay::SetKeyboard(wl_keyboard* aKeyboard) {
    MOZ_ASSERT(aKeyboard);
    MOZ_DIAGNOSTIC_ASSERT(!mKeyboard);
    mKeyboard = aKeyboard;
@@ -82,7 +82,7 @@ index cf13513be6d2fa9a1d635c3a7a10e038454caba0..f48a859c0974970e6276eaa45707b9a0
  }
  
  void nsWaylandDisplay::ClearKeyboard() {
-@@ -441,6 +459,13 @@ void nsWaylandDisplay::ClearKeyboard() {
+@@ -448,6 +466,13 @@ void nsWaylandDisplay::ClearKeyboard() {
    }
  }
  
@@ -96,7 +96,7 @@ index cf13513be6d2fa9a1d635c3a7a10e038454caba0..f48a859c0974970e6276eaa45707b9a0
  static void touch_handle_down(void* data, struct wl_touch* touch,
                                uint32_t serial, uint32_t time,
                                struct wl_surface* surface, int32_t id,
-@@ -897,11 +922,12 @@ static void global_registry_handler(void* data, wl_registry* registry,
+@@ -904,11 +929,12 @@ static void global_registry_handler(void* data, wl_registry* registry,
      auto* pointer_constraints = WaylandRegistryBind<zwp_pointer_constraints_v1>(
          registry, id, &zwp_pointer_constraints_v1_interface, 1);
      display->SetPointerConstraints(pointer_constraints);
@@ -113,10 +113,10 @@ index cf13513be6d2fa9a1d635c3a7a10e038454caba0..f48a859c0974970e6276eaa45707b9a0
    } else if (iface.EqualsLiteral("wl_subcompositor")) {
      auto* subcompositor = WaylandRegistryBind<wl_subcompositor>(
 diff --git a/widget/gtk/nsWaylandDisplay.h b/widget/gtk/nsWaylandDisplay.h
-index f18e92a20ffb9b399557fd9a1cfaf8338fc83b32..3be23799b5be6821869d250cddc500a2ab105569 100644
+index 8e03906a7f0ba509d1074e1f4269d7d3ae53d4a5..78ae7e2726c5accea2a9ce2a95511fea0000869a 100644
 --- a/widget/gtk/nsWaylandDisplay.h
 +++ b/widget/gtk/nsWaylandDisplay.h
-@@ -104,6 +104,14 @@ class nsWaylandDisplay {
+@@ -111,6 +111,14 @@ class nsWaylandDisplay {
    void SetKeyboard(wl_keyboard* aKeyboard);
    wl_keyboard* GetKeyboard() { return mKeyboard; }
    void ClearKeyboard();
@@ -131,7 +131,7 @@ index f18e92a20ffb9b399557fd9a1cfaf8338fc83b32..3be23799b5be6821869d250cddc500a2
  
    wl_touch* GetTouch() { return mTouch; }
    void SetTouch(wl_touch* aTouch);
-@@ -229,6 +237,9 @@ class nsWaylandDisplay {
+@@ -248,6 +256,9 @@ class nsWaylandDisplay {
    wl_seat* mSeat = nullptr;
    int mSeatId = -1;
    wl_keyboard* mKeyboard = nullptr;

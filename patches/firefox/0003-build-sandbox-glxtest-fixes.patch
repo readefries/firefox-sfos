@@ -18,28 +18,3 @@ index 127225f7727de8ff61c0c8aacf408d33f77c1143..fd7abd6aae0525b2a57ddb8b8de6735a
  // Only `Output` below cares about this, and only on Windows, where it decides
  // whether to pop up a message box.
  #if defined(MOZ_BACKGROUNDTASKS) && defined(XP_WIN) && !MOZ_WINCONSOLE
-diff --git a/toolkit/xre/gfxtest/glxtest.cpp b/toolkit/xre/gfxtest/glxtest.cpp
-index a77fc94efec3b53daea0bf83859df2a285c97377..42f6dd830eef7683f9ebf17d1db12239ba153a3e 100644
---- a/toolkit/xre/gfxtest/glxtest.cpp
-+++ b/toolkit/xre/gfxtest/glxtest.cpp
-@@ -470,7 +470,7 @@ static bool get_egl_gl_status(EGLDisplay dpy,
-   log("GLX_TEST: get_egl_gl_status start\n");
- 
-   if (!eglChooseConfig || !eglCreateContext || !eglDestroyContext ||
--      !eglMakeCurrent || !eglQueryDeviceStringEXT) {
-+      !eglMakeCurrent) {
-     record_warning("libEGL missing methods for GL test");
-     return false;
-   }
-@@ -570,8 +570,9 @@ static bool get_egl_gl_status(EGLDisplay dpy,
-   }
- 
-   EGLDeviceEXT device;
--  if (eglQueryDisplayAttribEXT(dpy, EGL_DEVICE_EXT, (EGLAttrib*)&device) ==
--      EGL_TRUE) {
-+  if (eglQueryDeviceStringEXT && eglQueryDisplayAttribEXT &&
-+      eglQueryDisplayAttribEXT(dpy, EGL_DEVICE_EXT, (EGLAttrib*)&device) ==
-+          EGL_TRUE) {
-     const char* deviceExtensions =
-         eglQueryDeviceStringEXT(device, EGL_EXTENSIONS);
-     if (deviceExtensions &&

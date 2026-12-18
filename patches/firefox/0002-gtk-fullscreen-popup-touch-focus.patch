@@ -19,7 +19,7 @@ index cd9101506ff45bc441e66aa1d7ab9f64ed65a7ef..af6f9dd6e115eda0fd78037df7e89fb0
      ]
      SOURCE_HEADERS += [
 diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
-index fcf747529f1781b7d82a916778df200a59ad6123..ddfc4cd91441f4323ce4a4e822ca3559afb956e9 100644
+index 35b7730ae4ac25b3d8f44390db80fa55edc0cf34..1c991613a0616c6c52fa478e4099550ebca4d150 100644
 --- a/widget/gtk/nsWindow.cpp
 +++ b/widget/gtk/nsWindow.cpp
 @@ -182,8 +182,7 @@ constexpr gint kEvents =
@@ -92,7 +92,7 @@ index fcf747529f1781b7d82a916778df200a59ad6123..ddfc4cd91441f4323ce4a4e822ca3559
    if (!window) {
      return false;
 diff --git a/widget/gtk/nsWindow.h b/widget/gtk/nsWindow.h
-index fa74d62e9071ef007fdc93b93989e964eeecdd92..d02f447deb5999bc979af80d6e9e772363fcb6e5 100644
+index d669f9951be60121ae7ae2da1113bf815650e022..8caec5447645b6b3cba29b42c3c8966467a9a453 100644
 --- a/widget/gtk/nsWindow.h
 +++ b/widget/gtk/nsWindow.h
 @@ -330,8 +330,13 @@ class nsWindow : public nsIWidget {

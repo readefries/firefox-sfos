@@ -1,8 +1,8 @@
 diff --git a/dom/base/Document.cpp b/dom/base/Document.cpp
-index 0b2f5245cc06005bba208032dc638463960da71c..899b27dd742536d203c2103be86a3c9037260951 100644
+index 39362eb7606fddb4888973fa4dfa938cf2b3fef9..0946a98d01f004901d134bd61dd07890be3338f1 100644
 --- a/dom/base/Document.cpp
 +++ b/dom/base/Document.cpp
-@@ -11694,6 +11694,13 @@ nsViewportInfo Document::GetViewportInfo(const ScreenIntSize& aDisplaySize) {
+@@ -11691,6 +11691,13 @@ nsViewportInfo Document::GetViewportInfo(const ScreenIntSize& aDisplaySize) {
        // We ignore viewport meta tag etc when in fullscreen, see bug 1696717.
        return true;
      }
