@@ -79,4 +79,6 @@ Looping tone page, `pactl list sink-inputs`, main volume step unchanged between 
 - Stream of the new build with `CUBEB_PULSE_NO_STREAM_RESTORE_ID=1`: restore id `sink-input-by-media-role:x-maemo`, volume 44% (same as Moira, i.e. follows the rocker step).
 - Stream of an older Firefox (without the fix) running at the same time: id `cubeb-output-v1:Nightly`, 100%.
 Note: cargo does not notice edits of vendored crates; the objdir's `build/cubeb-sys`, `build/cubeb`, `build/cubeb-backend`, `build/cubeb-core` dirs and `libgkrust.a` had to be removed to force the rebuild. The compiled backend is `third_party/rust/cubeb-pulse` (not the copy under cubeb-sys).
-Still to do: a physical rocker press, and the launcher (`rpm/launcher.c`) path in a real RPM install.
+
+## Verified on the installed package (2026-12-18, RPM firefox-sfos-164.0a1-1.sfos99.g4be2d223d1d8)
+Installed with `devel-su rpm -Uvh --force`. Gotcha: the pre-upgrade Firefox process kept running and single-instance handover silently kept serving the old build — kill all `/opt/firefox-sfos` processes before testing. New processes carry `CUBEB_PULSE_NO_STREAM_RESTORE_ID=1` (set by the compiled `rpm/launcher.c`); the Firefox sink input then keys on `sink-input-by-media-role:x-maemo` and follows `com.Meego.MainVolume2` CurrentStep (0% -> 60% at step 6), i.e. the physical rocker. Without the env var the stream stays on `cubeb-output-v1:Nightly` at 100%.

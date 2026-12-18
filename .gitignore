@@ -16,3 +16,4 @@ notes/**/*.ja
 .env.secrets
 rpm/openurl
 rpm/raise
+obj-sfos.old/
