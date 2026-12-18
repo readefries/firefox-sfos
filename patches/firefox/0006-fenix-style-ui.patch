@@ -459,7 +459,7 @@ index 0463fafb8e9ee9db493c0acef9055de043a3b115..b92e652faf4d1b6fe0bea662f1d25bc7
        { categoryName: "browser-window-unload-begin", jsGlobal: globalThis },
        window
 diff --git a/browser/base/content/nsContextMenu.sys.mjs b/browser/base/content/nsContextMenu.sys.mjs
-index a7f0417468c36e40c2459548fcd284969b9f3bcd..dab4cca3ba8ac805a2545410ad72f4cc6776d5c1 100644
+index 00340aeb8dd4c008f885b81f29eafd319e21c5e7..51ef8a0c2567e7bef60602ebd6fe69fe4a5330f5 100644
 --- a/browser/base/content/nsContextMenu.sys.mjs
 +++ b/browser/base/content/nsContextMenu.sys.mjs
 @@ -1671,6 +1671,10 @@ export class nsContextMenu {
@@ -474,7 +474,7 @@ index a7f0417468c36e40c2459548fcd284969b9f3bcd..dab4cca3ba8ac805a2545410ad72f4cc
      this.window.openLinkIn(
        this.linkURL,
 diff --git a/browser/components/BrowserContentHandler.sys.mjs b/browser/components/BrowserContentHandler.sys.mjs
-index a6c0f4f351dc39a1dd69664c7ebeeb0630dcac4c..ebfbd15cc3e790eb12383a351f700cd22df8e168 100644
+index 76159057a7f37ffb2624f33ba8ec3e902b58d68d..31be1bea4794ef928839db754b9ca55abb0894b4 100644
 --- a/browser/components/BrowserContentHandler.sys.mjs
 +++ b/browser/components/BrowserContentHandler.sys.mjs
 @@ -20,6 +20,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
@@ -511,10 +511,10 @@ index a6c0f4f351dc39a1dd69664c7ebeeb0630dcac4c..ebfbd15cc3e790eb12383a351f700cd2
    if (!urlOrUrlList) {
      // Just pass in the defaultArgs directly. We'll use system principal on the other end.
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
-index e802b78a75fb091f371e2696390760573f2dbef1..6ea4f6c1a6bda1ae8425fdd9f9d799389257a114 100644
+index afb228c91a7467fd16e38a9d79ca259c15bb4633..92e436671c344c6a1c4e100dfadcd2d873168428 100644
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
-@@ -501,6 +501,25 @@ let JSWINDOWACTORS = {
+@@ -503,6 +503,25 @@ let JSWINDOWACTORS = {
      remoteTypes: ["privilegedabout"],
    },
  
@@ -540,7 +540,7 @@ index e802b78a75fb091f371e2696390760573f2dbef1..6ea4f6c1a6bda1ae8425fdd9f9d79938
    ContextMenu: {
      parent: {
        esModuleURI: "resource:///actors/ContextMenuParent.sys.mjs",
-@@ -510,6 +529,10 @@ let JSWINDOWACTORS = {
+@@ -512,6 +531,10 @@ let JSWINDOWACTORS = {
        esModuleURI: "resource:///actors/ContextMenuChild.sys.mjs",
        events: {
          contextmenu: { mozSystemGroup: true },
@@ -925,7 +925,7 @@ index 7c92ecc9ca9f8d78bc9cc1f672750b13f7a87f34..2fbe842e713b234f0098cd4a69aad9e1
      "ToolbarContextMenu.sys.mjs",
      "ToolbarDropHandler.sys.mjs",
 diff --git a/browser/components/customizableui/test/browser.toml b/browser/components/customizableui/test/browser.toml
-index c0b46c5b8643f44824e11e8f8f72003e3a028629..da68c9b36d0634b8eb33c33de256239525f9fe86 100644
+index 127e0bcd38e2be9d7a8608ec33c70ef1d4f09c68..fa62b174abdec9da3ff256cded96f95977352dca 100644
 --- a/browser/components/customizableui/test/browser.toml
 +++ b/browser/components/customizableui/test/browser.toml
 @@ -351,6 +351,8 @@ tags = "fullscreen"
@@ -1121,10 +1121,10 @@ index d9541ba71a1975016222da08b51aaada33eba9c9..975262b2b8e4949ea9d5e9e2e45051ca
  
      // Create a new browser in the real popup.
 diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-index f3dd1642d714cd24db9c8942d5b5a6f3d2682aee..b5dcf2fd690e63bc27234e1806e37e4ac31a0763 100644
+index 6deb3a24b4a91e151fd33ed1c386543b37fa3d19..9fc9ebccbf88cd2e5538b6919b125aee34e233dc 100644
 --- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
 +++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
-@@ -39,6 +39,8 @@ const lazy = XPCOMUtils.declareLazy({
+@@ -40,6 +40,8 @@ const lazy = XPCOMUtils.declareLazy({
    PictureInPicture:
      "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
    PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
@@ -1133,7 +1133,7 @@ index f3dd1642d714cd24db9c8942d5b5a6f3d2682aee..b5dcf2fd690e63bc27234e1806e37e4a
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ReducedProtectionNotification:
      "resource:///modules/ReducedProtectionNotification.sys.mjs",
-@@ -8622,6 +8624,13 @@ export class Tabbrowser {
+@@ -9098,6 +9100,13 @@ export class Tabbrowser {
      aTab,
      { replaceLastTab = false, extraOptions = null, ...features } = {}
    ) {
@@ -1148,7 +1148,7 @@ index f3dd1642d714cd24db9c8942d5b5a6f3d2682aee..b5dcf2fd690e63bc27234e1806e37e4a
        if (!replaceLastTab) {
          return null;
 diff --git a/browser/components/tabbrowser/content/all-tabs-menu.mjs b/browser/components/tabbrowser/content/all-tabs-menu.mjs
-index d593b385a1880ba17ea177311436b6e126202270..70637036a1326d0233fc5d6460094c0827c4fa7c 100644
+index cdd38e03370d06fcf3137fd39361bcd51db047fe..97600b76e6fd368ad978cfc2841fdf1b3fe34584 100644
 --- a/browser/components/tabbrowser/content/all-tabs-menu.mjs
 +++ b/browser/components/tabbrowser/content/all-tabs-menu.mjs
 @@ -2,7 +2,7 @@
@@ -1204,10 +1204,10 @@ index 9a07481b8791f5740eaa2e664af8c499482bfb1e..3151ebc6964dd51bec6609719f0d47bc
                       class="subviewbutton"
                       data-l10n-id="all-tabs-menu-search-all-tabs"
 diff --git a/browser/extensions/newtab/content-src/components/Base/_Grid.scss b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
-index 571d86fa957cd0e37615d3164af923d45da1f88c..66a57df95ec0565bee2be1c82b1485bf5149cde2 100644
+index 4b86e702d2e97e59055fb2dc92a5e8f42ad59538..72c8af18ebdd1866ab291dfe429735e9441c4104 100644
 --- a/browser/extensions/newtab/content-src/components/Base/_Grid.scss
 +++ b/browser/extensions/newtab/content-src/components/Base/_Grid.scss
-@@ -420,6 +420,28 @@
+@@ -459,6 +459,28 @@
    container-name: component;
  }
  
@@ -1670,7 +1670,7 @@ index 0000000000000000000000000000000000000000..ad92dd0473116c665194b520268a2ccc
 +  }
 +}
 diff --git a/browser/themes/shared/preferences/preferences.css b/browser/themes/shared/preferences/preferences.css
-index d0b938b715525c79cd1540c234e1df87165f7490..2512df77c4501fbd353988143e1d36766b96ad9a 100644
+index 1b5fe9e7005ab5fb81ad8c844d8547dee1140386..a47b5d193266a2b7ca86295754a06e2afb713278 100644
 --- a/browser/themes/shared/preferences/preferences.css
 +++ b/browser/themes/shared/preferences/preferences.css
 @@ -59,6 +59,10 @@
@@ -1734,10 +1734,10 @@ index 84bf69103770664813dcba94b334c5968a92ac8e..acc0cca477f4f8ad0e57c303e58dd2b7
  #endif
    // Assuming that contextmenuOpen=true here means a context menu was opened, it
 diff --git a/layout/xul/nsMenuPopupFrame.cpp b/layout/xul/nsMenuPopupFrame.cpp
-index 9ba6d6c335c8663918d9a1d0bfa54e124b450e42..0a40cfcceef3c8e6f3de1e9f5920dd490f244daf 100644
+index 885c6c6a05904d265adf425741c9eb0ed19cacad..18e7eda54c65a3660f06ef85b25aa7ee7aa4d133 100644
 --- a/layout/xul/nsMenuPopupFrame.cpp
 +++ b/layout/xul/nsMenuPopupFrame.cpp
-@@ -24,6 +24,7 @@
+@@ -22,6 +22,7 @@
  #include "mozilla/ReflowInput.h"
  #include "mozilla/ScrollContainerFrame.h"
  #include "mozilla/Services.h"
@@ -1745,7 +1745,7 @@ index 9ba6d6c335c8663918d9a1d0bfa54e124b450e42..0a40cfcceef3c8e6f3de1e9f5920dd49
  #include "mozilla/dom/BrowserParent.h"
  #include "mozilla/dom/Document.h"
  #include "mozilla/dom/Element.h"
-@@ -1868,7 +1869,8 @@ Maybe<nsRect> nsMenuPopupFrame::GetConstraintRect(
+@@ -1820,7 +1821,8 @@ Maybe<nsRect> nsMenuPopupFrame::GetConstraintRect(
      // constrain them to the window area, see bug 1941237.
      // TODO(emilio, stransky): Do we want to constrain other popups to the
      // window area, if the window is big enough or maximized?
@@ -1756,7 +1756,7 @@ index 9ba6d6c335c8663918d9a1d0bfa54e124b450e42..0a40cfcceef3c8e6f3de1e9f5920dd49
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..9c41e1e84a97068fe90747112b20bbaddd871d3c 100644
+index 4f5f6918e65ddd295dba7afeb458fe46f34deb79..5ef70d2aab9815317da2a01dc72d1a62eb7c47d4 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -1773,7 +1773,7 @@ index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..9c41e1e84a97068fe90747112b20bbad
  - name: apz.max_tap_time
    type: RelaxedAtomicInt32
    value: 300
-@@ -4170,6 +4177,13 @@
+@@ -4185,6 +4192,13 @@
    value: false
    mirror: always
  
@@ -1787,7 +1787,7 @@ index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..9c41e1e84a97068fe90747112b20bbad
  # Timeout clamp in ms for timeouts we clamp.
  - name: dom.min_timeout_value
    type: RelaxedAtomicInt32
-@@ -21880,6 +21894,35 @@
+@@ -21910,6 +21924,28 @@
    value: true
    mirror: always
  
@@ -1813,17 +1813,25 @@ index 79f819b2fc00fb1e22f830529f92fc1ec1d46ae7..9c41e1e84a97068fe90747112b20bbad
 +  value: false
 +  mirror: always
 +
-+# Complete fullscreen transitions ourselves when the compositor ignores
-+# xdg_toplevel.set_fullscreen and never reports the state back.
-+- name: widget.wayland.emulate-fullscreen
+ #ifdef MOZ_WAYLAND
+ - name: widget.wayland.fractional-scale.enabled
+   type: bool
+@@ -21954,6 +21990,14 @@
+   value: true
+   mirror: once
+ 
++# Complete a fullscreen request after a timeout when the Wayland compositor
++# never answers xdg_toplevel.set_fullscreen. Off by default since the timer can
++# misfire on a slow or loaded system.
++- name: widget.wayland.emulate-refused-fullscreen
 +  type: bool
 +  value: false
 +  mirror: always
 +
- #ifdef MOZ_WAYLAND
- - name: widget.wayland.fractional-scale.enabled
-   type: bool
-@@ -21931,6 +21974,14 @@
+ # Use native D&D session type on Wayland instead of Gtk.
+ # Recently disabled due compositor bugs (Bug 2046911).
+ - name: widget.wayland.native-data-session
+@@ -21961,6 +22005,14 @@
    value: false
    mirror: once
  
