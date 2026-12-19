@@ -1756,7 +1756,7 @@ index 885c6c6a05904d265adf425741c9eb0ed19cacad..18e7eda54c65a3660f06ef85b25aa7ee
      }
    } else {
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index 4f5f6918e65ddd295dba7afeb458fe46f34deb79..5ef70d2aab9815317da2a01dc72d1a62eb7c47d4 100644
+index 9ffd99e9041ce55f21cecb901bb6ac5538bc9317..5b2ea28bfcfac164085bd541cbe99ccddeddef4b 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
 @@ -716,6 +716,13 @@
@@ -1787,7 +1787,7 @@ index 4f5f6918e65ddd295dba7afeb458fe46f34deb79..5ef70d2aab9815317da2a01dc72d1a62
  # Timeout clamp in ms for timeouts we clamp.
  - name: dom.min_timeout_value
    type: RelaxedAtomicInt32
-@@ -21910,6 +21924,28 @@
+@@ -21882,6 +21896,28 @@
    value: true
    mirror: always
  
@@ -1816,7 +1816,7 @@ index 4f5f6918e65ddd295dba7afeb458fe46f34deb79..5ef70d2aab9815317da2a01dc72d1a62
  #ifdef MOZ_WAYLAND
  - name: widget.wayland.fractional-scale.enabled
    type: bool
-@@ -21954,6 +21990,14 @@
+@@ -21926,6 +21962,14 @@
    value: true
    mirror: once
  
@@ -1831,7 +1831,7 @@ index 4f5f6918e65ddd295dba7afeb458fe46f34deb79..5ef70d2aab9815317da2a01dc72d1a62
  # Use native D&D session type on Wayland instead of Gtk.
  # Recently disabled due compositor bugs (Bug 2046911).
  - name: widget.wayland.native-data-session
-@@ -21961,6 +22005,14 @@
+@@ -21933,6 +21977,14 @@
    value: false
    mirror: once
  
