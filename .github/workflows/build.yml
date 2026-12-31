@@ -106,7 +106,7 @@ jobs:
           key: ccache-${{ github.run_id }}
           restore-keys: ccache-
       - name: Set up sccache (Rust, GitHub Actions cache backend)
-        uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       - name: Bootstrap the Firefox toolchain
         run: cd ../firefox && ./mach --no-interactive bootstrap --application-choice=browser
       - name: Install the aarch64 Rust standard library
